@@ -277,7 +277,7 @@ html{-webkit-tap-highlight-color:transparent}button,a,.btn,.gsi,select,label,[on
     return L.map(t => {
       const stu = PS.kind == "s", G = t.g || [];
       /* v249: بعد آخر امتحان (٦ مساءً) — الجدول ينشال عند الطالب ويظهر «انتهت امتحانات …» (حتى لو النسخة محفوظة بالجهاز) */
-      if (stu && (t.done || exDone249(t.rows))) return `<div class="box ex204 exd249"><h3 style="margin:0">${I("ok") || I("cal")} ${E(A(t.done ? t.t : exMsg249(t.t)))}</h3><p class="muted" style="margin:6px 0 0">بالتوفيق والنجاح. ستظهر نتائجك في تبويب الدرجات حين ترسلها المدرسة.</p></div>`;
+      if (t.done || exDone249(t.rows)) return `<div class="box ex204 exd249"><h3 style="margin:0">${I("ok") || I("cal")} ${E(A(t.done ? t.t : exMsg249(t.t)))}</h3><p class="muted" style="margin:6px 0 0">${stu ? "بالتوفيق والنجاح. ستظهر نتائجك في تبويب الدرجات حين ترسلها المدرسة." : "يمكنك إدخال درجات الطلاب وإرسالها من تبويب «درجات طلابي»."}</p></div>`;
       const rows = (t.rows || []).filter(r => r.d || r.c.some(Boolean));
       const nx = rows.find(r => r.d >= t0 && (r.c || []).some(c => c && c != "بلا امتحان"));
       let cd = "";
@@ -359,9 +359,10 @@ html{-webkit-tap-highlight-color:transparent}button,a,.btn,.gsi,select,label,[on
         if (!own()) return h;
         if (EXP == null) setTimeout(exLoad, 0);
         const p = EXP && EXP[EXK];
+        const dn259 = p && exDone249(p.rows) ? `<div class="banner ok" style="margin:8px 0">${I("ok") || I("cal")} <span><b>${E(exMsg249(p.t || ((EXT.find(x => x[0] == EXK) || [])[1] || "")))}</b> — يظهر هذا للطلاب والمدرسين في البوابة بدل الجدول. عند نشر جدول جديد يظهر لهم الجدول الجديد.</span></div>` : "";
         const box = `<div class="banner ${p ? "ok" : ""}" style="margin:8px 0">${I("upload")} <span>${EXP == null ? "جارٍ فحص حالة النشر…" : p ? `<b>منشور للطلاب</b> — آخر تحديث ${E(FD(p.at))}. أي تعديل وحفظ هنا يصلهم تلقائياً.` : "هذا الجدول <b>ما منشور</b> للطلاب بعد. بعد إكماله اضغط «نشر للطلاب»."}${EXK == "f1" || EXK == "f2" ? " (السادس وزاري — لا يظهر له)" : ""}${EXK == "f2" ? " يصل إلى الطلاب المكملين فقط حسب النتائج، وكل طالب يرى مواده." : ""}</span> ${p ? `<button class="btn sm" onclick="v204ExPub()">${I("rld")} تحديث النشر الآن</button><button class="btn ghost sm" onclick="v204ExOff()">إيقاف</button>` : `<button class="btn sm" onclick="v204ExPub()">${I("upload")} نشر للطلاب</button>`}</div>`;
         const i = h.indexOf('<div class="box">');
-        h = i >= 0 ? h.slice(0, i) + box + h.slice(i) : box + h;
+        h = i >= 0 ? h.slice(0, i) + dn259 + box + h.slice(i) : dn259 + box + h;
       } catch (e) { console.warn(e); }
       return h;
     };

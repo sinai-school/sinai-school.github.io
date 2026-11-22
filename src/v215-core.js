@@ -445,8 +445,9 @@ input,select,textarea{max-width:100%;min-width:0}
   function grBox(D0) {
     const tgc = D0.tgc || [];
     const by = {}; tgc.forEach(r => { if (!r.tkey) return; const o = by[r.tkey] = by[r.tkey] || { n: 0, d: "", name: r.tname }; o.n += +r.n || 0; if (String(r.d) > o.d) o.d = String(r.d); });
-    let staff = []; on(() => { staff = (typeof sortStf == "function" ? sortStf() : STF || []).filter(f => f && ((f.status || "مستمر") == "مستمر" && unitsOf(f).length || by[f.id])); });
-    const ids = new Set(staff.map(f => f.id)); Object.keys(by).forEach(k => { if (!ids.has(k)) staff.push({ id: k, name: by[k].name || k }); });
+    /* v259 (طلب المستخدم): بس الملاك الموجود حالياً ويدرّس (مستمر + حصص بالجدول أو تكليف) — بدون المنسبين والمنقولين والمجازين */
+    let GA0 = []; on(() => { GA0 = (W.GA246 && W.GA246()) || []; });
+    let staff = []; on(() => { staff = (typeof sortStf == "function" ? sortStf() : STF || []).filter(f => f && (f.status || "مستمر") == "مستمر" && (unitsOf(f).length || GA0.some(g => g[0] == f.id))); });
     const nameOf = k => { const x = staff.find(f => f.id == k); return x ? x.name : ((by[k] || {}).name || k); };
     const short2 = n => String(n || "").trim().split(/\s+/).slice(0, 2).join(" ");
     /* v256: «التكليف بإدخال الدرجات» (v246) — درجات المكلَّف تُحسب أيضاً لمدرس الشعبة بالجدول («بواسطة …») */

@@ -132,4 +132,31 @@
     psView._v257 = 1; return true;
   };
   if (!hook()) { const t = setInterval(() => { if (hook()) clearInterval(t); }, 500); }
+
+  /* (٣) v259 (طلب المستخدم): حساب مدير المدرسة للنظام — مشاهدة فقط (جدول المديرية، الجدول الأسبوعي، الامتحانات، الطلاب ودرجاتهم، القيد العام…).
+     زر جاهز بصفحة «الصلاحيات والحسابات» يملأ النموذج (المدير، عرض فقط، كل الأقسام عدا الرواتب)، ومدير النظام يضغط «حفظ الحساب»
+     فيولّد النظام اسم المستخدم وكلمة المرور ورسالة الواتساب كالمعتاد. الخادم يمنع أي كتابة لحساب «عرض فقط». */
+  W.prPrin259 = function () {
+    try {
+      const L = (typeof ROLES != "undefined" && ROLES && ROLES.list) || [], ex = L.find(a => a.sid == "st001" && !a.own);
+      PRED = ex ? JSON.parse(JSON.stringify(ex)) : { sid: "st001", secs: [] }; PRED.ro = 1;
+      render();
+      setTimeout(() => { try {
+        D.querySelectorAll("input[name=prs]").forEach(e => { if (!e.disabled) e.checked = e.value != "sal"; });
+        const r = D.getElementById("pr_ro"); if (r) r.checked = true;
+        const f = D.getElementById("prform"); if (f) f.scrollIntoView({ block: "start" });
+      } catch (e) { } }, 60);
+    } catch (e) { console.warn("v259", e); }
+  };
+  const hookPr = () => {
+    if (typeof V == "undefined" || typeof V.pr != "function" || V.pr._v259) return !!(typeof V != "undefined" && V.pr && V.pr._v259);
+    const _p = V.pr;
+    V.pr = function (...a) { let h = _p.apply(this, a);
+      try { if (typeof TOWN != "undefined" && TOWN) { const L = (typeof ROLES != "undefined" && ROLES && ROLES.list) || [], ex = L.find(x => x.sid == "st001" && !x.own);
+        const b = `<button class="btn ghost" onclick="prPrin259()">${I("eye") || ""} ${ex ? "تعديل حساب مدير المدرسة (مشاهدة فقط)" : "حساب مدير المدرسة — مشاهدة فقط"}</button>`;
+        h = h.replace(/(<div class="tools"><button class="btn" onclick="PRED=\{secs:\[\]\};render\(\)">[\s\S]*?<\/button>)/, "$1" + b); } } catch (e) { }
+      return h; };
+    V.pr._v259 = 1; return true;
+  };
+  if (!hookPr()) { const t2 = setInterval(() => { if (hookPr()) clearInterval(t2); }, 700); }
 })();

@@ -447,6 +447,29 @@ async function tsj233_() {
   return S.sj233 = M;
 }
 const fixSj233_ = (M, tkey, sk, subj) => { const L = M && M.get(tkey + '|' + sk); return L && L.length === 1 && L[0] !== subj ? L[0] : subj; };
+/* v259: مكوّنات الدرجة للمقارنة — العادي {'':قيمة}، التحريري/الشفهي، فروع العربي */
+const gcomp259_ = (v, x) => { const o = {}; x = String(x || '');
+  if (/^b\|/.test(x)) { x.slice(2).split('|').forEach(p => { const m = /^(.+):([^\/]*)\/(\d+)$/.exec(p); if (m && m[2] !== '') o[m[1]] = m[2] + '/' + m[3]; }); return o; }
+  const m = /^([^\/+]*)\/(\d+)\+([^\/+]*)\/(\d+)$/.exec(x); if (m) { if (m[1] !== '') o['التحريري'] = m[1] + '/' + m[2]; if (m[3] !== '') o['الشفهي'] = m[3] + '/' + m[4]; return o; }
+  if (String(v == null ? '' : v) !== '') o[''] = String(v); return o; };
+const gfmt259_ = z => z == null || z === '' ? 'حُذفت' : String(z).replace(/^(.*)\/(\d+)$/, '$1 من $2');
+function gch259_(ov, ox, nv, nx) { const A = gcomp259_(ov, ox), B = gcomp259_(nv, nx), d = [];
+  if (A[''] != null && B[''] == null && String(nv || '') !== '') B[''] = String(nv);
+  for (const k in A) if (B[k] !== A[k]) d.push([k, A[k], B[k]]); return d; }
+async function gchNotify259_(y, me, label, CH, P) {
+  const tn = y.a.name || me.n || '', S = (P && P.s) || {}, nm = sk => (S[sk] && S[sk].n) || sk, sc = sk => (S[sk] && S[sk].s) || '';
+  const lbl = String(label).replace(/^امتحان يومي — (\d{4})-(\d{2})-(\d{2})/, (q, a, b, c) => 'امتحان يومي — ' + (+c) + '‏/‏' + (+b) + '‏/‏' + a);
+  const subj = [...new Set(CH.map(c => c[1]))].join('، ');
+  const L = CH.slice(0, 40).map(([sk, sj, d]) => '• ' + nm(sk) + (sc(sk) ? ' (' + sc(sk) + ')' : '') + ': ' + d.map(([k, a, b]) => (k ? k + ' ' : '') + gfmt259_(a) + ' ← ' + gfmt259_(b)).join('، '));
+  if (CH.length > 40) L.push('… و' + (CH.length - 40) + ' تعديلاً آخر');
+  const head = 'عدّل المدرس ' + tn + ' درجات بعد نشرها — المادة: ' + subj + ' — ' + lbl + ' — عدد الطلاب: ' + CH.length;
+  const text = (head + '\n' + L.join('\n')).slice(0, 3900);
+  await run('insert into reports(id,kind,key,name,text,date,status,tgt,files,cid) values(?,?,?,?,?,?,?,?,?,?)', uid().slice(0, 10), 'g', y.key, 'تعديل درجات — ' + tn, text, now(), 'new', 'adm', '', null);
+  try { await pushTo205_(x => x.kind === 'o'); } catch (e) { }
+  let GV = ['st001']; try { GV = await kvJ('GV257', ['st001']); } catch (e) { }
+  for (const k of GV) { if (!k || k === y.key) continue;
+    await noteAdd_({ id: 'gc' + uid().slice(0, 10), scope: 'one', target: 't:' + k, from: 'النظام — تعديل الدرجات', title: ('تعديل درجات بعد نشرها — ' + tn).slice(0, 120), body: text, date: now(), cat: 'adm', files: '' }); }
+}
 async function tgrade202_(b, y) {
   if (y.kind !== 't') return { err: 'role' };
   const P = await private_(), me = (P.t || {})[y.key] || {}, studs = new Set(me.studs || []);
@@ -455,7 +478,9 @@ async function tgrade202_(b, y) {
   /* v244: نصف السنة وآخر السنة والدرجة النهائية والدور الثاني للإدارة حصراً */
   if (/^(امتحان نصف السنة|السعي السنوي|امتحان آخر السنة|الدرجة النهائية|امتحان الإكمال)/.test(label)) return { err: 'lbl244' };
   const M = await tsj233_();
-  const st = [], t = now();
+  const st = [], t = now(), CH = [];
+  /* v259 (طلب المستخدم): تعديل درجة بعد نشرها يصل إشعاراً لمدير النظام (البلاغات) ولمدير المدرسة (GV257) — مهما كان التعديل */
+  const OLD = new Map(); try { for (const o of await all('select id,val,x from tgr where tkey=? and label=?', y.key, label)) OLD.set(o.id, o); } catch (e) { }
   for (const r of (b.rows || []).slice(0, 600)) {
     const sk = String(r[0] || ''), v = String(r[1] == null ? '' : r[1]).trim().slice(0, 20), nt = String(r[2] || '').slice(0, 200);
     /* v246: تفصيل الشهري (تحريري/شفهي) «تحريري/من+شفهي/من» مثل «30/70+22/30» */
@@ -463,11 +488,13 @@ async function tgrade202_(b, y) {
     if (!studs.has(sk)) continue;
     const subj = fixSj233_(M, y.key, sk, subj0);
     const id = await tgId233_(y.key, label, subj, sk);
+    { const o = OLD.get(id); if (o) { const d = gch259_(o.val, o.x || '', v, xx); if (d.length) CH.push([sk, subj, d]); } }
     if (v === '' && !nt && !xx) st.push(DB.prepare('delete from tgr where id=?').bind(id));
     else st.push(DB.prepare('insert into tgr(id,tkey,tname,subj,label,skey,val,note,date,x) values(?,?,?,?,?,?,?,?,?,?) on conflict(id) do update set val=excluded.val,note=excluded.note,date=excluded.date,tname=excluded.tname,x=excluded.x').bind(id, y.key, y.a.name || me.n || '', subj, label, sk, v, nt, t, xx));
   }
   for (let i = 0; i < st.length; i += 80) await DB.batch(st.slice(i, i + 80));
   try { gcDel('tgc217'); } catch (e) { }
+  if (CH.length) try { await gchNotify259_(y, me, label, CH, P); } catch (e) { }
   return { ok: 1, n: st.length };
 }
 /* تصحيح لمرة واحدة للدرجات المرسلة سابقاً باسم مادة لا يدرّسها المدرس في شعبة الطالب (وله فيها مادة واحدة فقط).
@@ -596,7 +623,9 @@ async function extra204_(o, x) {
       /* v249: بعد آخر امتحان للطالب (الساعة ٦ مساءً بتوقيت بغداد) الجدول ينشال من بوابته ويظهر «انتهت امتحانات …» */
       if (exDone249_(rw)) { L.push({ k, t: exDoneMsg249_(t.t), at: t.at, g: [g], rows: [], notes: '', done: 1 }); continue; }
       L.push({ k, t: t.t, at: t.at, g: [g], rows: rw, notes: t.notes, mine: t.f2 ? t.f2[x.key] : null });
-    } else L.push({ k, t: t.t, at: t.at, g: t.g, rows: t.rows, notes: t.notes, n2: t.f2 ? Object.keys(t.f2).length : 0 });
+    } else { /* v259: المدرسون أيضاً — بعد آخر امتحان «انتهت امتحانات …» بدل الجدول */
+      if (exDone249_(t.rows)) { L.push({ k, t: exDoneMsg249_(t.t), at: t.at, g: t.g, rows: [], notes: '', done: 1 }); continue; }
+      L.push({ k, t: t.t, at: t.at, g: t.g, rows: t.rows, notes: t.notes, n2: t.f2 ? Object.keys(t.f2).length : 0 }); }
   }
   o.ex = L; o.exh = exHash_(['v217', L.map(t => [t.k, t.at, t.rows.length, t.done ? 1 : 0])]);
   if (x.kind === 't' && !o.sent) { try { const pv = ((await private_()).t || {})[x.key] || {}; o.sent = await sentFor_(x.a.name || pv.n || ''); } catch (e) { } }
@@ -744,7 +773,7 @@ async function handle(b) {
       const P = await private_(), PT = P.t || {}, PSS = P.s || {};
       if (b.op === 'list') {
         const R = await all('select tkey,count(*) n,max(date) d from tgr group by tkey');
-        return { ok: 1, list: R.map(r => ({ k: r.tkey, n: r.n, d: r.d, nm: (PT[r.tkey] || {}).n || '' })), t: Object.keys(PT).filter(k => !/^tst-/.test(k)).map(k => [k, (PT[k] || {}).n || k]) };
+        /* v259: بس الملاك الحالي اللي يدرّس (عنده شعب بالجدول أو تكليف) */ const cur = k => !/^tst-/.test(k) && PT[k] && ((PT[k].secs || []).length > 0); return { ok: 1, list: R.filter(r => cur(r.tkey)).map(r => ({ k: r.tkey, n: r.n, d: r.d, nm: (PT[r.tkey] || {}).n || '' })), t: Object.keys(PT).filter(cur).map(k => [k, (PT[k] || {}).n || k]) };
       }
       if (b.op === 'rows') {
         const rows = await all('select subj,label,skey,val,note,date,x from tgr where tkey=? order by date desc limit 6000', String(b.tkey || ''));
