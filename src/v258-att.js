@@ -116,7 +116,7 @@
   }
   function adView() {
     if (!AD.d) AD.d = today();
-    let h = `<div class="box ad258"><h3>${I("check")} غياب الطلاب في الدروس (يسجّله المدرسون)</h3><div class="tools"><label>اليوم <input type="date" value="${AD.d}" max="${today()}" onchange="AD258.day(this.value)"></label><span class="muted">${E(DAYN[new Date(AD.d + "T12:00:00").getDay()] || "")} ${FD(AD.d)}</span><button class="btn ghost sm" onclick="AD258.day(AD258.d())">تحديث</button><button class="btn ghost sm" onclick="AD258.print()">${I("print")} طباعة</button></div>`;
+    let h = `<div class="box ad258"><h3>${I("check")} غياب الطلاب في الدروس (يسجّله المدرسون)</h3><div class="tools"><label>اليوم <input type="date" value="${AD.d}" max="${today()}" onchange="AD258.day(this.value)"></label><span class="muted">${E(DAYN[new Date(AD.d + "T12:00:00").getDay()] || "")} ${FD(AD.d)}</span><button class="btn ghost sm" onclick="AD258.day(AD258.d())">تحديث</button></div>`;
     if (AD.R == null) { setTimeout(() => adLoad(AD.d), 0); return h + `<p class="muted">جارٍ التحميل…</p></div>`; }
     if (AD.R == "…") return h + `<p class="muted">جارٍ التحميل…</p></div>`;
     if (AD.R == "err") return h + `<p class="muted">تعذّر التحميل.</p></div>`;
@@ -125,7 +125,7 @@
     const na = G.reduce((t, g) => t + g.a.length, 0), nh = G.reduce((t, g) => t + g.h.length, 0);
     const T = toDaily();
     const tb = T.ids.length ? `<div class="tools" style="margin:6px 0"><button class="btn sm" onclick="AD258.toDaily()">${I("check")} إضافة غائبي وهاربي الدروس إلى الغياب اليومي (${A(T.ids.length)})</button></div>` : (T.all ? `<p class="muted" style="margin:6px 0">✓ كل غائبي وهاربي الدروس مسجّلون في الغياب اليومي لهذا اليوم.</p>` : "");
-    return h + tb + `<p class="muted" style="margin:6px 0">الدروس المسجّلة: ${A(G.length)} — الغائبون: ${A(na)} — الهاربون: ${A(nh)}</p><div class="tw"><table><tr><th>الحصة</th><th class="l">الشعبة</th><th class="l">المادة والمدرس</th><th class="l">الغائبون</th><th class="l">الهاربون</th></tr>${G.map(g => `<tr><td>${A(g.per)}</td><td class="l">${E(g.sec)}</td><td class="l">${E(g.subj)}<br><small class="muted">${E(g.t)}</small></td><td class="l red">${g.a.map(E).join("<br>") || '<span class="muted">—</span>'}</td><td class="l amb">${g.h.map(E).join("<br>") || '<span class="muted">—</span>'}</td></tr>`).join("")}</table></div></div>`;
+    return h + tb + `<div class="tools" style="margin:6px 0"><button class="btn ghost sm" onclick="AD258.print()">${I("print")} طباعة غياب الدروس</button></div><p class="muted" style="margin:6px 0">الدروس المسجّلة: ${A(G.length)} — الغائبون: ${A(na)} — الهاربون: ${A(nh)}</p><div class="tw"><table><tr><th>الحصة</th><th class="l">الشعبة</th><th class="l">المادة والمدرس</th><th class="l">الغائبون</th><th class="l">الهاربون</th></tr>${G.map(g => `<tr><td>${A(g.per)}</td><td class="l">${E(g.sec)}</td><td class="l">${E(g.subj)}<br><small class="muted">${E(g.t)}</small></td><td class="l red">${g.a.map(E).join("<br>") || '<span class="muted">—</span>'}</td><td class="l amb">${g.h.map(E).join("<br>") || '<span class="muted">—</span>'}</td></tr>`).join("")}</table></div></div>`;
   }
   function groups() {
     const R = AD.R || {}, rows = R.rows || [], st = R.st || {}, tn = R.tn || {}, M = {};
@@ -161,7 +161,7 @@
         const rows = G.map(g => [A(g.per), g.sec, g.subj + " — " + g.t, g.a.join("، ") || "—", g.h.join("، ") || "—"].map(v => ({ v })));
         const m = sheet137("غياب الطلاب في الدروس — " + (DAYN[new Date(AD.d + "T12:00:00").getDay()] || "") + " " + FD(AD.d), ["الحصة", "الشعبة", "المادة والمدرس", "الغائبون", "الهاربون"], rows, [0.6, 1.6, 2.2, 3, 3], [12, 30, 44, 60, 60], 1);
         m.foot = ["المعاون", "المدير"]; m.noBig = 1;
-        await exportSheets("pdf", "غياب الدروس " + AD.d, [m]);
+        if (typeof W.v202Exp == "function") await W.v202Exp("html", "غياب الدروس " + AD.d, [m]); else await exportSheets("pdf", "غياب الدروس " + AD.d, [m]); /* v259: «طباعة» تطبع (مثل باقي الأقسام) بدل تنزيل PDF */
       } catch (e) { console.error(e); T0("تعذّر تجهيز الطباعة", "err"); }
     }
   };

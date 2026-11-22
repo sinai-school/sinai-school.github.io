@@ -694,7 +694,7 @@ async function handle(b) {
   }
   if (a === 'tstSet') return { err: 'op' };
   if (a === 'tstSet_old') { const y = await auth_(b); if (y.err) return y; if (!/^tst-/.test(y.key)) return { err: 'role' }; return tstSelf206_(y, b); }
-  if (['save', 'photo', 'report', 'notify', 'seen', 'inbox', 'repReply', 'tgrade', 'tgrades', 'tgv257', 'latt258'].includes(a)) {
+  if (['save', 'photo', 'report', 'notify', 'seen', 'inbox', 'repReply', 'tgrade', 'tgrades', 'tgv257', 'latt258', 'gvopen259'].includes(a)) {
     const y = await auth_(b); if (y.err) return y;
     if (y.bind) await accNid_(y.kind, y.key, y.bind);
     if (a === 'save') {
@@ -768,6 +768,11 @@ async function handle(b) {
       return { ok: 1, n: L.length, sent, rows: await lattRows258_(d, y.key) };
     }
     /* v257: مدير المدرسة (حساب مدرس، kv GV257 — الافتراضي st001) يشوف درجات كل المدرسين للاطلاع فقط */
+    if (a === 'gvopen259') {
+      if (y.kind !== 't') return { err: 'role' };
+      const g = await gvAcc259_('gv_' + y.key); if (!g) return { err: 'role' };
+      return { ok: 1, u: g.u, h: g.h, name: g.name };
+    }
     if (a === 'tgv257') {
       if (y.kind !== 't' || !(await kvJ('GV257', ['st001'])).includes(y.key)) return { err: 'role' };
       const P = await private_(), PT = P.t || {}, PSS = P.s || {};
@@ -1046,12 +1051,28 @@ async function droles_() {
   return MEMO.roles = L;
 }
 const spub_ = a => ({ id: a.id, u: a.u, name: a.name, sid: a.sid || '', secs: a.secs || [], ro: a.ro ? 1 : 0, own: a.own ? 1 : 0 });
+/* v259: مدير المدرسة (kv GV257) يفتح النظام «مشاهدة فقط» من بوابته بدون حساب صلاحيات — حساب افتراضي لا يُحفظ في school/roles.
+   اسم المستخدم gv-<key>، والبصمة h مشتقة من السر + رقم هاتف حسابه بالبوابة (تغيّر الهاتف يُبطلها). */
+const GVS259 = ["4s", "4l", "seq", "h", "t", "x", "yd", "p", "a", "g", "r", "n", "s6", "sw", "m", "c", "f", "i", "k", "q", "y", "z", "o", "l", "lt", "w", "b", "ex", "g4", "mt", "mh", "th137", "pm137", "gr137", "int70", "fx_j_qw", "fx_r_info", "fx_r_ctl", "fx_r_ord", "fx_r_hr", "fx_r_grd", "fx_r_att", "fx_f_reg", "fx_f_info", "fx_f_med", "fx_f_muh", "fx_f_mrk", "fx_f_books", "fx_f_pr12", "fx_f_prf", "fx_f_prm", "fx_f_exa", "fx_f_exs"];
+const GVX259 = ['sal', 'pr', 'app', 'pp', 'pdf', 'html', 'docx', 'xlsx', 'render', 'fname', 'on', 'lgav', 'sfav', 'ar238', 'gar'];
+async function gvAcc259_(id) {
+  const k = String(id || '').replace(/^gv[_-]/, ''); if (!/^gv[_-]st\d{2,4}$/.test(String(id || ''))) return null;
+  let GV = ['st001']; try { GV = await kvJ('GV257', ['st001']); } catch (e) { }
+  if (!GV.includes(k)) return null;
+  const ac = await accGet_('t', k); if (!ac || !ac.phone) return null;
+  const own = (await droles_()).find(x => x.own) || {};
+  const secs = [...new Set(GVS259.concat(own.secs || []))].filter(x => !GVX259.includes(x));
+  const P = await private_(), n = ((P.t || {})[k] || {}).n || ac.name || k;
+  const d = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode('gv259|' + k + '|' + ac.phone + '|' + ((await secret_()) || 'x'))));
+  return { id: 'gv_' + k, u: 'gv-' + k, name: n, sid: k, ro: 1, on: 1, secs, h: b64(d.slice(0, 24)) };
+}
+async function roleById259_(id) { for (const x of await droles_()) if (x.id === id) return x; return /^gv_/.test(String(id || '')) ? await gvAcc259_(id) : null; }
 async function sfake_(u) { const d = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode('sinai-fs|' + u + '|' + ((await secret_()) || 'x')))); return b64(d.slice(0, 16)); }
 async function stfAcc_(tok) {
   const tr = tok ? await one('select v,exp from toks where k=?', String(tok)) : null;
   if (!tr || tr.exp < Date.now()) return null;
   const tv = JSON.parse(tr.v);
-  for (const x of await droles_()) if (x.id === tv.id && x.on !== 0 && x.h === tv.h) return x;
+  const x = await roleById259_(tv.id); if (x && x.on !== 0 && x.h === tv.h) return x;
   return null;
 }
 /* حسابات الموظفين تنحفظ بملف school/roles (يشوفه ويعدّله المالك فقط) ونسخة منه __roles للدخول */
@@ -1121,6 +1142,7 @@ async function stf_(b) {
     const u = String(b.u || '').trim().toLowerCase(), fk = 'sf_' + u, f = await one('select n,exp from fails where k=?', fk);
     if (f && f.exp > Date.now() && f.n >= 8) return { err: 'many' };
     let a1 = null; for (const x of await droles_()) if (x.u === u && x.on !== 0) a1 = x;
+    if (!a1 && /^gv-st\d{2,4}$/.test(u)) a1 = await gvAcc259_('gv_' + u.slice(3));
     if (!a1 || !b.h || String(b.h) !== String(a1.h)) { await fail_(fk, 900); return { err: 'bad' }; }
     await run('delete from fails where k=?', fk);
     const tok = uid() + uid();
@@ -1129,8 +1151,7 @@ async function stf_(b) {
   }
   const tr = b.tok ? await one('select v,exp from toks where k=?', String(b.tok)) : null;
   if (!tr || tr.exp < Date.now()) return { err: 'auth' };
-  const tv = JSON.parse(tr.v); let a = null;
-  for (const x of await droles_()) if (x.id === tv.id) a = x;
+  const tv = JSON.parse(tr.v); const a = await roleById259_(tv.id);
   if (!a || a.on === 0 || a.h !== tv.h) { await run('delete from toks where k=?', String(b.tok)); return { err: 'auth' }; }
   if (tr.exp - Date.now() < 5 * 3600e3) await run('update toks set exp=? where k=?', Date.now() + 6 * 3600e3, String(b.tok));
   const rv = +(await kvGet('DREV')) || 0;

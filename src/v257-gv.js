@@ -133,30 +133,39 @@
   };
   if (!hook()) { const t = setInterval(() => { if (hook()) clearInterval(t); }, 500); }
 
-  /* (٣) v259 (طلب المستخدم): حساب مدير المدرسة للنظام — مشاهدة فقط (جدول المديرية، الجدول الأسبوعي، الامتحانات، الطلاب ودرجاتهم، القيد العام…).
-     زر جاهز بصفحة «الصلاحيات والحسابات» يملأ النموذج (المدير، عرض فقط، كل الأقسام عدا الرواتب)، ومدير النظام يضغط «حفظ الحساب»
-     فيولّد النظام اسم المستخدم وكلمة المرور ورسالة الواتساب كالمعتاد. الخادم يمنع أي كتابة لحساب «عرض فقط». */
-  W.prPrin259 = function () {
+  /* (٣) v259 (طلب المستخدم): مدير المدرسة (kv GV257) يفتح نظام المدرسة «مشاهدة فقط» من بوابته — بدون حساب صلاحيات.
+     الخادم (gvopen259) يعطي جهازه دخولاً افتراضياً gv-<key> (عرض فقط، كل الأقسام عدا الرواتب والبوابة والأرشفة)، ويُبطَل إذا تغيّر هاتفه.
+     يُحفظ مثل الدخول المحفوظ للموظفين (localStorage stf) ويفتح #staff؛ وزر «رجوع إلى البوابة» داخل النظام. */
+  W.gvOpen259 = async function () {
     try {
-      const L = (typeof ROLES != "undefined" && ROLES && ROLES.list) || [], ex = L.find(a => a.sid == "st001" && !a.own);
-      PRED = ex ? JSON.parse(JSON.stringify(ex)) : { sid: "st001", secs: [] }; PRED.ro = 1;
-      render();
-      setTimeout(() => { try {
-        D.querySelectorAll("input[name=prs]").forEach(e => { if (!e.disabled) e.checked = e.value != "sal"; });
-        const r = D.getElementById("pr_ro"); if (r) r.checked = true;
-        const f = D.getElementById("prform"); if (f) f.scrollIntoView({ block: "start" });
-      } catch (e) { } }, 60);
+      if (typeof T0 == "function") T0("جارٍ فتح النظام…");
+      const r = await post(Object.assign({ a: "gvopen259" }, cred()), 3e4);
+      if (!r || !r.ok || !r.u || !r.h) { if (typeof T0 == "function") T0(r && r.err == "role" ? "هذه الخدمة لمدير المدرسة فقط" : "تعذّر فتح النظام — تأكد من الإنترنت", "err"); return; }
+      try { localStorage.setItem("gvrole259", localStorage.getItem("role") || "t"); localStorage.setItem("stf", JSON.stringify({ u: r.u, h: r.h })); } catch (e) { }
+      try { history.replaceState(null, "", location.pathname + location.search + "#staff"); } catch (e) { }
+      location.reload();
     } catch (e) { console.warn("v259", e); }
   };
-  const hookPr = () => {
-    if (typeof V == "undefined" || typeof V.pr != "function" || V.pr._v259) return !!(typeof V != "undefined" && V.pr && V.pr._v259);
-    const _p = V.pr;
-    V.pr = function (...a) { let h = _p.apply(this, a);
-      try { if (typeof TOWN != "undefined" && TOWN) { const L = (typeof ROLES != "undefined" && ROLES && ROLES.list) || [], ex = L.find(x => x.sid == "st001" && !x.own);
-        const b = `<button class="btn ghost" onclick="prPrin259()">${I("eye") || ""} ${ex ? "تعديل حساب مدير المدرسة (مشاهدة فقط)" : "حساب مدير المدرسة — مشاهدة فقط"}</button>`;
-        h = h.replace(/(<div class="tools"><button class="btn" onclick="PRED=\{secs:\[\]\};render\(\)">[\s\S]*?<\/button>)/, "$1" + b); } } catch (e) { }
+  const gvHook = () => {
+    if (typeof psView != "function") return false; if (psView._v259) return true;
+    const _pv = psView;
+    psView = function (...a) { let h = _pv.apply(this, a);
+      try { if (live() && S.ok === 1) { const b2 = `<button onclick="gvOpen259()">نظام المدرسة (مشاهدة)</button>`; const re = /(onclick="PS\.tab='gv';prender\(\)">[^<]*<\/button>)/; if (re.test(h)) h = h.replace(re, "$1" + b2); } } catch (e) { }
       return h; };
-    V.pr._v259 = 1; return true;
+    psView._v259 = 1; return true;
   };
-  if (!hookPr()) { const t2 = setInterval(() => { if (hookPr()) clearInterval(t2); }, 700); }
+  if (!gvHook()) { const t3 = setInterval(() => { if (gvHook()) clearInterval(t3); }, 600); }
+  /* داخل النظام: شريط «مشاهدة فقط» + رجوع إلى البوابة */
+  setInterval(() => { try {
+    const gv = typeof DLG != "undefined" && DLG && /^gv-/.test(DLG.u || ""), ap = D.getElementById("app"), b = D.getElementById("gvb259");
+    if (gv && ap && !ap.hidden) { if (!b) { const x = D.createElement("button"); x.id = "gvb259"; x.type = "button"; x.textContent = "مشاهدة فقط — رجوع إلى البوابة"; x.style.cssText = "position:fixed;z-index:90;left:10px;bottom:84px;padding:8px 12px;border-radius:999px;border:1px solid #c9a44c;background:#fbf7ea;color:#1d3b33;font:600 13px/1.3 inherit;box-shadow:0 2px 8px rgba(0,0,0,.15)"; x.onclick = () => { try { localStorage.setItem("role", localStorage.getItem("gvrole259") || "t"); history.replaceState(null, "", location.pathname + location.search); } catch (e) { } location.reload(); }; D.body.appendChild(x); } }
+    else if (b) b.remove();
+  } catch (e) { } }, 1500);
+  /* القيد العام: إذا اكتمل التحميل والصفحة بعدها تعرض «جارٍ تحميل سجل القيد…» (إعادة الرسم تأجّلت لأن خانة البحث كانت مركّزة) — نعيد الرسم */
+  setInterval(() => { try {
+    if (typeof cur == "undefined" || cur != "q" || typeof QREADY == "undefined" || !QREADY) return;
+    const m = D.getElementById("main"); if (!m || !/جارٍ تحميل سجل القيد/.test(m.textContent)) return;
+    const ae = D.activeElement; if (ae && m.contains(ae) && ae.value) return;
+    render();
+  } catch (e) { } }, 1200);
 })();
