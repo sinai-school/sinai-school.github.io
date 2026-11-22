@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v259-2026-11-22T09:30:00.000Z-v259";
+<script>window.APP_VER = "2k7v259c-2026-11-22T12:00:00.000Z-v259c";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -473,7 +473,7 @@ try {
 } catch (e) {
 }
 try {
-  if (window.OFFLINE_COPY && !/^#(staff|adm)\b/i.test(location.hash || "") && localStorage.getItem("stf")) history.replaceState(null, "", location.pathname + location.search + "#staff");
+  if (window.OFFLINE_COPY && !/^#(staff|adm)\b/i.test(location.hash || "") && localStorage.getItem("stf") && !/"u":"gv-/.test(localStorage.getItem("stf"))) history.replaceState(null, "", location.pathname + location.search + "#staff");
 } catch (e) {
 }
 const DATA0 = [["احمد عبد الرزاق احمد جاسم", "تاريخ", [[5, 3], [6, 3]]], ["محمد عيسى جعفر شارود", "رياضة", [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1]]], ["ماهر إسماعيل مصطفى سعيد", "إسلامية", [[0, 2], [1, 2], [2, 2], [3, 2], [4, 2], [5, 2], [6, 2]]], ["صلاح حميد فرحان جاسم", "إسلامية", [[11, 2], [12, 2], [13, 2], [14, 2], [15, 2]]], ["محمد حازم محمد", "إسلامية", [[7, 2], [8, 2], [9, 2], [10, 2], [16, 2], [17, 2]]], ["منتظر ياسين عميد حسن", "عربي", [[13, 6], [14, 6], [15, 6]]], ["وسام علي عيسى محمد", "عربي", [[0, 5], [1, 5], [2, 5], [3, 5]]], ["احمد عبد الرزاق حسين حمودي", "عربي", [[16, 8], [17, 8]]], ["سارة عبد الجبار محمد علي نوروز", "عربي", [[4, 5], [7, 4], [8, 4], [9, 4], [10, 4]]], ["زينب احمد جواد كاظم", "عربي", [[5, 6], [6, 6], [11, 6], [12, 6]]], ["ياسمين جاسب ملك خلف", "إنكليزي", [[0, 5], [1, 5], [2, 5], [[7, 8], 5]]], ["علي صباح جاسم عوده", "إنكليزي", [[9, 5], [10, 5], [13, 5], [14, 5], [15, 5]]], ["نشوان سلام إسماعيل خضر", "إنكليزي", [[11, 5], [12, 5], [16, 6], [17, 6]]], ["مصطفى زهير عبد الزهره صخيل", "إنكليزي", [[3, 5], [4, 5], [5, 5], [6, 5]]], ["مهدي ناجي عباس علي", "رياضيات", [[7, 5], [8, 5], [9, 5], [10, 5], [11, 3], [12, 3]]], ["حسن كاظم عبد الرضا علي", "رياضيات", [[13, 5], [14, 5], [15, 5], [16, 4], [17, 4]]], ["براءة طالب عبد شفي", "رياضيات", [[0, 5], [1, 5], [2, 5], [3, 5], [4, 5]]], ["علي عوفي مطر يوسف", "رياضيات", [[5, 3], [6, 3]]], ["محمد محسن مشحوت عيسى", "اقتصاد", [[11, 3], [12, 3], [16, 3], [17, 3]]], ["محمد محسن مشحوت عيسى", "جرائم", [[5, 1], [6, 1]]], ["سمير روستم شفيع عبد الله", "جغرافية", [[5, 4], [6, 4]]], ["سمير روستم شفيع عبد الله", "تاريخ", [[16, 3], [17, 3]]], ["علي غيلان محيسن كاظم", "تاريخ", [[11, 3], [12, 3]]], ["علي غيلان محيسن كاظم", "فلسفة", [[11, 3], [12, 3]]], ["علي غيلان محيسن كاظم", "جرائم", [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1]]], ["ياسر فهد علوان موسى", "جغرافية", [[11, 3], [12, 3], [16, 3], [17, 3]]], ["ياسر فهد علوان موسى", "اجتماع", [[5, 2], [6, 2]]], ["سيف محمد إبراهيم عبد الله", "احياء", [[7, 3], [8, 3], [9, 3], [10, 3], [13, 4], [14, 4], [15, 4]]], ["سفيان ثاير ودود علي", "احياء", [[0, 3], [1, 3], [2, 3], [3, 3], [4, 3]]], ["افين موسى إبراهيم حسين", "كيمياء", [[2, 3], [3, 3], [4, 3], [7, 3], [8, 3], [9, 3], [10, 3]]], ["سرور مظفر محمد كامل مرجان", "كيمياء", [[0, 3], [1, 3], [13, 4], [14, 4], [15, 4]]], ["خضير عباس قنبر كريم", "فيزياء", [[0, 3], [1, 3], [2, 3], [3, 3], [4, 3]]], ["هديل هادي كاظم جار الله", "فيزياء", [[7, 3], [8, 3], [9, 3], [10, 3]]], ["سيف احمد صالح داود", "فيزياء", [[13, 5], [14, 5], [15, 5]]], ["محمد فرمان داود باقر", "كردي", [[0, 2], [1, 2], [2, 2], [3, 2], [4, 2], [5, 2], [6, 2], [7, 1], [8, 1], [9, 1], [10, 1], [11, 1], [12, 1]]], ["احمد عبد الباسط عثمان رزوقي", "حاسوب", [[7, 2], [8, 2], [9, 2], [10, 2], [11, 2], [12, 2]]], ["وسام رياض فؤاد جليل", "حاسوب", [[0, 2], [1, 2], [2, 2], [3, 2], [4, 2], [5, 2], [6, 2]]], ["احمد بهمان علي ولي", "رياضة", [[7, 1], [8, 1], [9, 1], [10, 1], [11, 1], [12, 1], [13, 1], [14, 1], [15, 1], [16, 1], [17, 1]]], ["احمد بهمان علي ولي", "فنية", [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [7, 1], [8, 1], [9, 1], [10, 1], [11, 1], [12, 1], [13, 1], [14, 1], [15, 1], [16, 1], [17, 1]]]];
@@ -29566,7 +29566,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   const G = W.G202 = W.G202 || { sec: "", lbl: LBL[0], sj: "", rows: null, at: 0 };
   try {
     const st2 = D.createElement("style");
-    st2.textContent = ".g202 td.nt244{min-width:190px!important;width:190px}.g202 td.nt244 input{width:100%!important;min-width:170px!important;max-width:none!important;box-sizing:border-box}.g202 .q244{display:flex!important;gap:4px;margin-bottom:4px;flex-wrap:nowrap;justify-content:flex-start}.g202 .q244[hidden]{display:none!important}.g202 .q244 .btn{padding:3px 8px!important;font-size:12px!important;white-space:nowrap;min-height:0!important;width:auto!important}.g202 .sp246{display:flex;gap:6px;align-items:flex-end;justify-content:center}.g202 .sp246 label{display:flex;flex-direction:column;align-items:center;font-size:11px;gap:2px;margin:0}.g202 .sp246 input{width:58px!important;min-width:0!important;text-align:center}.g202 .sp246 small{font-size:10px;color:#667}.g202 input.tot246{background:#f2f5f3!important;font-weight:700}.g202 .br259{margin:8px 0 0;padding:8px 10px;border:1px solid #d9e3dc;border-radius:10px;background:#f8fbf9}.g202 .brl259{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}.g202 .bi259{display:inline-flex;align-items:center;gap:4px;border:1px solid #cfdcd3;border-radius:8px;padding:3px 5px;background:#fff}.g202 .bi259 input{min-width:0!important;padding:4px 6px!important}.g202 .bi259 .bn259{width:88px!important}.g202 .bi259 .bm259{width:44px!important;text-align:center}.g202 .bi259 span{font-size:12px;color:#556}.g202 .bi259 .btn{padding:2px 7px!important;min-height:0!important;width:auto!important;color:#a33}.g202 .br259 p{margin:6px 0 0;font-size:12.5px}.g202 .ok259{color:#1d6b3a}.g202 .bad259{color:#b3261e;font-weight:700}.g202 input.gc259{width:54px!important;min-width:0!important;text-align:center}.g202 td.tc259{white-space:nowrap}.g202 td.tc259 input{width:58px!important;min-width:0!important;text-align:center}.g202 td.tc259 small{display:block;font-size:10px;color:#667}";
+    st2.textContent = ".g202 td.nt244{min-width:190px!important;width:190px}.g202 td.nt244 input{width:100%!important;min-width:170px!important;max-width:none!important;box-sizing:border-box}.g202 .q244{display:flex!important;gap:4px;margin-bottom:4px;flex-wrap:nowrap;justify-content:flex-start}.g202 .q244[hidden]{display:none!important}.g202 .q244 .btn{padding:3px 8px!important;font-size:12px!important;white-space:nowrap;min-height:0!important;width:auto!important}.g202 .sp246{display:flex;gap:6px;align-items:flex-end;justify-content:center}.g202 .sp246 label{display:flex;flex-direction:column;align-items:center;font-size:11px;gap:2px;margin:0}.g202 .sp246 input{width:58px!important;min-width:0!important;text-align:center}.g202 .sp246 small{font-size:10px;color:#667}.g202 input.tot246{background:#f2f5f3!important;font-weight:700}.g202 .br259{margin:8px 0 0;padding:8px 10px;border:1px solid #d9e3dc;border-radius:10px;background:#f8fbf9}.g202 .brl259{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}.g202 .bi259{display:inline-flex;align-items:center;gap:4px;border:1px solid #cfdcd3;border-radius:8px;padding:3px 5px;background:#fff}.g202 .bi259 input{min-width:0!important;padding:4px 6px!important}.g202 .bi259 .bn259{width:88px!important}.g202 .bi259 .bm259{width:44px!important;text-align:center}.g202 .bi259 span{font-size:12px;color:#556}.g202 .bi259 .btn{padding:2px 7px!important;min-height:0!important;width:auto!important;color:#a33}.g202 .br259 p{margin:6px 0 0;font-size:12.5px}.g202 .ok259{color:#1d6b3a}.g202 .bad259{color:#b3261e;font-weight:700}.g202 input.gc259{width:54px!important;min-width:0!important;text-align:center}.g202 table.ar259 th,.g202 table.ar259 td{padding:6px 3px!important}.g202 table.ar259 th small{font-weight:400}.g202 input.tot246.inc259{border:2px dashed #d08a1e!important;background:#fff7e8!important}@media(max-width:600px){.g202 table.ar259 input.gc259{width:40px!important;padding:6px 2px!important;font-size:15px}.g202 table.ar259 td.tc259 input{width:46px!important;padding:6px 2px!important}.g202 table.ar259 td.l{font-size:12.5px;line-height:1.35;min-width:72px;max-width:92px}.g202 table.ar259 td.tc259 small{font-size:9.5px}.g202 table.ar259 th{font-size:12px}}.g202 td.tc259{white-space:nowrap}.g202 td.tc259 input{width:58px!important;min-width:0!important;text-align:center}.g202 td.tc259 small{display:block;font-size:10px;color:#667}";
     D.head.appendChild(st2);
   } catch (e) {
   }
@@ -29781,6 +29781,18 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         else C.push({ n: o.n, m: o.m });
       }
     }
+    if (Object.keys(done).length) {
+      const sent = C.filter((o) => done[o.n]), rest = C.filter((o) => !done[o.n]), left = 100 - sent.reduce((t, o) => t + o.m, 0), dsum = rest.reduce((t, o) => t + o.m, 0);
+      if (rest.length) {
+        if (left < rest.length) return sent;
+        let acc = 0;
+        rest.forEach((o, i) => {
+          const v = i == rest.length - 1 ? left - acc : Math.max(1, Math.round(o.m * left / (dsum || 1)));
+          o.m = v;
+          acc += v;
+        });
+      }
+    }
     return C;
   }
   const brSave259 = (C) => {
@@ -29853,7 +29865,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   };
   const tot259 = (C, V) => {
     const s = xbSum247(C.map((o, i) => ({ n: o.n, v: V[i], m: o.m }))), M = C.reduce((a, o) => a + o.m, 0), full = s.n == C.length && M == 100;
-    return { t: s.n ? s.mm ? "م" : s.gg == s.n ? "غ" : String(s.S) : "", m: full ? "من ١٠٠" : s.n ? "من " + A(s.M) + " — غير مكتمل" : "", red: s.n && s.M ? s.gg == s.n || s.S < s.M / 2 : false, full, s };
+    return { t: s.n ? s.mm ? "م" : s.gg == s.n ? "غ" : String(s.S) : "", m: full ? "من ١٠٠" : s.n ? "من " + A(s.M) : "", red: s.n && s.M ? s.gg == s.n || s.S < s.M / 2 : false, full, s };
   };
   W.v259Sum = (sk) => {
     const C = brCfg259(), V = C.map((o, i) => {
@@ -29866,6 +29878,8 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     if (t) {
       t.value = T2.t;
       t.classList.toggle("red235", !!T2.red);
+      t.classList.toggle("inc259", !!(T2.t !== "" && !T2.full));
+      t.title = T2.t !== "" && !T2.full ? "غير مكتمل — لم تُدخل كل الفروع بعد" : "";
     }
     if (m) m.textContent = T2.m;
     const q = D.getElementById("gq_" + sk);
@@ -29930,7 +29944,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       const v = tgVal(x[0]), au = !v.v && W.tgAuto219 ? W.tgAuto219(x[0]) : "";
       return "<tr><td>".concat(A(i + 1), '</td><td class="l">').concat(E(x[1]), "</td><td>").concat(arb ? (() => {
         const V = brCell259(x[0], C259), T2 = tot259(C259, V.map(n246));
-        return C259.map((o, k) => '<input id="gc_'.concat(E(x[0]), "_").concat(k, '" class="gc259').concat(red246(n246(V[k]), o.m) ? " red235" : "", '" inputmode="decimal" maxlength="5" value="').concat(E(V[k]), '" aria-label="').concat(E(o.n), '" oninput="v259Sum(\'').concat(E(x[0]), "')\">")).join("</td><td>") + '</td><td class="tc259"><input id="gv_'.concat(E(x[0]), '" readonly tabindex="-1" value="').concat(E(T2.t), '" class="tot246').concat(T2.red ? " red235" : "", '"><small id="gm_').concat(E(x[0]), '">').concat(T2.m, "</small>");
+        return C259.map((o, k) => '<input id="gc_'.concat(E(x[0]), "_").concat(k, '" class="gc259').concat(red246(n246(V[k]), o.m) ? " red235" : "", '" inputmode="decimal" maxlength="5" value="').concat(E(V[k]), '" aria-label="').concat(E(o.n), '" oninput="v259Sum(\'').concat(E(x[0]), "')\">")).join("</td><td>") + '</td><td class="tc259"><input id="gv_'.concat(E(x[0]), '" readonly tabindex="-1" value="').concat(E(T2.t), '" class="tot246').concat(T2.red ? " red235" : "").concat(T2.t !== "" && !T2.full ? " inc259" : "", '"').concat(T2.t !== "" && !T2.full ? ' title="غير مكتمل — لم تُدخل كل الفروع بعد"' : "", '><small id="gm_').concat(E(x[0]), '">').concat(T2.m, "</small>");
       })() : split ? (() => {
         const px = xp246(v.x), w = px && px.X == OX ? px.w : "", o = px && px.X == OX ? px.o : "";
         return '<span class="sp246"><label>تحريري<input id="gw_'.concat(E(x[0]), '" inputmode="decimal" maxlength="5" value="').concat(E(w), '" oninput="v246Sum(\'').concat(E(x[0]), '\')" class="').concat(red246(w, OX) ? "red235" : "", '"><small>من ').concat(A(OX), '</small></label><label>شفهي<input id="go_').concat(E(x[0]), '" inputmode="decimal" maxlength="5" value="').concat(E(o), '" oninput="v246Sum(\'').concat(E(x[0]), '\')" class="').concat(red246(o, OO) ? "red235" : "", '"><small>من ').concat(A(OO), '</small></label><label>المجموع<input id="gv_').concat(E(x[0]), '" readonly tabindex="-1" value="').concat(E(v.v), '" class="tot246').concat(W.gRed235(v.v, G.lbl) ? " red235" : "", '"><small>من ١٠٠</small></label></span>');
@@ -29938,7 +29952,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     }).join("");
     const sjSel = SJ.length ? "<label>١ — المادة<select onchange=\"G202.sj=this.value;G202.sec='';prender()\">".concat(SJ.length > 1 ? '<option value="" '.concat(G.sj ? "" : "selected", ">— اختر المادة —</option>") : "").concat(SJ.map((s) => "<option ".concat(s == G.sj ? "selected" : "", ">").concat(E(s), "</option>")).join(""), "</select></label>") : "";
     const secSel = "<label>".concat(SJ.length ? "٢ — " : "", "الصف والشعبة<select ").concat(SS.length ? "" : "disabled", ' onchange="G202.sec=this.value;prender()">').concat(SS.length == 1 ? "" : '<option value="" '.concat(G.sec ? "" : "selected", ">").concat(SS.length ? "— اختر الصف والشعبة —" : "اختر المادة أولاً", "</option>")).concat(SS.map((s) => "<option ".concat(s == G.sec ? "selected" : "", ">").concat(E(s), "</option>")).join(""), "</select></label>");
-    return '<div class="box g202"><h3>'.concat(I("pen"), ' درجات طلابي</h3><p class="muted" style="margin:0 0 8px">تصل الدرجة إلى صفحة الطالب فوراً. يمكنك إرسالها لطالب واحد (زر «إرسال» بجانب اسمه) أو للشعبة كلها دفعة واحدة، وتعديلها في أي وقت وإرسالها مجدداً.</p>\n    <div class="fgrid">').concat(sjSel).concat(secSel, '\n    <label class="wide">نوع الدرجة<select onchange="G202.lbl=this.value;prender()">').concat(lblOpts, "</select></label>").concat(exF).concat(mF).concat(oxF).concat(brF, "</div>").concat(brEd).concat(arb ? '<p class="muted" style="margin:6px 0 0">أدخل درجة كل فرع في عموده، ويمكنك إرسال فرع واحد الآن (مثلاً القواعد) وإضافة بقية الفروع لاحقاً وإرسالها؛ تُجمع الفروع تلقائياً ويكتمل المجموع (من ١٠٠) عند إدخال كل الفروع. الفرع الذي لم يُدخل بعد يبقى فارغاً.</p>' : "").concat(split ? '<p class="muted" style="margin:6px 0 0">اكتب درجة <b>التحريري (من '.concat(A(OX), ")</b> ودرجة <b>الشفهي (من ").concat(A(OO), ")</b>، ويُحسب المجموع (من ١٠٠) تلقائياً. التحريري أقل من ").concat(A(OX / 2), " يظهر بالأحمر. يمكنك إرسال التحريري وحده الآن، وإضافة الشفهي لاحقاً وإرساله فيكتمل المجموع.</p>") : "", '<p class="muted" style="margin:6px 0 0;font-size:12px">امتحان نصف السنة وامتحان آخر السنة والدرجة النهائية والدور الثاني تُدخلها الإدارة.</p>').concat(ready ? '<p class="g234" style="margin:8px 0;padding:8px 10px;border:1px solid #c9a44c;border-radius:10px;background:#fbf7ea"><b>تُدخل الآن درجات: '.concat(G.sj ? "مادة «" + E(G.sj) + "» — " : "").concat(E(G.sec), " — ").concat(E(W.gLbl235(G.lbl))).concat(isEx ? " (من " + A(DX.m) + ")" : "", '</b></p><p class="muted g219">اكتب <b>غ</b> للغائب (يُحسب صفر) و<b>م</b> للمؤجل.').concat(W.tgIsAuto219 && W.tgIsAuto219() ? " هذه الدرجة تُحسب تلقائياً من الدرجات التي أرسلتها (الخضراء محسوبة) — راجعها واضغط «إرسال»." : "", '</p>\n    <div class="tw"><table><tr><th>ت</th><th class="l">اسم الطالب</th>').concat(arb ? C259.map((o) => "<th>".concat(E(o.n), "<br><small>من ").concat(A(o.m), "</small></th>")).join("") + "<th>المجموع</th>" : "<th>".concat(split ? "الدرجة (تحريري + شفهي = المجموع)" : "الدرجة", "</th>"), "<th>ملاحظات</th><th></th></tr>").concat(rows || '<tr><td colspan="${arb ? 5 + C259.length : 5}" class="muted">لا يوجد طلاب في هذه الشعبة</td></tr>', '</table></div>\n    <div class="tools"><button class="btn" id="gs_all" onclick="v202GSend()">').concat(I("upload"), ' إرسال درجات الشعبة كلها</button><button class="btn ghost sm" onclick="v202GLoad()">').concat(I("rld"), " تحديث</button></div>") : '<p class="muted" style="margin:10px 0 0"><b>'.concat(!G.sj && SJ.length ? "اختر المادة أولاً، ثم الصف والشعبة" : "اختر الصف والشعبة", "</b> لتظهر قائمة الطلاب وتُدخل الدرجات.</p>"), '</div>\n    <div class="box"><h3>').concat(I("print"), ' طباعة طلابي</h3><p class="muted" style="margin:0 0 8px">لكل شعبة ورقة. اختر نوع السجل والصيغة:</p>\n    <div class="tools"><button class="btn sm" onclick="v202TP(\'n\',\'pdf\')">أسماء الطلاب PDF</button><button class="btn ghost sm" onclick="v202TP(\'n\',\'docx\')">أسماء الطلاب Word</button></div>\n    <div class="tools"><button class="btn sm" onclick="v202TP(\'a\',\'pdf\')">سجل الحضور PDF</button><button class="btn ghost sm" onclick="v202TP(\'a\',\'docx\')">سجل الحضور Word</button></div>\n    <div class="tools"><button class="btn sm" onclick="v202TP(\'g\',\'pdf\')">سجل الدرجات (القالب المعتمد) PDF</button><button class="btn ghost sm" onclick="v202TP(\'g\',\'docx\')">سجل الدرجات Word</button></div></div>');
+    return '<div class="box g202"><h3>'.concat(I("pen"), ' درجات طلابي</h3><p class="muted" style="margin:0 0 8px">تصل الدرجة إلى صفحة الطالب فوراً. يمكنك إرسالها لطالب واحد (زر «إرسال» بجانب اسمه) أو للشعبة كلها دفعة واحدة، وتعديلها في أي وقت وإرسالها مجدداً.</p>\n    <div class="fgrid">').concat(sjSel).concat(secSel, '\n    <label class="wide">نوع الدرجة<select onchange="G202.lbl=this.value;prender()">').concat(lblOpts, "</select></label>").concat(exF).concat(mF).concat(oxF).concat(brF, "</div>").concat(brEd).concat(arb ? '<p class="muted" style="margin:6px 0 0">أدخل درجة كل فرع في عموده، ويمكنك إرسال فرع واحد الآن (مثلاً القواعد) وإضافة بقية الفروع لاحقاً وإرسالها؛ تُجمع الفروع تلقائياً ويكتمل المجموع (من ١٠٠) عند إدخال كل الفروع؛ المجموع غير المكتمل يظهر بإطار برتقالي. الفرع الذي لم يُدخل بعد يبقى فارغاً.</p>' : "").concat(split ? '<p class="muted" style="margin:6px 0 0">اكتب درجة <b>التحريري (من '.concat(A(OX), ")</b> ودرجة <b>الشفهي (من ").concat(A(OO), ")</b>، ويُحسب المجموع (من ١٠٠) تلقائياً. التحريري أقل من ").concat(A(OX / 2), " يظهر بالأحمر. يمكنك إرسال التحريري وحده الآن، وإضافة الشفهي لاحقاً وإرساله فيكتمل المجموع.</p>") : "", '<p class="muted" style="margin:6px 0 0;font-size:12px">امتحان نصف السنة وامتحان آخر السنة والدرجة النهائية والدور الثاني تُدخلها الإدارة.</p>').concat(ready ? '<p class="g234" style="margin:8px 0;padding:8px 10px;border:1px solid #c9a44c;border-radius:10px;background:#fbf7ea"><b>تُدخل الآن درجات: '.concat(G.sj ? "مادة «" + E(G.sj) + "» — " : "").concat(E(G.sec), " — ").concat(E(W.gLbl235(G.lbl))).concat(isEx ? " (من " + A(DX.m) + ")" : "", '</b></p><p class="muted g219">اكتب <b>غ</b> للغائب (يُحسب صفر) و<b>م</b> للمؤجل.').concat(W.tgIsAuto219 && W.tgIsAuto219() ? " هذه الدرجة تُحسب تلقائياً من الدرجات التي أرسلتها (الخضراء محسوبة) — راجعها واضغط «إرسال»." : "", '</p>\n    <div class="tw"><table').concat(arb ? ' class="ar259"' : "", '><tr><th>ت</th><th class="l">اسم الطالب</th>').concat(arb ? C259.map((o) => "<th>".concat(E(o.n), "<br><small>من ").concat(A(o.m), "</small></th>")).join("") + "<th>المجموع</th>" : "<th>".concat(split ? "الدرجة (تحريري + شفهي = المجموع)" : "الدرجة", "</th>"), "<th>ملاحظات</th><th></th></tr>").concat(rows || '<tr><td colspan="${arb ? 5 + C259.length : 5}" class="muted">لا يوجد طلاب في هذه الشعبة</td></tr>', '</table></div>\n    <div class="tools"><button class="btn" id="gs_all" onclick="v202GSend()">').concat(I("upload"), ' إرسال درجات الشعبة كلها</button><button class="btn ghost sm" onclick="v202GLoad()">').concat(I("rld"), " تحديث</button></div>") : '<p class="muted" style="margin:10px 0 0"><b>'.concat(!G.sj && SJ.length ? "اختر المادة أولاً، ثم الصف والشعبة" : "اختر الصف والشعبة", "</b> لتظهر قائمة الطلاب وتُدخل الدرجات.</p>"), '</div>\n    <div class="box"><h3>').concat(I("print"), ' طباعة طلابي</h3><p class="muted" style="margin:0 0 8px">لكل شعبة ورقة. اختر نوع السجل والصيغة:</p>\n    <div class="tools"><button class="btn sm" onclick="v202TP(\'n\',\'pdf\')">أسماء الطلاب PDF</button><button class="btn ghost sm" onclick="v202TP(\'n\',\'docx\')">أسماء الطلاب Word</button></div>\n    <div class="tools"><button class="btn sm" onclick="v202TP(\'a\',\'pdf\')">سجل الحضور PDF</button><button class="btn ghost sm" onclick="v202TP(\'a\',\'docx\')">سجل الحضور Word</button></div>\n    <div class="tools"><button class="btn sm" onclick="v202TP(\'g\',\'pdf\')">سجل الدرجات (القالب المعتمد) PDF</button><button class="btn ghost sm" onclick="v202TP(\'g\',\'docx\')">سجل الدرجات Word</button></div></div>');
   }
   W.v202GLoad = () => tgLoad(1);
   W.v202GSend = async function(one) {
@@ -30061,7 +30075,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     L.forEach((r) => {
       (by[r.subj || "—"] = by[r.subj || "—"] || []).push(r);
     });
-    return '<div class="box"><h3>'.concat(I("pen"), " درجات المدرسين</h3>").concat(Object.keys(by).sort((a, b) => a.localeCompare(b, "ar")).map((sj) => '<div style="margin:6px 0"><b>'.concat(E(sj), '</b> <span class="sub">').concat(E(by[sj][0].tname || ""), '</span><div class="tw"><table><tr><th class="l">النوع</th><th>الدرجة</th><th class="l">ملاحظة</th><th>التاريخ</th></tr>').concat(by[sj].map((r) => '<tr><td class="l">'.concat(E(W.gLbl235(r.label)), '</td><td class="').concat(W.gShow246(r.val, r.x, r.label).red ? "red" : "", '"><b>').concat(E(W.gShow246(r.val, r.x, r.label).t), '</b></td><td class="l">').concat(r.x ? '<small class="muted">'.concat(E(W.gX246(r.x)), "</small>").concat(r.note ? "<br>" : "") : "").concat(E(r.note || ""), "</td><td>").concat(E(FD(r.date)), "</td></tr>")).join(""), "</table></div></div>")).join(""), "</div>");
+    return '<div class="box"><h3>'.concat(I("pen"), " درجات المدرسين</h3>").concat(Object.keys(by).sort((a, b) => a.localeCompare(b, "ar")).map((sj) => '<div style="margin:6px 0"><b>'.concat(E(sj), '</b> <span class="sub">').concat(E(by[sj][0].tname || ""), '</span><div class="tw"><table class="sg259"><tr><th class="l">النوع</th><th>الدرجة</th><th class="l">ملاحظة</th></tr>').concat(by[sj].map((r) => '<tr><td class="l">'.concat(E(W.gLbl235(r.label)), '<small class="muted" style="display:block">أُرسلت ').concat(E(FD(r.date)), '</small></td><td class="').concat(W.gShow246(r.val, r.x, r.label).red ? "red" : "", '" style="white-space:nowrap"><b>').concat(E(W.gShow246(r.val, r.x, r.label).t), '</b></td><td class="l">').concat(r.x ? '<small class="muted">'.concat(E(W.gX246(r.x)), "</small>").concat(r.note ? "<br>" : "") : "").concat(E(r.note || ""), "</td></tr>")).join(""), "</table></div></div>")).join(""), "</div>");
   }
   on(() => {
     const _pv = psView;
@@ -46674,51 +46688,87 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       if (hook()) clearInterval(t);
     }, 500);
   }
-  W.prPrin259 = function() {
+  W.gvOpen259 = async function() {
     try {
-      const L = typeof ROLES != "undefined" && ROLES && ROLES.list || [], ex = L.find((a) => a.sid == "st001" && !a.own);
-      PRED = ex ? JSON.parse(JSON.stringify(ex)) : { sid: "st001", secs: [] };
-      PRED.ro = 1;
-      render();
-      setTimeout(() => {
-        try {
-          D.querySelectorAll("input[name=prs]").forEach((e) => {
-            if (!e.disabled) e.checked = e.value != "sal";
-          });
-          const r = D.getElementById("pr_ro");
-          if (r) r.checked = true;
-          const f = D.getElementById("prform");
-          if (f) f.scrollIntoView({ block: "start" });
-        } catch (e) {
-        }
-      }, 60);
+      if (typeof T0 == "function") T0("جارٍ فتح النظام…");
+      const r = await post(Object.assign({ a: "gvopen259" }, cred()), 3e4);
+      if (!r || !r.ok || !r.u || !r.h) {
+        if (typeof T0 == "function") T0(r && r.err == "role" ? "هذه الخدمة لمدير المدرسة فقط" : "تعذّر فتح النظام — تأكد من الإنترنت", "err");
+        return;
+      }
+      try {
+        localStorage.setItem("gvrole259", localStorage.getItem("role") || "t");
+        localStorage.setItem("stf", JSON.stringify({ u: r.u, h: r.h }));
+      } catch (e) {
+      }
+      try {
+        history.replaceState(null, "", location.pathname + location.search + "#staff");
+      } catch (e) {
+      }
+      location.reload();
     } catch (e) {
       console.warn("v259", e);
     }
   };
-  const hookPr = () => {
-    if (typeof V == "undefined" || typeof V.pr != "function" || V.pr._v259) return !!(typeof V != "undefined" && V.pr && V.pr._v259);
-    const _p = V.pr;
-    V.pr = function(...a) {
-      let h = _p.apply(this, a);
+  const gvHook = () => {
+    if (typeof psView != "function") return false;
+    if (psView._v259) return true;
+    const _pv = psView;
+    psView = function(...a) {
+      let h = _pv.apply(this, a);
       try {
-        if (typeof TOWN != "undefined" && TOWN) {
-          const L = typeof ROLES != "undefined" && ROLES && ROLES.list || [], ex = L.find((x) => x.sid == "st001" && !x.own);
-          const b = '<button class="btn ghost" onclick="prPrin259()">'.concat(I("eye") || "", " ").concat(ex ? "تعديل حساب مدير المدرسة (مشاهدة فقط)" : "حساب مدير المدرسة — مشاهدة فقط", "</button>");
-          h = h.replace(/(<div class="tools"><button class="btn" onclick="PRED=\{secs:\[\]\};render\(\)">[\s\S]*?<\/button>)/, "$1" + b);
+        if (live() && S.ok === 1) {
+          const b2 = '<button onclick="gvOpen259()">نظام المدرسة (مشاهدة)</button>';
+          const re = /(onclick="PS\.tab='gv';prender\(\)">[^<]*<\/button>)/;
+          if (re.test(h)) h = h.replace(re, "$1" + b2);
         }
       } catch (e) {
       }
       return h;
     };
-    V.pr._v259 = 1;
+    psView._v259 = 1;
     return true;
   };
-  if (!hookPr()) {
-    const t2 = setInterval(() => {
-      if (hookPr()) clearInterval(t2);
-    }, 700);
+  if (!gvHook()) {
+    const t3 = setInterval(() => {
+      if (gvHook()) clearInterval(t3);
+    }, 600);
   }
+  setInterval(() => {
+    try {
+      const gv = typeof DLG != "undefined" && DLG && /^gv-/.test(DLG.u || ""), ap = D.getElementById("app"), b = D.getElementById("gvb259");
+      if (gv && ap && !ap.hidden) {
+        if (!b) {
+          const x = D.createElement("button");
+          x.id = "gvb259";
+          x.type = "button";
+          x.textContent = "مشاهدة فقط — رجوع إلى البوابة";
+          x.style.cssText = "position:fixed;z-index:90;left:10px;bottom:84px;padding:8px 12px;border-radius:999px;border:1px solid #c9a44c;background:#fbf7ea;color:#1d3b33;font:600 13px/1.3 inherit;box-shadow:0 2px 8px rgba(0,0,0,.15)";
+          x.onclick = () => {
+            try {
+              localStorage.setItem("role", localStorage.getItem("gvrole259") || "t");
+              history.replaceState(null, "", location.pathname + location.search);
+            } catch (e) {
+            }
+            location.reload();
+          };
+          D.body.appendChild(x);
+        }
+      } else if (b) b.remove();
+    } catch (e) {
+    }
+  }, 1500);
+  setInterval(() => {
+    try {
+      if (typeof cur == "undefined" || cur != "q" || typeof QREADY == "undefined" || !QREADY) return;
+      const m = D.getElementById("main");
+      if (!m || !/جارٍ تحميل سجل القيد/.test(m.textContent)) return;
+      const ae = D.activeElement;
+      if (ae && m.contains(ae) && ae.value) return;
+      render();
+    } catch (e) {
+    }
+  }, 1200);
 })();
 </script>
 <script id="v258">(function() {
@@ -46958,7 +47008,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   }
   function adView() {
     if (!AD.d) AD.d = today();
-    let h = '<div class="box ad258"><h3>'.concat(I("check"), ' غياب الطلاب في الدروس (يسجّله المدرسون)</h3><div class="tools"><label>اليوم <input type="date" value="').concat(AD.d, '" max="').concat(today(), '" onchange="AD258.day(this.value)"></label><span class="muted">').concat(E(DAYN[(/* @__PURE__ */ new Date(AD.d + "T12:00:00")).getDay()] || ""), " ").concat(FD(AD.d), '</span><button class="btn ghost sm" onclick="AD258.day(AD258.d())">تحديث</button><button class="btn ghost sm" onclick="AD258.print()">').concat(I("print"), " طباعة</button></div>");
+    let h = '<div class="box ad258"><h3>'.concat(I("check"), ' غياب الطلاب في الدروس (يسجّله المدرسون)</h3><div class="tools"><label>اليوم <input type="date" value="').concat(AD.d, '" max="').concat(today(), '" onchange="AD258.day(this.value)"></label><span class="muted">').concat(E(DAYN[(/* @__PURE__ */ new Date(AD.d + "T12:00:00")).getDay()] || ""), " ").concat(FD(AD.d), '</span><button class="btn ghost sm" onclick="AD258.day(AD258.d())">تحديث</button></div>');
     if (AD.R == null) {
       setTimeout(() => adLoad(AD.d), 0);
       return h + '<p class="muted">جارٍ التحميل…</p></div>';
@@ -46970,7 +47020,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     const na = G.reduce((t, g) => t + g.a.length, 0), nh = G.reduce((t, g) => t + g.h.length, 0);
     const T = toDaily();
     const tb = T.ids.length ? '<div class="tools" style="margin:6px 0"><button class="btn sm" onclick="AD258.toDaily()">'.concat(I("check"), " إضافة غائبي وهاربي الدروس إلى الغياب اليومي (").concat(A(T.ids.length), ")</button></div>") : T.all ? '<p class="muted" style="margin:6px 0">✓ كل غائبي وهاربي الدروس مسجّلون في الغياب اليومي لهذا اليوم.</p>' : "";
-    return h + tb + '<p class="muted" style="margin:6px 0">الدروس المسجّلة: '.concat(A(G.length), " — الغائبون: ").concat(A(na), " — الهاربون: ").concat(A(nh), '</p><div class="tw"><table><tr><th>الحصة</th><th class="l">الشعبة</th><th class="l">المادة والمدرس</th><th class="l">الغائبون</th><th class="l">الهاربون</th></tr>').concat(G.map((g) => "<tr><td>".concat(A(g.per), '</td><td class="l">').concat(E(g.sec), '</td><td class="l">').concat(E(g.subj), '<br><small class="muted">').concat(E(g.t), '</small></td><td class="l red">').concat(g.a.map(E).join("<br>") || '<span class="muted">—</span>', '</td><td class="l amb">').concat(g.h.map(E).join("<br>") || '<span class="muted">—</span>', "</td></tr>")).join(""), "</table></div></div>");
+    return h + tb + '<div class="tools" style="margin:6px 0"><button class="btn ghost sm" onclick="AD258.print()">'.concat(I("print"), ' طباعة غياب الدروس</button></div><p class="muted" style="margin:6px 0">الدروس المسجّلة: ').concat(A(G.length), " — الغائبون: ").concat(A(na), " — الهاربون: ").concat(A(nh), '</p><div class="tw"><table><tr><th>الحصة</th><th class="l">الشعبة</th><th class="l">المادة والمدرس</th><th class="l">الغائبون</th><th class="l">الهاربون</th></tr>').concat(G.map((g) => "<tr><td>".concat(A(g.per), '</td><td class="l">').concat(E(g.sec), '</td><td class="l">').concat(E(g.subj), '<br><small class="muted">').concat(E(g.t), '</small></td><td class="l red">').concat(g.a.map(E).join("<br>") || '<span class="muted">—</span>', '</td><td class="l amb">').concat(g.h.map(E).join("<br>") || '<span class="muted">—</span>', "</td></tr>")).join(""), "</table></div></div>");
   }
   function groups() {
     const R = AD.R || {}, rows = R.rows || [], st = R.st || {}, tn = R.tn || {}, M = {};
@@ -47043,7 +47093,8 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         const m = sheet137("غياب الطلاب في الدروس — " + (DAYN[(/* @__PURE__ */ new Date(AD.d + "T12:00:00")).getDay()] || "") + " " + FD(AD.d), ["الحصة", "الشعبة", "المادة والمدرس", "الغائبون", "الهاربون"], rows, [0.6, 1.6, 2.2, 3, 3], [12, 30, 44, 60, 60], 1);
         m.foot = ["المعاون", "المدير"];
         m.noBig = 1;
-        await exportSheets("pdf", "غياب الدروس " + AD.d, [m]);
+        if (typeof W.v202Exp == "function") await W.v202Exp("html", "غياب الدروس " + AD.d, [m]);
+        else await exportSheets("pdf", "غياب الدروس " + AD.d, [m]);
       } catch (e) {
         console.error(e);
         T0("تعذّر تجهيز الطباعة", "err");
