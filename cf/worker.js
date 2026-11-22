@@ -649,7 +649,7 @@ async function handle(b) {
   }
   if (a === 'tstSet') return { err: 'op' };
   if (a === 'tstSet_old') { const y = await auth_(b); if (y.err) return y; if (!/^tst-/.test(y.key)) return { err: 'role' }; return tstSelf206_(y, b); }
-  if (['save', 'photo', 'report', 'notify', 'seen', 'inbox', 'repReply', 'tgrade', 'tgrades'].includes(a)) {
+  if (['save', 'photo', 'report', 'notify', 'seen', 'inbox', 'repReply', 'tgrade', 'tgrades', 'tgv257'].includes(a)) {
     const y = await auth_(b); if (y.err) return y;
     if (y.bind) await accNid_(y.kind, y.key, y.bind);
     if (a === 'save') {
@@ -685,6 +685,21 @@ async function handle(b) {
     if (a === 'inbox') { const P = await private_(), pv = (P[y.kind] || {})[y.key] || {}, secs = pv.secs || (pv.s ? [pv.s] : []); const o = { ok: 1, notes: await notesFor_(y.kind, y.key, secs), at: now(), sa: (await kvGet('snapat')) || '' }; try { const pr = await profGet_(y.kind, y.key); if (pr) { o.pu = String(pr.updated || ''); if (String(b.pu || '') !== o.pu) o.profile = JSON.parse(pr.json || '{}'); } } catch (e) { } /* v217: المعلومات الخاصة (شعب المدرس وطلابه، معلومات الطالب) توصل بالفحص الخفيف إذا تغيّرت */ if ('pvh' in b) { try { const rl = y.kind === 's' ? ((gcGet('rel217', 15000) || gcSet('rel217', await kvJ('REL', { c: [] }))).c || []) : 0, uv = y.kind === 's' && !schoolNid_(gcGet('nf217', 15000) || gcSet('nf217', await kvJ('NIDFIX', {})), P, y.kind, y.key); o.pvh = h217_(JSON.stringify([pv, rl, uv ? 1 : 0])).toString(36); if (String(b.pvh || '') !== o.pvh) { o.private = pv; o.pvch = 1; } } catch (e) { } } await extra202_(o, y); try { await extra204_(o, y); } catch (e) { } return gate_(o, y); }
     if (a === 'repReply') return repReply202_(b, y);
     if (a === 'tgrade') return tgrade202_(b, y);
+    /* v257: مدير المدرسة (حساب مدرس، kv GV257 — الافتراضي st001) يشوف درجات كل المدرسين للاطلاع فقط */
+    if (a === 'tgv257') {
+      if (y.kind !== 't' || !(await kvJ('GV257', ['st001'])).includes(y.key)) return { err: 'role' };
+      const P = await private_(), PT = P.t || {}, PSS = P.s || {};
+      if (b.op === 'list') {
+        const R = await all('select tkey,count(*) n,max(date) d from tgr group by tkey');
+        return { ok: 1, list: R.map(r => ({ k: r.tkey, n: r.n, d: r.d, nm: (PT[r.tkey] || {}).n || '' })), t: Object.keys(PT).filter(k => !/^tst-/.test(k)).map(k => [k, (PT[k] || {}).n || k]) };
+      }
+      if (b.op === 'rows') {
+        const rows = await all('select subj,label,skey,val,note,date,x from tgr where tkey=? order by date desc limit 6000', String(b.tkey || ''));
+        const st = {}; rows.forEach(r => { const s = PSS[r.skey]; if (s && !st[r.skey]) st[r.skey] = [s.n || '', s.s || '']; });
+        return { ok: 1, rows, st };
+      }
+      return { err: 'op' };
+    }
     if (a === 'tgrades') { if (y.kind !== 't') return { err: 'role' }; return { ok: 1, rows: await all('select subj,label,skey,val,note,date,x from tgr where tkey=? order by date desc limit 3000', y.key) }; }
     if (a === 'seen') {
       const st = []; for (const id of (b.ids || []).slice(0, 200)) st.push(DB.prepare('insert or ignore into seen(id,kind,key,at) values(?,?,?,?)').bind(String(id), y.kind, y.key, now())); gcDel('seen');

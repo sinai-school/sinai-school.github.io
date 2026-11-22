@@ -26,7 +26,11 @@
   const pgCmp = (a, b) => PGN(a) - PGN(b) || String(a).localeCompare(String(b), "ar");
   const CLS = { m3: "الثالث المتوسط", s6i: "السادس العلمي", s6a: "السادس الأدبي" };
   const RD = { 1: "الدور الأول", 2: "الدور الثاني" };
-  const OLDY = (() => { const L = []; for (let y = 1988; y <= 2012; y++) L.push(y + "-" + (y + 1)); return L.reverse(); })();
+  /* v257 (صور المستخدم لأغلفة البوردات): مدى كل بورد قديم حسب الغلاف (سنة الامتحان = السنة الثانية من العام الدراسي) —
+     الثالث المتوسط الدور الأول ١٩٨٩–٢٠١٢، الدور الثاني ١٩٩٠–٢٠١٢، السادس العلمي والأدبي (الدورين) ١٩٩٧–٢٠١٣ */
+  const OLDR = { m3: { 1: [1989, 2012], 2: [1990, 2012] }, s6i: { 1: [1997, 2013], 2: [1997, 2013] }, s6a: { 1: [1997, 2013], 2: [1997, 2013] } };
+  const oldR = (c, r) => (OLDR[c] || {})[+r] || [1989, 2013];
+  const OLDY = (c, r) => { const [a, b] = oldR(c, r), L = []; for (let y = a; y <= b; y++) L.push((y - 1) + "-" + y); return L.reverse(); };
   const MAXL = 4000, WQ = .9, TH = 360; /* دقة عالية: حتى ٤٠٠٠ بكسل (دقة الصورة الأصلية إن كانت أقل) */
 
   /* ---------------- ICONS ---------------- */
@@ -521,9 +525,9 @@
   }
   function vB() {
     const B = Object.values(AR.books).filter(b => b.kind == "b" && !b.del && b.cls == AR.cls && +b.rd == +AR.rd);
-    const yrs = [...new Set([...OLDY, ...B.map(b => b.yr)])].sort().reverse();
+    const yrs = [...new Set([...OLDY(AR.cls, AR.rd), ...B.map(b => b.yr)])].sort().reverse();
     return head() + `<div class="tools"><div class="seg">${Object.entries(CLS).map(([k, t]) => `<button class="${AR.cls == k ? "on" : ""}" onclick="AR238.cls='${k}';render()">${t}</button>`).join("")}</div><div class="seg">${[1, 2].map(k => `<button class="${+AR.rd == k ? "on" : ""}" onclick="AR238.rd=${k};render()">${RD[k]}</button>`).join("")}</div></div>
-      <p class="muted">بوردات الأعوام ١٩٨٨–٢٠١٣. بوردات ٢٠١٣‏-‏٢٠١٤ وما بعدها في «الأرشيف» داخل النظام كما هي.</p>
+      <p class="muted">بورد ${CLS[AR.cls]} — ${RD[AR.rd]}: من ${AD(oldR(AR.cls, AR.rd)[0])} إلى ${AD(oldR(AR.cls, AR.rd)[1])} (حسب غلاف البورد). بوردات ٢٠١٣‏-‏٢٠١٤ وما بعدها في «الأرشيف» داخل النظام كما هي.</p>
       <div class="ar-books">${yrs.map(y => { const L = B.filter(b => b.yr == y); if (!L.length) return `<button type="button" class="ar-b miss" onclick="AR238NewB('${y}')"><b>${AD(y)}</b><span>${CLS[AR.cls]} — ${RD[AR.rd]}</span><em>${IC("plus")} إضافة</em></button>`; return L.map(b => `<button type="button" class="ar-b" onclick="AR238.book='${b.id}';render();scrollTo(0,0)"><b>${AD(y)}</b><span>${b.title ? E(b.title) : CLS[b.cls] + " — " + RD[b.rd]}</span><em>${AD(bkCount(b))} صفحة</em></button>`).join(""); }).join("")}
       <button type="button" class="ar-b miss" onclick="AR238.form={kind:'b'};HOLD=1;render()"><b>عام آخر</b><span>أي عام دراسي</span><em>${IC("plus")} إضافة</em></button></div>
       ${AR.form && AR.form.kind == "b" && !AR.form.id ? bookForm("b") : ""}`;
