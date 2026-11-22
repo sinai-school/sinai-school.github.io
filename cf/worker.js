@@ -474,6 +474,22 @@ async function tgrade202_(b, y) {
    الدرجة نفسها لا تتغيّر — اسم المادة فقط. الأصل محفوظ في kv TGR233BK. */
 let E233 = 0, E234 = 0;
 let E246 = 0;
+let E258 = 0;
+/* v258: غيابات الدروس — كل مدرس يحدد الغائبين والهاربين من درسه */
+async function ens258_() {
+  if (E258) return; E258 = 1;
+  if ((await kvGet('E258')) === '1') return;
+  await run('create table if not exists latt (id text primary key, tkey text, date text, per integer, sec text, subj text, skey text, st text, at text)');
+  try { await run('create index if not exists latt_d on latt(date)'); } catch (e) { }
+  try { await run('create index if not exists latt_t on latt(tkey,date)'); } catch (e) { }
+  await kvPut('E258', '1');
+}
+const today258_ = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+const okDate258_ = d => { if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false; const t = today258_(), lo = new Date(Date.parse(t) - 30 * 864e5).toISOString().slice(0, 10); return d <= t && d >= lo; };
+async function lattRows258_(d, tkey) {
+  return tkey ? all('select tkey,date,per,sec,subj,skey,st,at from latt where date=? and tkey=? order by per,sec', d, tkey)
+    : all('select tkey,date,per,sec,subj,skey,st,at from latt where date=? order by per,sec', d);
+}
 async function ens246_() {
   if (E246) return; E246 = 1;
   if ((await kvGet('E246')) === '1') return;
@@ -594,7 +610,7 @@ async function handle(b) {
   /* v222: محاولات دخول غلط كثيرة من نفس العنوان (لأي حساب) — قفل ساعة. يحمي من تجربة أرقام/كلمات مرور على حسابات كثيرة */
   const lg222 = /^(login|reg)$/.test(a) || (a === 'stf' && b.op === 'login') || (a === 'admin' && !String(b.secret || '').startsWith('own:'));
   if (lg222 && RL215IP) { const f = await one('select n,exp from fails where k=?', 'ip_' + RL215IP); if (f && f.exp > Date.now() && f.n >= 120) return { err: 'many' }; }
-  await ens202_(); await ens205_(); try { await ens206_(); } catch (e) { } try { await ens215_(); } catch (e) { } try { await ens233_(); } catch (e) { E233 = 0; } try { await ens234_(); } catch (e) { E234 = 0; } try { await ens246_(); } catch (e) { E246 = 0; }
+  await ens202_(); await ens205_(); try { await ens206_(); } catch (e) { } try { await ens215_(); } catch (e) { } try { await ens233_(); } catch (e) { E233 = 0; } try { await ens234_(); } catch (e) { E234 = 0; } try { await ens246_(); } catch (e) { E246 = 0; } try { await ens258_(); } catch (e) { E258 = 0; }
   if (a === 'status') return { ok: 1, reg: !!(await accGet_(b.kind, b.key)) };
   if (a === 'login') {
     const x = await auth_(b); if (x.err) return x;
@@ -649,7 +665,7 @@ async function handle(b) {
   }
   if (a === 'tstSet') return { err: 'op' };
   if (a === 'tstSet_old') { const y = await auth_(b); if (y.err) return y; if (!/^tst-/.test(y.key)) return { err: 'role' }; return tstSelf206_(y, b); }
-  if (['save', 'photo', 'report', 'notify', 'seen', 'inbox', 'repReply', 'tgrade', 'tgrades', 'tgv257'].includes(a)) {
+  if (['save', 'photo', 'report', 'notify', 'seen', 'inbox', 'repReply', 'tgrade', 'tgrades', 'tgv257', 'latt258'].includes(a)) {
     const y = await auth_(b); if (y.err) return y;
     if (y.bind) await accNid_(y.kind, y.key, y.bind);
     if (a === 'save') {
@@ -685,6 +701,24 @@ async function handle(b) {
     if (a === 'inbox') { const P = await private_(), pv = (P[y.kind] || {})[y.key] || {}, secs = pv.secs || (pv.s ? [pv.s] : []); const o = { ok: 1, notes: await notesFor_(y.kind, y.key, secs), at: now(), sa: (await kvGet('snapat')) || '' }; try { const pr = await profGet_(y.kind, y.key); if (pr) { o.pu = String(pr.updated || ''); if (String(b.pu || '') !== o.pu) o.profile = JSON.parse(pr.json || '{}'); } } catch (e) { } /* v217: المعلومات الخاصة (شعب المدرس وطلابه، معلومات الطالب) توصل بالفحص الخفيف إذا تغيّرت */ if ('pvh' in b) { try { const rl = y.kind === 's' ? ((gcGet('rel217', 15000) || gcSet('rel217', await kvJ('REL', { c: [] }))).c || []) : 0, uv = y.kind === 's' && !schoolNid_(gcGet('nf217', 15000) || gcSet('nf217', await kvJ('NIDFIX', {})), P, y.kind, y.key); o.pvh = h217_(JSON.stringify([pv, rl, uv ? 1 : 0])).toString(36); if (String(b.pvh || '') !== o.pvh) { o.private = pv; o.pvch = 1; } } catch (e) { } } await extra202_(o, y); try { await extra204_(o, y); } catch (e) { } return gate_(o, y); }
     if (a === 'repReply') return repReply202_(b, y);
     if (a === 'tgrade') return tgrade202_(b, y);
+    /* v258: غيابات الدروس — المدرس يسجّل الغائب (a) والهارب (h) من طلاب شعبه، لليوم ولحد ٣٠ يوماً سابقاً */
+    if (a === 'latt258') {
+      if (y.kind !== 't') return { err: 'role' };
+      const d = String(b.date || '');
+      if (!okDate258_(d)) return { err: 'date' };
+      if (b.op === 'get') return { ok: 1, rows: await lattRows258_(d, y.key) };
+      if (b.op !== 'save') return { err: 'op' };
+      const P = await private_(), me = (P.t || {})[y.key] || {}, PSS = P.s || {};
+      const sec = String(b.sec || ''), per = +b.per | 0, subj = String(b.subj || '').slice(0, 60);
+      if (!(me.secs || []).includes(sec)) return { err: 'role' };
+      if (per < 1 || per > 9) return { err: 'data' };
+      const L = (Array.isArray(b.L) ? b.L : []).slice(0, 80).filter(x => Array.isArray(x) && (x[1] === 'a' || x[1] === 'h') && PSS[x[0]] && PSS[x[0]].s === sec);
+      await run('delete from latt where tkey=? and date=? and per=? and sec=?', y.key, d, per, sec);
+      const t = now();
+      for (const [sk, st] of L) await run('insert or replace into latt(id,tkey,date,per,sec,subj,skey,st,at) values(?,?,?,?,?,?,?,?,?)', d + '|' + per + '|' + sec + '|' + sk, y.key, d, per, sec, subj, String(sk), st, t);
+      await run('insert or replace into latt(id,tkey,date,per,sec,subj,skey,st,at) values(?,?,?,?,?,?,?,?,?)', d + '|' + per + '|' + sec + '|*', y.key, d, per, sec, subj, '*', 'ok', t);
+      return { ok: 1, n: L.length, rows: await lattRows258_(d, y.key) };
+    }
     /* v257: مدير المدرسة (حساب مدرس، kv GV257 — الافتراضي st001) يشوف درجات كل المدرسين للاطلاع فقط */
     if (a === 'tgv257') {
       if (y.kind !== 't' || !(await kvJ('GV257', ['st001'])).includes(y.key)) return { err: 'role' };
@@ -1076,6 +1110,15 @@ async function stf_(b) {
     const e = await dmeta_(String(b.p || ''));
     if (!e || e.h === 'DEL') return { ok: 1, rev: e ? e.rev : 0, del: 1 };
     return { ok: 1, rev: e.rev, d: await dget_(e) };
+  }
+  if (op === 'latt258') {
+    const d = String(b.d || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return { err: 'data' };
+    if (!a.own && !(reOf(a).test('attendance/' + d) && canR222_(a, 'attendance/' + d))) return { err: 'role' };
+    const P = await private_(), PT = P.t || {}, PSS = P.s || {};
+    const rows = await lattRows258_(d);
+    const st = {}, tn = {}; rows.forEach(r => { if (r.skey !== '*' && PSS[r.skey] && !st[r.skey]) st[r.skey] = PSS[r.skey].n || ''; if (!tn[r.tkey]) tn[r.tkey] = (PT[r.tkey] || {}).n || r.tkey; });
+    return { ok: 1, rows, st, tn };
   }
   if (op === 'absN215') return absN215_(b, a);
   if (op === 'put') {
