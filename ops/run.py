@@ -88,6 +88,17 @@ if isinstance(REQ.get('ga244'), list):
     q("insert into kv(k,v) values('GA244','%s') on conflict(k) do update set v=excluded.v" % _v)
     q("insert into kv(k,v) values('PRIVV','ga%d') on conflict(k) do update set v=excluded.v" % int(time.time()))
     log['ga244'] = _ga
+# v259: فحص تبليغات «تعديل درجات بعد نشرها» لمدير المدرسة (بدون أسماء طلاب)
+if REQ.get('gvchk259'):
+    log['gv_notes'] = q("select target,count(*) n,max(date) d from notes where id like 'gc%' group by target")
+    log['gv_titles'] = q("select substr(title,1,80) t,date from notes where id like 'gc%' order by date desc limit 10")
+    log['gv_reports'] = q("select count(*) n,max(date) d from reports where kind='g'")
+    log['gv_kv'] = q("select v from kv where k='GV257'")
+    log['gv_acc'] = q("select kind,key,substr(created,1,10) c from acc where kind='t' and key='st001'")
+    try: log['gv_seen'] = q("select count(*) n from seen where kind='t' and key='st001' and id like 'gc%'")
+    except Exception as e: log['gv_seen'] = str(e)[:120]
+    try: log['gv_push'] = q("select count(*) n from psub where kind='t' and key='st001'")
+    except Exception as e: log['gv_push'] = str(e)[:120]
 # v247: فحص جدول درجات المدرسين (الأعمدة وعدد الصفوف لكل مدرس) — بدون أسماء طلاب
 if REQ.get('tgrchk'):
     log['tgr_cols'] = [r.get('name') for r in q("pragma table_info(tgr)")]
