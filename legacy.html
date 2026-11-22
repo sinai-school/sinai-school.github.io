@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v258-2026-11-22T08:30:00.000Z-v258";
+<script>window.APP_VER = "2k7v258b-2026-11-22T08:50:00.000Z-v258b";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -46628,7 +46628,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     if (S.ld != S.d) setTimeout(() => getDay(S.d), 0);
     const d = S.d, wd = (/* @__PURE__ */ new Date(d + "T12:00:00")).getDay(), LL = lessons(d);
     const done = new Set(Array.isArray(S.L) ? S.L.map((r) => r.per + "|" + r.sec) : []);
-    let h = '<div class="box la258"><h3>'.concat(I("check"), ' غياب الطلاب في دروسي</h3><p class="muted" style="margin:0 0 8px">اختر اليوم ثم الحصة، وحدد الطالب الغائب أو الهارب ثم اضغط «حفظ». يصل إلى إدارة المدرسة مباشرة. يمكنك التسجيل لليوم ولحد ٣٠ يوماً سابقاً.</p>\n      <label>اليوم <input type="date" value="').concat(d, '" min="').concat(minD(), '" max="').concat(today(), '" onchange="LA258.day(this.value)"></label> <span class="muted">').concat(E(DAYN[wd] || ""), " ").concat(FD(d), "</span>");
+    let h = '<div class="box la258"><h3>'.concat(I("check"), ' غياب الطلاب في دروسي</h3><p class="muted" style="margin:0 0 8px">اختر اليوم ثم الحصة، وحدد الطالب الغائب أو الهارب ثم اضغط «حفظ». يصل إلى إدارة المدرسة، ويصل الطالبَ تبليغ بغيابه أو هروبه. يمكنك التسجيل لليوم ولحد ٣٠ يوماً سابقاً.</p>\n      <label>اليوم <input type="date" value="').concat(d, '" min="').concat(minD(), '" max="').concat(today(), '" onchange="LA258.day(this.value)"></label> <span class="muted">').concat(E(DAYN[wd] || ""), " ").concat(FD(d), "</span>");
     if (wd > 4) return h + '<p class="muted">لا دوام في هذا اليوم.</p></div>';
     if (!LL.length) return h + '<p class="muted">لا توجد لك دروس في هذا اليوم حسب الجدول الأسبوعي.</p></div>';
     if (S.L == null) h += '<p class="muted">جارٍ التحميل…</p>';
@@ -46710,7 +46710,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         if (r && r.ok) {
           S.L = r.rows || [];
           S.dirty = 0;
-          T0("حُفظ غياب الحصة ✓");
+          T0(r.sent ? "حُفظ غياب الحصة وأُبلغ " + A(r.sent) + " طالب ✓" : "حُفظ غياب الحصة ✓");
         } else T0(r && r.err == "date" ? "اليوم خارج المدة المسموحة" : r && r.err == "role" ? "هذه الشعبة غير مسندة إليك" : "تعذّر الحفظ — حاول مرة أخرى", "err");
       } catch (e) {
         T0("تعذّر الحفظ — تأكد من الإنترنت", "err");
@@ -46775,7 +46775,9 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     const G = groups();
     if (!G.length) return h + '<p class="muted">لم يسجّل أي مدرس غياب الدروس لهذا اليوم بعد.</p></div>';
     const na = G.reduce((t, g) => t + g.a.length, 0), nh = G.reduce((t, g) => t + g.h.length, 0);
-    return h + '<p class="muted" style="margin:6px 0">الدروس المسجّلة: '.concat(A(G.length), " — الغائبون: ").concat(A(na), " — الهاربون: ").concat(A(nh), '</p><div class="tw"><table><tr><th>الحصة</th><th class="l">الشعبة</th><th class="l">المادة والمدرس</th><th class="l">الغائبون</th><th class="l">الهاربون</th></tr>').concat(G.map((g) => "<tr><td>".concat(A(g.per), '</td><td class="l">').concat(E(g.sec), '</td><td class="l">').concat(E(g.subj), '<br><small class="muted">').concat(E(g.t), '</small></td><td class="l red">').concat(g.a.map(E).join("<br>") || '<span class="muted">—</span>', '</td><td class="l amb">').concat(g.h.map(E).join("<br>") || '<span class="muted">—</span>', "</td></tr>")).join(""), "</table></div></div>");
+    const T = toDaily();
+    const tb = T.ids.length ? '<div class="tools" style="margin:6px 0"><button class="btn sm" onclick="AD258.toDaily()">'.concat(I("check"), " إضافة غائبي وهاربي الدروس إلى الغياب اليومي (").concat(A(T.ids.length), ")</button></div>") : T.all ? '<p class="muted" style="margin:6px 0">✓ كل غائبي وهاربي الدروس مسجّلون في الغياب اليومي لهذا اليوم.</p>' : "";
+    return h + tb + '<p class="muted" style="margin:6px 0">الدروس المسجّلة: '.concat(A(G.length), " — الغائبون: ").concat(A(na), " — الهاربون: ").concat(A(nh), '</p><div class="tw"><table><tr><th>الحصة</th><th class="l">الشعبة</th><th class="l">المادة والمدرس</th><th class="l">الغائبون</th><th class="l">الهاربون</th></tr>').concat(G.map((g) => "<tr><td>".concat(A(g.per), '</td><td class="l">').concat(E(g.sec), '</td><td class="l">').concat(E(g.subj), '<br><small class="muted">').concat(E(g.t), '</small></td><td class="l red">').concat(g.a.map(E).join("<br>") || '<span class="muted">—</span>', '</td><td class="l amb">').concat(g.h.map(E).join("<br>") || '<span class="muted">—</span>', "</td></tr>")).join(""), "</table></div></div>");
   }
   function groups() {
     const R = AD.R || {}, rows = R.rows || [], st = R.st || {}, tn = R.tn || {}, M = {};
@@ -46790,6 +46792,18 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     });
     return Object.values(M).sort((a, b) => a.per - b.per || SNx.indexOf(a.sec) - SNx.indexOf(b.sec));
   }
+  function toDaily() {
+    const R = AD.R || {}, rows = R.rows || [], all = /* @__PURE__ */ new Set();
+    rows.forEach((r) => {
+      if (r.skey != "*" && (r.st == "a" || r.st == "h")) all.add(r.skey);
+    });
+    let day = {};
+    on(() => {
+      day = typeof AT != "undefined" && AT[AD.d] || {};
+    });
+    const ids = [...all].filter((id) => !day[id]);
+    return { ids, all: all.size };
+  }
   function adBox() {
     const el = D.querySelector(".ad258");
     if (!el) return;
@@ -46803,6 +46817,29 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       if (!d) return;
       AD.d = d;
       adLoad(d);
+    },
+    toDaily() {
+      try {
+        if (typeof guard == "function" && guard()) return;
+      } catch (e) {
+      }
+      const T = toDaily();
+      if (!T.ids.length) return;
+      const st = (AD.R || {}).st || {};
+      if (!confirm("سيُسجَّل هؤلاء غائبين في الغياب اليومي ليوم " + FD(AD.d).replace(/\u200f/g, "") + " ويصلهم تبليغ الغياب:\n\n" + T.ids.map((id) => "• " + (st[id] || id)).join("\n") + "\n\nيمكنك تعديل أي طالب بعدها من جدول الغياب اليومي.")) return;
+      try {
+        const o = {};
+        T.ids.forEach((id) => {
+          o[id] = "غ";
+          (AT[AD.d] = AT[AD.d] || {})[id] = "غ";
+        });
+        P.att(AD.d, o);
+        T0("سُجّل " + A(T.ids.length) + " في الغياب اليومي ✓");
+        render();
+      } catch (e) {
+        console.error(e);
+        T0("تعذّر التسجيل", "err");
+      }
     },
     async print() {
       if (!AD.R || typeof AD.R != "object") return;
