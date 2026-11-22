@@ -48,7 +48,7 @@
     if (S.ld != S.d) setTimeout(() => getDay(S.d), 0);
     const d = S.d, wd = new Date(d + "T12:00:00").getDay(), LL = lessons(d);
     const done = new Set(Array.isArray(S.L) ? S.L.map(r => r.per + "|" + r.sec) : []);
-    let h = `<div class="box la258"><h3>${I("check")} غياب الطلاب في دروسي</h3><p class="muted" style="margin:0 0 8px">اختر اليوم ثم الحصة، وحدد الطالب الغائب أو الهارب ثم اضغط «حفظ». يصل إلى إدارة المدرسة مباشرة. يمكنك التسجيل لليوم ولحد ٣٠ يوماً سابقاً.</p>
+    let h = `<div class="box la258"><h3>${I("check")} غياب الطلاب في دروسي</h3><p class="muted" style="margin:0 0 8px">اختر اليوم ثم الحصة، وحدد الطالب الغائب أو الهارب ثم اضغط «حفظ». يصل إلى إدارة المدرسة، ويصل الطالبَ تبليغ بغيابه أو هروبه. يمكنك التسجيل لليوم ولحد ٣٠ يوماً سابقاً.</p>
       <label>اليوم <input type="date" value="${d}" min="${minD()}" max="${today()}" onchange="LA258.day(this.value)"></label> <span class="muted">${E(DAYN[wd] || "")} ${FD(d)}</span>`;
     if (wd > 4) return h + `<p class="muted">لا دوام في هذا اليوم.</p></div>`;
     if (!LL.length) return h + `<p class="muted">لا توجد لك دروس في هذا اليوم حسب الجدول الأسبوعي.</p></div>`;
@@ -83,7 +83,7 @@
       S.busy = 1; box();
       try {
         const r = await post(Object.assign({ a: "latt258", op: "save", date: S.d, per: l.per, sec: l.sec, subj: l.subj, L }, cred()), 45e3);
-        if (r && r.ok) { S.L = r.rows || []; S.dirty = 0; T0("حُفظ غياب الحصة ✓"); }
+        if (r && r.ok) { S.L = r.rows || []; S.dirty = 0; T0(r.sent ? "حُفظ غياب الحصة وأُبلغ " + A(r.sent) + " طالب ✓" : "حُفظ غياب الحصة ✓"); }
         else T0(r && r.err == "date" ? "اليوم خارج المدة المسموحة" : r && r.err == "role" ? "هذه الشعبة غير مسندة إليك" : "تعذّر الحفظ — حاول مرة أخرى", "err");
       } catch (e) { T0("تعذّر الحفظ — تأكد من الإنترنت", "err"); }
       S.busy = 0; box();
@@ -123,7 +123,9 @@
     const G = groups();
     if (!G.length) return h + `<p class="muted">لم يسجّل أي مدرس غياب الدروس لهذا اليوم بعد.</p></div>`;
     const na = G.reduce((t, g) => t + g.a.length, 0), nh = G.reduce((t, g) => t + g.h.length, 0);
-    return h + `<p class="muted" style="margin:6px 0">الدروس المسجّلة: ${A(G.length)} — الغائبون: ${A(na)} — الهاربون: ${A(nh)}</p><div class="tw"><table><tr><th>الحصة</th><th class="l">الشعبة</th><th class="l">المادة والمدرس</th><th class="l">الغائبون</th><th class="l">الهاربون</th></tr>${G.map(g => `<tr><td>${A(g.per)}</td><td class="l">${E(g.sec)}</td><td class="l">${E(g.subj)}<br><small class="muted">${E(g.t)}</small></td><td class="l red">${g.a.map(E).join("<br>") || '<span class="muted">—</span>'}</td><td class="l amb">${g.h.map(E).join("<br>") || '<span class="muted">—</span>'}</td></tr>`).join("")}</table></div></div>`;
+    const T = toDaily();
+    const tb = T.ids.length ? `<div class="tools" style="margin:6px 0"><button class="btn sm" onclick="AD258.toDaily()">${I("check")} إضافة غائبي وهاربي الدروس إلى الغياب اليومي (${A(T.ids.length)})</button></div>` : (T.all ? `<p class="muted" style="margin:6px 0">✓ كل غائبي وهاربي الدروس مسجّلون في الغياب اليومي لهذا اليوم.</p>` : "");
+    return h + tb + `<p class="muted" style="margin:6px 0">الدروس المسجّلة: ${A(G.length)} — الغائبون: ${A(na)} — الهاربون: ${A(nh)}</p><div class="tw"><table><tr><th>الحصة</th><th class="l">الشعبة</th><th class="l">المادة والمدرس</th><th class="l">الغائبون</th><th class="l">الهاربون</th></tr>${G.map(g => `<tr><td>${A(g.per)}</td><td class="l">${E(g.sec)}</td><td class="l">${E(g.subj)}<br><small class="muted">${E(g.t)}</small></td><td class="l red">${g.a.map(E).join("<br>") || '<span class="muted">—</span>'}</td><td class="l amb">${g.h.map(E).join("<br>") || '<span class="muted">—</span>'}</td></tr>`).join("")}</table></div></div>`;
   }
   function groups() {
     const R = AD.R || {}, rows = R.rows || [], st = R.st || {}, tn = R.tn || {}, M = {};
@@ -131,10 +133,27 @@
     let SNx = []; on(() => { SNx = typeof SN != "undefined" ? SN : []; });
     return Object.values(M).sort((a, b) => a.per - b.per || (SNx.indexOf(a.sec) - SNx.indexOf(b.sec)));
   }
+  /* v258b: الطلاب الغائبون/الهاربون بالدروس واللي بعدهم «حاضر» بالغياب اليومي لنفس اليوم */
+  function toDaily() {
+    const R = AD.R || {}, rows = R.rows || [], all = new Set(); rows.forEach(r => { if (r.skey != "*" && (r.st == "a" || r.st == "h")) all.add(r.skey); });
+    let day = {}; on(() => { day = (typeof AT != "undefined" && AT[AD.d]) || {}; });
+    const ids = [...all].filter(id => !day[id]);
+    return { ids, all: all.size };
+  }
   function adBox() { const el = D.querySelector(".ad258"); if (!el) return; const t = D.createElement("div"); t.innerHTML = adView(); el.replaceWith(t.firstElementChild); }
   W.AD258 = {
     d: () => AD.d,
     day(d) { if (!d) return; AD.d = d; adLoad(d); },
+    toDaily() {
+      try { if (typeof guard == "function" && guard()) return; } catch (e) { }
+      const T = toDaily(); if (!T.ids.length) return;
+      const st = (AD.R || {}).st || {};
+      if (!confirm("سيُسجَّل هؤلاء غائبين في الغياب اليومي ليوم " + FD(AD.d).replace(/\u200f/g, "") + " ويصلهم تبليغ الغياب:\n\n" + T.ids.map(id => "• " + (st[id] || id)).join("\n") + "\n\nيمكنك تعديل أي طالب بعدها من جدول الغياب اليومي.")) return;
+      try {
+        const o = {}; T.ids.forEach(id => { o[id] = "غ"; (AT[AD.d] = AT[AD.d] || {})[id] = "غ"; });
+        P.att(AD.d, o); T0("سُجّل " + A(T.ids.length) + " في الغياب اليومي ✓"); render();
+      } catch (e) { console.error(e); T0("تعذّر التسجيل", "err"); }
+    },
     async print() {
       if (!AD.R || typeof AD.R != "object") return;
       const G = groups(); if (!G.length) return T0("لا يوجد ما يُطبع", "err");

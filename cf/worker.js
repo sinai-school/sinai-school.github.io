@@ -713,11 +713,30 @@ async function handle(b) {
       if (!(me.secs || []).includes(sec)) return { err: 'role' };
       if (per < 1 || per > 9) return { err: 'data' };
       const L = (Array.isArray(b.L) ? b.L : []).slice(0, 80).filter(x => Array.isArray(x) && (x[1] === 'a' || x[1] === 'h') && PSS[x[0]] && PSS[x[0]].s === sec);
+      const prev258 = (await all('select skey,st from latt where tkey=? and date=? and per=? and sec=?', y.key, d, per, sec)).filter(r => r.skey !== '*');
       await run('delete from latt where tkey=? and date=? and per=? and sec=?', y.key, d, per, sec);
       const t = now();
       for (const [sk, st] of L) await run('insert or replace into latt(id,tkey,date,per,sec,subj,skey,st,at) values(?,?,?,?,?,?,?,?,?)', d + '|' + per + '|' + sec + '|' + sk, y.key, d, per, sec, subj, String(sk), st, t);
       await run('insert or replace into latt(id,tkey,date,per,sec,subj,skey,st,at) values(?,?,?,?,?,?,?,?,?)', d + '|' + per + '|' + sec + '|*', y.key, d, per, sec, subj, '*', 'ok', t);
-      return { ok: 1, n: L.length, rows: await lattRows258_(d, y.key) };
+      /* v258b: تبليغ الطالب بغيابه/هروبه من الدرس (cat abs)؛ إذا المدرس رجّعه حاضر ينحذف التبليغ */
+      let sent = 0;
+      try {
+        const [yy, mm, d2] = d.split('-'), ar = n => String(n).replace(/[0-9]/g, k => '٠١٢٣٤٥٦٧٨٩'[k]), dt = ar([+d2, +mm, +yy].join('\u200f/\u200f'));
+        const cur = {}; L.forEach(([sk, st]) => { cur[sk] = st; });
+        const nidOf = sk => ('la' + d.replace(/-/g, '') + 'p' + per + String(sk)).slice(0, 80);
+        let dels = 0;
+        for (const r of prev258) if (cur[r.skey] !== r.st) { try { await run('delete from notes where id=?', nidOf(r.skey)); dels++; } catch (e) { } }
+        for (const [sk, st] of L) {
+          const p = prev258.find(r => r.skey === sk); if (p && p.st === st && await noteHas_(nidOf(sk))) continue;
+          if (await noteHas_(nidOf(sk))) { try { await run('delete from notes where id=?', nidOf(sk)); dels++; } catch (e) { } }
+          const ps = PSS[sk] || {}, h = st === 'h';
+          await noteAdd_({ id: nidOf(sk), scope: 'one', target: 's:' + sk, from: 'المدرس: ' + (me.n || '') , title: (h ? 'هروب من الدرس' : 'غياب عن الدرس') + ' — ' + subj, body: 'الطالب: ' + (ps.n || '') + ' — ' + sec + '\n' + (h ? 'سُجّل هروبك' : 'سُجّل غيابك') + ' من درس ' + subj + ' (الحصة ' + ar(per) + ') يوم ' + dt + '.\nإن كان لديك عذر فراجع إدارة المدرسة.', date: now(), cat: 'abs', files: '' });
+          sent++;
+        }
+        if (dels) await notesDel234_();
+      } catch (e) { }
+
+      return { ok: 1, n: L.length, sent, rows: await lattRows258_(d, y.key) };
     }
     /* v257: مدير المدرسة (حساب مدرس، kv GV257 — الافتراضي st001) يشوف درجات كل المدرسين للاطلاع فقط */
     if (a === 'tgv257') {
@@ -1955,7 +1974,7 @@ async function absN215_(b, a) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return { err: 'data' };
   if (a.ro || !reOf(a).test('attendance/' + d) || !canW222_(a, 'attendance/' + d)) return { err: 'role' };
   const L = Array.isArray(b.L) ? b.L.slice(0, 300) : [];
-  const [y, m, dd] = d.split('-'), dt = [+dd, +m, +y].join('/').replace(/[0-9]/g, k => '٠١٢٣٤٥٦٧٨٩'[k]);
+  const [y, m, dd] = d.split('-'), dt = [+dd, +m, +y].join('\u200f/\u200f').replace(/[0-9]/g, k => '٠١٢٣٤٥٦٧٨٩'[k]);
   const ar = n => String(n).replace(/[0-9]/g, k => '٠١٢٣٤٥٦٧٨٩'[k]);
   let sent = 0, del = 0;
   /* v243c: التبليغ بيه اسم الطالب وشعبته (طلب المستخدم) */
