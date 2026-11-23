@@ -72,6 +72,42 @@
   }, true);
   on(() => { const st = document.createElement("style"); st.id = "css261"; st.textContent = '#lprev [data-k="to"],#lprev [data-k="to2"]{white-space:pre-line}'; document.head.appendChild(st); });
 
+  /* v262 (طلب المستخدم): درجات المدرس اللي كتبها وما أرسلها ما تضيع — تنحفظ بالجهاز لحظة الكتابة وترجع بعد أي إعادة رسم
+     (تعديل الفروع، تبديل التبويب، التحديث التلقائي، الخروج والرجوع). تنمسح وحدها لما الخادم يصير بيه نفس القيمة،
+     وتنترك إذا الدرجة تغيّرت من مكان ثاني بعد ما بدأ يكتب. */
+  on(() => {
+    const RE = /^g(c|w|o|v|n)_/;
+    const ctx = () => { try { const G = W.G202 || {}; return ["gd262", (typeof PS != "undefined" && PS && PS.key) || "", G.sj || "", G.sec || "", G.lbl || ""].join("|"); } catch (e) { return ""; } };
+    const fk = el => { const m = el.id.match(/^gc_(.+)_(\d+)$/); return m ? "gc|" + m[1] + "|" + (el.getAttribute("aria-label") || m[2]) : el.id; };
+    const load = k => { try { const o = JSON.parse(localStorage.getItem(k) || "null"); return o && Date.now() - (o.t || 0) < 3 * 864e5 ? o : { t: Date.now(), v: {} }; } catch (e) { return { t: Date.now(), v: {} }; } };
+    const save = (k, o) => { try { if (Object.keys(o.v).length) { o.t = Date.now(); localStorage.setItem(k, JSON.stringify(o)); } else localStorage.removeItem(k); } catch (e) { } };
+    const find = (P, key) => {
+      if (key.startsWith("gc|")) { const [, sk, n] = key.split("|"); return [...P.querySelectorAll("input.gc259")].find(e => e.id.startsWith("gc_" + sk + "_") && (e.getAttribute("aria-label") || "") == n) || null; }
+      return P.querySelector("#" + CSS.escape(key));
+    };
+    let busy = 0;
+    document.addEventListener("input", e => {
+      const el = e.target; if (busy || !el || el.tagName != "INPUT" || el.readOnly || !RE.test(el.id || "") || !el.closest("#portal, .g202")) return;
+      const k = ctx(); if (!k) return; const o = load(k), f = fk(el), ent = o.v[f] || { b: el.defaultValue };
+      ent.v = el.value; if (ent.v === ent.b) delete o.v[f]; else o.v[f] = ent; save(k, o);
+    }, true);
+    const restore = () => {
+      const P = document.querySelector(".g202"); if (!P) return;
+      const k = ctx(); if (!k) return; const o = load(k); let ch = 0;
+      for (const f of Object.keys(o.v)) {
+        const ent = o.v[f], el = find(P, f); if (!el) continue;
+        const srv = el.defaultValue;
+        if (srv === ent.v) { delete o.v[f]; ch = 1; continue; }        /* انرسلت */
+        if (srv !== ent.b) { delete o.v[f]; ch = 1; continue; }        /* تغيّرت من مكان ثاني */
+        if (el.value !== ent.v && document.activeElement !== el) { busy = 1; el.value = ent.v; try { el.dispatchEvent(new Event("input", { bubbles: true })); } catch (x) { } busy = 0; }
+      }
+      if (ch) save(k, o);
+    };
+    let tm = 0;
+    new MutationObserver(() => { clearTimeout(tm); tm = setTimeout(restore, 30); }).observe(document.documentElement, { childList: true, subtree: true });
+    W.gd262 = { restore, ctx };
+  });
+
   /* ---------- ٣) القيد العام ← قوائم الأسماء فوراً ---------- */
   const NZ = s => String(s || "").replace(/[ًٌٍَُِّْـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/\(.*?\)/g, "").replace(/\s+/g, " ").trim().replace(/(^|\s)(عبد|ابو)\s+/g, "$1$2");
   const pgK = v => String(v == null ? "" : v).replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g, "");
