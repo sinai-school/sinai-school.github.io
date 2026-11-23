@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v260-2026-11-23T07:00:00.000Z-v260";
+<script>window.APP_VER = "2k7v261-2026-11-23T08:00:00.000Z-v261";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -13252,8 +13252,8 @@ function tdLetterHTML(L) {
   const sig2 = (_a = L.sig) != null ? _a : L_SIG, sigL = sig2 ? [...lLines(sig2).filter((x) => x.trim())] : [], sig22 = lLines(L.sig2).filter((x) => x.trim());
   const toP = (_b = L.toP) != null ? _b : "إلى/";
   const thd = L.thead !== 0 && L.thead !== "0";
-  const subj = L.subj ? '<p style="text-align:center;font-weight:700;font-size:14pt;margin:2mm 0 5mm">م/ <span '.concat(CE("subj"), ">").concat(esc(L.subj), "</span></p>") : "";
-  const to = L.to ? '<p style="text-align:center;font-weight:700;font-size:15pt;margin:4mm 0 '.concat(L.to2 ? "0" : "2mm", '">').concat(esc(toP), " <span ").concat(CE("to"), ">").concat(esc(L.to), "</span></p>").concat(L.to2 ? '<p style="text-align:center;font-weight:700;font-size:14pt;margin:0 0 2mm">'.concat(esc(L.to2), "</p>") : "") : "";
+  const subj = L.subj ? '<p style="text-align:center;font-weight:700;font-size:14pt;margin:2mm 0 5mm">م/ <span '.concat(CE("subj"), ">").concat(typeof lMark70 == "function" ? lMark70(esc(L.subj)) : esc(L.subj), "</span></p>") : "";
+  const to = L.to ? '<p style="text-align:center;font-weight:700;font-size:15pt;margin:4mm 0 '.concat(L.to2 ? "0" : "2mm", '">').concat(esc(toP), " <span ").concat(CE("to"), ">").concat(typeof lMark70 == "function" ? lMark70(esc(L.to)) : esc(L.to), "</span></p>").concat(L.to2 ? '<p style="text-align:center;font-weight:700;font-size:14pt;margin:0 0 2mm">'.concat(esc(L.to2), "</p>") : "") : "";
   const para = (p) => isBul(p) ? '<p style="font-size:13pt;font-weight:700;line-height:2;margin:0 0 1mm;padding-right:12mm;position:relative"><span style="position:absolute;right:6mm">•</span>'.concat(lP(bulT(p)), "</p>") : '<p style="text-align:justify;text-indent:9mm;line-height:2.1;font-size:13.5pt;font-weight:600;margin:0 0 1mm">'.concat(lP(p), "</p>");
   const tbl = R2.length ? '<table style="width:100%;border-collapse:collapse;margin:3mm 0;font-size:12pt">'.concat(R2.map((r, i) => "<tr>".concat(r.map((c, j) => {
     const h = thd && i == 0;
@@ -13816,8 +13816,8 @@ function eLetterHTML(L) {
   const sig2 = (_a = L.sig) != null ? _a : L_SIG, sigL = sig2 ? [...lLines(sig2).filter((x) => x.trim()), L.date ? fmtD(L.date) : ""] : [], sig22 = lLines(L.sig2).filter((x) => x.trim());
   const toP = (_b = L.toP) != null ? _b : "إلى/";
   const thd = L.thead !== 0 && L.thead !== "0";
-  const subj = 1 ? '<p style="text-align:center;font-weight:700;font-size:14pt;margin:2mm 0 5mm">م/ <span '.concat(CE("subj"), ' data-ph="الموضوع">').concat(esc(L.subj), "</span></p>") : "";
-  const to = 1 ? '<p style="text-align:center;font-weight:700;font-size:15pt;margin:4mm 0 '.concat(L.to2 ? "0" : "2mm", '"><span ').concat(CE("toP"), ' data-ph="إلى/">').concat(esc(toP), "</span> <span ").concat(CE("to"), ' data-ph="الجهة المرسل إليها">').concat(esc(L.to), "</span></p>").concat(L.to2 ? '<p style="text-align:center;font-weight:700;font-size:14pt;margin:0 0 2mm"><span '.concat(CE("to2"), ">").concat(esc(L.to2), "</span></p>") : "") : "";
+  const subj = 1 ? '<p style="text-align:center;font-weight:700;font-size:14pt;margin:2mm 0 5mm">م/ <span '.concat(CE("subj"), ' data-ph="الموضوع">').concat(typeof lMark70 == "function" ? lMark70(esc(L.subj)) : esc(L.subj), "</span></p>") : "";
+  const to = 1 ? '<p style="text-align:center;font-weight:700;font-size:15pt;margin:4mm 0 '.concat(L.to2 ? "0" : "2mm", '"><span ').concat(CE("toP"), ' data-ph="إلى/">').concat(esc(toP), "</span> <span ").concat(CE("to"), ' data-ph="الجهة المرسل إليها">').concat(typeof lMark70 == "function" ? lMark70(esc(L.to)) : esc(L.to), "</span></p>").concat(L.to2 ? '<p style="text-align:center;font-weight:700;font-size:14pt;margin:0 0 2mm"><span '.concat(CE("to2"), ">").concat(typeof lMark70 == "function" ? lMark70(esc(L.to2)) : esc(L.to2), "</span></p>") : "") : "";
   const para = (p) => isBul(p) ? '<p style="font-size:13pt;font-weight:700;line-height:2;margin:0 0 1mm;padding-right:12mm;position:relative"><span style="position:absolute;right:6mm">•</span>'.concat(lP(bulT(p)), "</p>") : '<p style="text-align:justify;text-indent:9mm;line-height:2.1;font-size:13.5pt;font-weight:600;margin:0 0 1mm">'.concat(lP(p), "</p>");
   const tbl = R2.length ? '<table style="width:100%;border-collapse:collapse;margin:3mm 0;font-size:12pt">'.concat(R2.map((r, i) => "<tr>".concat(r.map((c, j) => {
     const h = thd && i == 0;
@@ -45847,6 +45847,58 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       }
     }
   }, true);
+  on(() => {
+    if (typeof eIn != "function") return;
+    const _e = eIn;
+    eIn = function(el) {
+      try {
+        const k = el && el.dataset && el.dataset.k;
+        if ((k == "to" || k == "to2") && typeof LDRAFT != "undefined" && LDRAFT && !LDRAFT.td) {
+          const txt = (n) => typeof ceText70 == "function" ? ceText70(n) : n.innerText;
+          const t = txt(el);
+          const L2 = String(t).replace(/\u200F/g, "").replace(/\u00A0/g, " ").split("\n").map((x) => x.trim()).filter(Boolean);
+          if (k == "to") {
+            if (L2.length > 1 || /\n/.test(t)) {
+              LDRAFT.to = L2[0] || "";
+              const e2 = document.querySelector('#lprev [data-k="to2"]');
+              const old2 = e2 ? String(txt(e2)).replace(/\u200F/g, "").split("\n").map((x) => x.trim()).filter(Boolean) : [];
+              LDRAFT.to2 = L2.slice(1).concat(old2).join("\n");
+              return;
+            }
+            if (!L2.length && LDRAFT.to2) {
+              LDRAFT.to = "";
+              return;
+            }
+          } else {
+            LDRAFT.to2 = L2.join("\n");
+            return;
+          }
+        }
+      } catch (e) {
+      }
+      return _e.apply(this, arguments);
+    };
+  });
+  window.addEventListener("keydown", (e) => {
+    const el = e.target && e.target.closest ? e.target.closest('#lprev [data-k="to"],#lprev [data-k="to2"]') : null;
+    if (!el || e.key != "Enter" || typeof LDRAFT == "undefined" || !LDRAFT || LDRAFT.td) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    try {
+      document.execCommand("insertLineBreak");
+    } catch (x) {
+    }
+    try {
+      eIn(el);
+    } catch (x) {
+    }
+  }, true);
+  on(() => {
+    const st = document.createElement("style");
+    st.id = "css261";
+    st.textContent = '#lprev [data-k="to"],#lprev [data-k="to2"]{white-space:pre-line}';
+    document.head.appendChild(st);
+  });
   const NZ = (s) => String(s || "").replace(/[ًٌٍَُِّْـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/\(.*?\)/g, "").replace(/\s+/g, " ").trim().replace(/(^|\s)(عبد|ابو)\s+/g, "$1$2");
   const pgK = (v) => String(v == null ? "" : v).replace(/[٠-٩]/g, (c) => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g, "");
   const pName = (s) => {
