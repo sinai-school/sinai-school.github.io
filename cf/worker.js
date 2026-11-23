@@ -687,6 +687,7 @@ async function handle(b) {
     if (await tooMany_(kind, key)) return { err: 'locked' };
     const TN = await nidsOf_(kind, key, null);
     if (TN.size && !TN.has(gn)) { await fail_(FK220 + kind + '_' + key, 900); return { err: 'wrongnid' }; }
+    if (kind === 's') { const d = await dupNid260_(key, gn); if (d) { await fail_(FK220 + kind + '_' + key, 900); return { err: 'dupnid' }; } }
     const t = now(), acc = { kind, key, name: String(b.name || ''), phone: ph, created: t, updated: t, nid: gn };
     await wipeProf_(kind, key);
     await run('insert into acc(kind,key,name,phone,created,updated,nid) values(?,?,?,?,?,?,?)', kind, key, acc.name, ph, t, t, gn);
@@ -806,7 +807,7 @@ async function pullFull_() {
       prof: (await all("select kind,key,name,json,photo,updated,status from prof where key not like 'tst-%' order by kind,key")).map(r => ({ kind: r.kind, key: r.key, name: r.name, json: r.json, photo: r.photo ? 1 : 0, updated: r.updated, status: r.status })),
       notes: (await notesAll_()).map(n => ({ id: n.id, scope: n.scope, target: n.target, from: n.from, title: n.title, body: n.body, date: n.date, cat: n.cat, files: n.files })),
       seen, reports: (await all('select id,kind,key,name,text,date,status,tgt,files,reply,rdate from reports order by date')).map(r => ({ ...r, files: fl_(r.files) })),
-      unv: await (async () => { const F = await kvJ('NIDFIX', {}), P = await private_(); return (await all("select key,nid from acc where kind='s' and key not like 'tst-%'")).filter(r => !schoolNid_(F, P, 's', r.key)).map(r => ({ key: r.key, nid: r.nid || '' })); })(),
+      unv: await (async () => { const F = await kvJ('NIDFIX', {}), P = await private_(); const U = (await all("select key,nid from acc where kind='s' and key not like 'tst-%'")).filter(r => !schoolNid_(F, P, 's', r.key)).map(r => ({ key: r.key, nid: r.nid || '' })); for (const u of U) { const d = u.nid && await dupNid260_(u.key, nid_(u.nid)); if (d) u.dup = d.n; } return U; })(),
       nids: Object.fromEntries((await all("select kind,key,nid from acc where nid<>''")).map(r => [r.kind + ':' + r.key, r.nid])),
       rel: await kvJ('REL', { c: [] }), tgc: gcGet('tgc217', 60000) || gcSet('tgc217', await all('select tkey,label,subj,tname,count(*) n,max(date) d from tgr group by tkey,label,subj order by d desc limit 300')) });
 }
@@ -845,7 +846,13 @@ async function admin_(b) {
   if (b.op === 'photo') { const q = await profGet_(String(b.kind), String(b.key)); return { ok: 1, photo: q ? await photo_(q.photo) : '' }; }
   if (b.op === 'setPhone') {
     const kind = String(b.kind), key = String(b.key), ph = phone_(b.phone);
-    if (!b.phone) { await run('delete from acc where kind=? and key=?', kind, key); await wipeProf_(kind, key); return { ok: 1 }; }
+    if (!b.phone) {
+      await run('delete from acc where kind=? and key=?', kind, key); await wipeProf_(kind, key);
+      /* v260: إذا الحساب انأكد برقم طالب ثاني، التأكيد الغلط (NIDFIX) ينشال حتى صاحب الاسم يسجّل برقمه */
+      if (kind === 's') { try { const F = await kvJ('NIDFIX', {}), v = nid_(F['s:' + key]); if (v) { G_DN260 = null; const d = await dupNid260_(key, v); if (d) { delete F['s:' + key]; await kvPut('NIDFIX', F); G_DN260 = null; G_NI226 = null; } } } catch (e) { } }
+      await run('delete from fails where k in (?,?)', 'f_' + kind + '_' + key, FK220 + kind + '_' + key);
+      return { ok: 1 };
+    }
     if (!ph) return { err: 'phone' };
     const ex = await accGet_(kind, key), t = now();
     if (ex) await run("update acc set phone=?,nid='',updated=? where kind=? and key=?", ph, t, kind, key);
@@ -855,6 +862,7 @@ async function admin_(b) {
   if (b.op === 'nidOk') {
     const kind = String(b.kind || 's'), key = String(b.key), a0 = await accGet_(kind, key); if (!a0) return { err: 'notreg' };
     const nd = nid_(b.nid || a0.nid); if (!nd) return { err: 'nid' };
+    if (kind === 's') { const d = await dupNid260_(key, nd); if (d) return { err: 'dupnid', who: d.n }; }
     const F = await kvJ('NIDFIX', {}); F[kind + ':' + key] = nd; await kvPut('NIDFIX', F);
     if (nd !== a0.nid) await run('update acc set nid=?,updated=? where kind=? and key=?', nd, now(), kind, key);
     return { ok: 1, nid: nd };
@@ -964,6 +972,24 @@ async function nidIdx226_() {
   try { for (const r of await all("select kind,key,json_extract(json,'$.nid') as nid from prof")) add(r.kind, r.key, r.nid); } catch (e) { }
   try { const N = await kvJ('NIDDOC', {}); for (const id in N) split(id, N[id]); } catch (e) { }
   return G_NI226 = { pv, t: Date.now(), M, has };
+}
+/* v260: رقم بطاقة مثبّت بسجلات المدرسة لطالب ثاني (NIDFIX، الخاص، NIDDOC — مو حساب بوابته) — يمنع تسجيل حساب أو تأكيده برقم غيره */
+let G_DN260 = null;
+async function dupNid260_(key, gn) {
+  try {
+    const pv = (await kvGet('PRIVV')) || '0';
+    if (!G_DN260 || G_DN260.pv !== pv || Date.now() - G_DN260.t > 90000) {
+      const M = new Map(), add = (k, v) => { const n = nid_(v); if (!n || !k) return; let L = M.get(n); if (!L) M.set(n, L = []); if (!L.includes(k)) L.push(k); };
+      const P = await private_(); for (const k in (P.s || {})) { const v = P.s[k] || {}; add(k, v.pre && v.pre.nid); add(k, v.nid2); add(k, v.nid); add(k, v.pre && v.pre.nid2); }
+      const F = await kvJ('NIDFIX', {}); for (const id in F) if (id.startsWith('s:')) add(id.slice(2), F[id]);
+      try { const N = await kvJ('NIDDOC', {}); for (const id in N) if (id.startsWith('s:')) add(id.slice(2), N[id]); } catch (e) { }
+      G_DN260 = { pv, t: Date.now(), M, P };
+    }
+    const L = (G_DN260.M.get(gn) || []).filter(k => k !== key);
+    if (!L.length) return null;
+    const k = L[0], a = await accGet_('s', k);
+    return { k, n: ((G_DN260.P.s || {})[k] || {}).n || (a && a.name) || '' };
+  } catch (e) { return null; }
 }
 const ipLocked226_ = async () => { if (!RL215IP) return false; const f = await one('select n,exp from fails where k=?', 'ip_' + RL215IP); return !!(f && f.exp > Date.now() && f.n >= 120); };
 /* الطالب يكتب رقم بطاقته ← يرجعله اسمه هو بس (وشعبته) حتى يكمل الدخول/التسجيل */

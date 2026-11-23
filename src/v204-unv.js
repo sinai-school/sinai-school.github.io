@@ -31,6 +31,7 @@
     };
   });
 
+  try { if (typeof ERRS == "object" && ERRS) ERRS.dupnid = "رقم البطاقة هذا مسجّل لطالب آخر في المدرسة. تأكد من اختيار اسمك الصحيح، وإن كان الرقم لك فعلاً فراجع إدارة المدرسة."; } catch (e) { }
   /* ---------- الإدارة: قائمة الحسابات اللي تحتاج تأكيد ---------- */
   const stu = key => { try { return (typeof STA == "function" ? STA() : (W.ST || [])).find(x => x.id == key) || null; } catch (e) { return null; } };
   W.unv204Ok = async (btn, key, nid) => {
@@ -38,6 +39,7 @@
     try {
       const r = await api({ a: "admin", op: "nidOk", secret: APIK.secret, kind: "s", key, nid }, APIK.url);
       if (r && r.ok) { toast("تأكّد الحساب ✓ — تصله درجاته وتبليغاته الآن"); await apiPull(); }
+      else if (r && r.err == "dupnid") { toast("لا يمكن التأكيد: رقم البطاقة هذا مسجّل للطالب «" + (r.who || "آخر") + "». احذف هذا الحساب إن لم يكن لصاحب الاسم.", "err"); }
       else { toast(typeof errTxt == "function" ? errTxt(r) : "تعذّر التأكيد", "err"); if (btn) btn.disabled = false; }
     } catch (e) { toast("تعذّر الاتصال، حاول مجدداً", "err"); if (btn) btn.disabled = false; }
   };
@@ -66,7 +68,7 @@
     return `<div class="box unv204"><h3>${typeof ic == "function" ? ic("shield") : ""} حسابات طلاب تحتاج تأكيدك (${A(rows.length)})</h3>
 <p class="muted" style="margin:0 0 8px">هؤلاء الطلاب لا يوجد لهم رقم بطاقة موحدة في سجلات المدرسة، فيستطيع أي شخص يعرف الاسم أن يسجّل بدلاً منهم. طابق رقم البطاقة مع بطاقة الطالب نفسه، ثم اضغط «تأكيد». وإلى أن تؤكده لن تصله درجاته ونتائجه وتبليغاته الخاصة.</p>
 <div class="tw"><table><tr><th>ت</th><th>اسم الطالب</th><th>الشعبة</th><th>رقم البطاقة الذي كتبه</th><th>الهاتف</th><th>تاريخ التسجيل</th><th></th></tr>
-${rows.map((r, i) => { const n = (r.s || {}).n || r.a.name || r.u.key, d = String(r.a.created || "").slice(0, 10); return `<tr><td>${A(i + 1)}</td><td><b>${E(n)}</b></td><td>${E((r.s || {}).s || "")}</td><td class="nid">${E(r.u.nid || "—")}</td><td class="nid">${E(r.a.phone || "")}</td><td>${E(d ? A(d.split("-").reverse().join("/")) : "")}</td><td><div class="acts">${r.p.photo ? `<button class="btn ghost sm" onclick="unv204Ph('${E(r.u.key)}','${E(n).replace(/'/g, "")}')">الصورة</button>` : ""}<button class="btn sm" ${r.u.nid ? "" : "disabled"} onclick="unv204Ok(this,'${E(r.u.key)}','${E(r.u.nid)}')">تأكيد</button><button class="btn danger sm" onclick="unv204Del(this,'${E(r.u.key)}','${E(n).replace(/'/g, "")}')">حذف الحساب</button></div></td></tr>`; }).join("")}
+${rows.map((r, i) => { const n = (r.s || {}).n || r.a.name || r.u.key, d = String(r.a.created || "").slice(0, 10); return `<tr><td>${A(i + 1)}</td><td><b>${E(n)}</b>${r.u.dup ? `<div style="color:#b71c1c;font-size:.85em;margin-top:3px">⚠ رقم البطاقة هذا مسجّل للطالب «${E(r.u.dup)}» — لا يمكن تأكيده. احذف الحساب إن لم يكن لصاحب الاسم.</div>` : ""}</td><td>${E((r.s || {}).s || "")}</td><td class="nid">${E(r.u.nid || "—")}</td><td class="nid">${E(r.a.phone || "")}</td><td>${E(d ? A(d.split("-").reverse().join("/")) : "")}</td><td><div class="acts">${r.p.photo ? `<button class="btn ghost sm" onclick="unv204Ph('${E(r.u.key)}','${E(n).replace(/'/g, "")}')">الصورة</button>` : ""}<button class="btn sm" ${r.u.nid && !r.u.dup ? "" : "disabled"} onclick="unv204Ok(this,'${E(r.u.key)}','${E(r.u.nid)}')">تأكيد</button><button class="btn danger sm" onclick="unv204Del(this,'${E(r.u.key)}','${E(n).replace(/'/g, "")}')">حذف الحساب</button></div></td></tr>`; }).join("")}
 </table></div></div>`;
   };
   on(() => {
