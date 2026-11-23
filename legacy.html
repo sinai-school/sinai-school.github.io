@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v261-2026-11-23T08:00:00.000Z-v261";
+<script>window.APP_VER = "2k7v262-2026-11-23T08:30:00.000Z-v262";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -45898,6 +45898,96 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     st.id = "css261";
     st.textContent = '#lprev [data-k="to"],#lprev [data-k="to2"]{white-space:pre-line}';
     document.head.appendChild(st);
+  });
+  on(() => {
+    const RE = /^g(c|w|o|v|n)_/;
+    const ctx = () => {
+      try {
+        const G = W.G202 || {};
+        return ["gd262", typeof PS != "undefined" && PS && PS.key || "", G.sj || "", G.sec || "", G.lbl || ""].join("|");
+      } catch (e) {
+        return "";
+      }
+    };
+    const fk = (el) => {
+      const m = el.id.match(/^gc_(.+)_(\d+)$/);
+      return m ? "gc|" + m[1] + "|" + (el.getAttribute("aria-label") || m[2]) : el.id;
+    };
+    const load = (k) => {
+      try {
+        const o = JSON.parse(localStorage.getItem(k) || "null");
+        return o && Date.now() - (o.t || 0) < 3 * 864e5 ? o : { t: Date.now(), v: {} };
+      } catch (e) {
+        return { t: Date.now(), v: {} };
+      }
+    };
+    const save = (k, o) => {
+      try {
+        if (Object.keys(o.v).length) {
+          o.t = Date.now();
+          localStorage.setItem(k, JSON.stringify(o));
+        } else localStorage.removeItem(k);
+      } catch (e) {
+      }
+    };
+    const find = (P2, key) => {
+      if (key.startsWith("gc|")) {
+        const [, sk, n] = key.split("|");
+        return [...P2.querySelectorAll("input.gc259")].find((e) => e.id.startsWith("gc_" + sk + "_") && (e.getAttribute("aria-label") || "") == n) || null;
+      }
+      return P2.querySelector("#" + CSS.escape(key));
+    };
+    let busy = 0;
+    document.addEventListener("input", (e) => {
+      const el = e.target;
+      if (busy || !el || el.tagName != "INPUT" || el.readOnly || !RE.test(el.id || "") || !el.closest("#portal, .g202")) return;
+      const k = ctx();
+      if (!k) return;
+      const o = load(k), f = fk(el), ent = o.v[f] || { b: el.defaultValue };
+      ent.v = el.value;
+      if (ent.v === ent.b) delete o.v[f];
+      else o.v[f] = ent;
+      save(k, o);
+    }, true);
+    const restore = () => {
+      const P2 = document.querySelector(".g202");
+      if (!P2) return;
+      const k = ctx();
+      if (!k) return;
+      const o = load(k);
+      let ch = 0;
+      for (const f of Object.keys(o.v)) {
+        const ent = o.v[f], el = find(P2, f);
+        if (!el) continue;
+        const srv = el.defaultValue;
+        if (srv === ent.v) {
+          delete o.v[f];
+          ch = 1;
+          continue;
+        }
+        if (srv !== ent.b) {
+          delete o.v[f];
+          ch = 1;
+          continue;
+        }
+        if (el.value !== ent.v && document.activeElement !== el) {
+          busy = 1;
+          el.value = ent.v;
+          try {
+            el.dispatchEvent(new Event("input", { bubbles: true }));
+          } catch (x) {
+          }
+          busy = 0;
+        }
+      }
+      if (ch) save(k, o);
+    };
+    let tm = 0;
+    new MutationObserver(() => {
+      clearTimeout(tm);
+      tm = setTimeout(restore, 30);
+    }).observe(document.documentElement, { childList: true, subtree: true });
+    W.gd262 = { restore, ctx };
   });
   const NZ = (s) => String(s || "").replace(/[ًٌٍَُِّْـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/\(.*?\)/g, "").replace(/\s+/g, " ").trim().replace(/(^|\s)(عبد|ابو)\s+/g, "$1$2");
   const pgK = (v) => String(v == null ? "" : v).replace(/[٠-٩]/g, (c) => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g, "");
