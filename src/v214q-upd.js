@@ -30,16 +30,29 @@
   };
   const reloadNow = () => {
     if (W.__rl214) return; W.__rl214 = 1;
-    try { if (typeof toast == "function") toast("تحديث جديد — جارٍ التطبيق…"); } catch (e) { }
+    try { if (W.keep264) W.keep264(); } catch (e) { }                 /* v264: يحفظ مكان المستخدم (القسم، التبويب، الاختيارات، التمرير) */
     setTimeout(() => location.reload(), 120);
+  };
+  /* v264 (بلاغ المستخدم: «الصفحة كل شوية تحمل وترجع للبداية»): ما نعيد تحميل صفحة ظاهرة تحت إيد المستخدم.
+     الصفحة مخفية (طلع منها/سدّ التطبيق) ← التحديث فوراً؛ ظاهرة ← شريط صغير «تحديث جديد جاهز» بزر «تحديث الآن»،
+     ويتطبّق وحده بس إذا ما أحد لمس الصفحة ١٠ دقائق. وبعد أي تحديث المكان يرجع كما هو (keep264). */
+  let bar = null;
+  const showBar = () => {
+    if (bar || !D.body) return;
+    bar = D.createElement("div"); bar.id = "upd264";
+    bar.style.cssText = "position:fixed;left:12px;bottom:12px;z-index:99998;background:#14493f;color:#fff;border-radius:12px;padding:8px 12px;font:13px Tahoma,Arial;direction:rtl;box-shadow:0 4px 14px #0004;display:flex;gap:8px;align-items:center;max-width:calc(100vw - 24px)";
+    bar.innerHTML = '<span>يتوفر تحديث جديد للنظام</span><button type="button" style="background:#c9a44c;color:#000;border:0;border-radius:8px;padding:5px 10px;font:inherit;font-weight:700;cursor:pointer">تحديث الآن</button><button type="button" aria-label="لاحقاً" style="background:transparent;color:#fff;border:0;font:inherit;cursor:pointer">لاحقاً</button>';
+    const [b1, b2] = bar.querySelectorAll("button");
+    b1.onclick = () => reloadNow(); b2.onclick = () => { bar.style.display = "none"; };
+    D.body.appendChild(bar);
   };
   const tryReload = () => {
     clearTimeout(waitT);
     if (!ready) return;
-    /* إذا الصفحة مخفية نعيد التحميل فوراً (المستخدم ما يشوف)، وإذا ظاهرة ننتظر ٤ ثواني بدون لمس وبدون كتابة */
-    /* v224: ١.٥ ثانية بدل ٤ — التحديث يتطبق أسرع، وبعده ما يقاطع أحد دَيكتب أو فاتح صورة */
-    if (D.hidden || (!busyUI() && Date.now() - lastAct > 1500)) return reloadNow();
-    waitT = setTimeout(tryReload, 700);
+    if (D.hidden) return reloadNow();
+    if (!busyUI() && Date.now() - lastAct > 600000) return reloadNow();
+    showBar();
+    waitT = setTimeout(tryReload, 15000);
   };
 
   async function chk(nat) {
