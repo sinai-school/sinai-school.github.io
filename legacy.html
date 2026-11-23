@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v262-2026-11-23T08:30:00.000Z-v262";
+<script>window.APP_VER = "2k7v263-2026-11-23T09:00:00.000Z-v263";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -46998,6 +46998,19 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     return (pv.studs2 || []).filter((x) => x[2] == sec).map((x) => ({ id: x[0], n: x[1] }));
   };
   const lk = (l) => l.per + "|" + l.sec;
+  const isI = (x) => {
+    try {
+      return !!(W.int235 && W.int235(x.n));
+    } catch (e) {
+      return false;
+    }
+  };
+  try {
+    const st = D.createElement("style");
+    st.textContent = ".la258 .sr.int258{background:#fdeceb;border-color:#f3c4c0}.la258 .ti258{color:#B00020;font-weight:700;font-size:.85em}";
+    D.head.appendChild(st);
+  } catch (e) {
+  }
   async function getDay(d) {
     S.ld = d;
     S.L = null;
@@ -47030,13 +47043,14 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     }).join(""), "</div>");
     const l = LL.find((x) => lk(x) == S.cur);
     if (l && Array.isArray(S.L)) {
-      const ss = studsOf(l.sec);
+      const ss = studsOf(l.sec), rg = ss.filter((x) => !isI(x)), ni = ss.length - rg.length;
       const cnt = { a: 0, h: 0 };
-      ss.forEach((x) => {
+      rg.forEach((x) => {
         const v = S.m[lk(l) + "|" + x.id];
         if (v) cnt[v]++;
       });
-      h += '<h4 style="margin:12px 0 4px">الحصة '.concat(A(l.per), " — ").concat(E(l.sec), " — ").concat(E(l.subj), '</h4>\n        <div class="sum">الطلاب: ').concat(A(ss.length), " — الحاضرون: ").concat(A(ss.length - cnt.a - cnt.h), ' — الغائبون: <span style="color:#b3261e">').concat(A(cnt.a), '</span> — الهاربون: <span style="color:#8a6100">').concat(A(cnt.h), '</span></div>\n        <div class="st">').concat(ss.map((x, i) => {
+      h += '<h4 style="margin:12px 0 4px">الحصة '.concat(A(l.per), " — ").concat(E(l.sec), " — ").concat(E(l.subj), '</h4>\n        <div class="sum">الطلاب: ').concat(A(rg.length)).concat(ni ? ' <span style="color:#B00020">(عدا '.concat(A(ni), " من طلبة الانتساب)</span>") : "", " — الحاضرون: ").concat(A(rg.length - cnt.a - cnt.h), ' — الغائبون: <span style="color:#b3261e">').concat(A(cnt.a), '</span> — الهاربون: <span style="color:#8a6100">').concat(A(cnt.h), '</span></div>\n        <div class="st">').concat(ss.map((x, i) => {
+        if (isI(x)) return '<div class="sr int258"><b style="color:#B00020">'.concat(A(i + 1), ". ").concat(E(x.n), '</b><span class="ti258">طالب انتساب — لا يُسجَّل حضوره وغيابه</span></div>');
         const v = S.m[lk(l) + "|" + x.id] || "";
         return '<div class="sr '.concat(v, '"><b>').concat(A(i + 1), ". ").concat(E(x.n), '</b><span class="sg"><button type="button" class="p ').concat(v ? "" : "on", '" onclick="LA258.set(\'').concat(q(x.id), '\',\'\')">حاضر</button><button type="button" class="a ').concat(v == "a" ? "on" : "", '" onclick="LA258.set(\'').concat(q(x.id), '\',\'a\')">غائب</button><button type="button" class="h ').concat(v == "h" ? "on" : "", '" onclick="LA258.set(\'').concat(q(x.id), "','h')\">هارب</button></span></div>");
       }).join("") || '<p class="muted">لا يوجد طلاب في هذه الشعبة.</p>', '</div>\n        <div class="tools" style="margin-top:10px"><button class="btn" ').concat(S.busy ? "disabled" : "", ' onclick="LA258.save()">').concat(I("ok"), " ").concat(S.busy ? "جارٍ الحفظ…" : "حفظ غياب هذه الحصة", "</button>").concat(S.dirty ? '<span class="muted">لم يُحفظ بعد</span>' : "", "</div>");
@@ -47093,7 +47107,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     async save() {
       const l = lessons(S.d).find((x) => lk(x) == S.cur);
       if (!l || S.busy) return;
-      const L = studsOf(l.sec).map((x) => [x.id, S.m[lk(l) + "|" + x.id] || ""]).filter((x) => x[1]);
+      const L = studsOf(l.sec).filter((x) => !isI(x)).map((x) => [x.id, S.m[lk(l) + "|" + x.id] || ""]).filter((x) => x[1]);
       S.busy = 1;
       box();
       try {
