@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v259c-2026-11-22T12:00:00.000Z-v259c";
+<script>window.APP_VER = "2k7v260-2026-11-23T07:00:00.000Z-v260";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -33279,6 +33279,10 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       return h;
     };
   });
+  try {
+    if (typeof ERRS == "object" && ERRS) ERRS.dupnid = "رقم البطاقة هذا مسجّل لطالب آخر في المدرسة. تأكد من اختيار اسمك الصحيح، وإن كان الرقم لك فعلاً فراجع إدارة المدرسة.";
+  } catch (e) {
+  }
   const stu = (key) => {
     try {
       return (typeof STA == "function" ? STA() : W.ST || []).find((x) => x.id == key) || null;
@@ -33293,6 +33297,8 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       if (r && r.ok) {
         toast("تأكّد الحساب ✓ — تصله درجاته وتبليغاته الآن");
         await apiPull();
+      } else if (r && r.err == "dupnid") {
+        toast("لا يمكن التأكيد: رقم البطاقة هذا مسجّل للطالب «" + (r.who || "آخر") + "». احذف هذا الحساب إن لم يكن لصاحب الاسم.", "err");
       } else {
         toast(typeof errTxt == "function" ? errTxt(r) : "تعذّر التأكيد", "err");
         if (btn) btn.disabled = false;
@@ -33343,7 +33349,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     const rows = L.map((u) => ({ u, s: stu(u.key), a: acc[u.key] || {}, p: prof[u.key] || {} })).sort((x, y) => String((x.s || {}).s || "").localeCompare(String((y.s || {}).s || ""), "ar") || String((x.s || {}).n || x.a.name || "").localeCompare(String((y.s || {}).n || y.a.name || ""), "ar"));
     return '<div class="box unv204"><h3>'.concat(typeof ic == "function" ? ic("shield") : "", " حسابات طلاب تحتاج تأكيدك (").concat(A(rows.length), ')</h3>\n<p class="muted" style="margin:0 0 8px">هؤلاء الطلاب لا يوجد لهم رقم بطاقة موحدة في سجلات المدرسة، فيستطيع أي شخص يعرف الاسم أن يسجّل بدلاً منهم. طابق رقم البطاقة مع بطاقة الطالب نفسه، ثم اضغط «تأكيد». وإلى أن تؤكده لن تصله درجاته ونتائجه وتبليغاته الخاصة.</p>\n<div class="tw"><table><tr><th>ت</th><th>اسم الطالب</th><th>الشعبة</th><th>رقم البطاقة الذي كتبه</th><th>الهاتف</th><th>تاريخ التسجيل</th><th></th></tr>\n').concat(rows.map((r, i) => {
       const n = (r.s || {}).n || r.a.name || r.u.key, d = String(r.a.created || "").slice(0, 10);
-      return "<tr><td>".concat(A(i + 1), "</td><td><b>").concat(E(n), "</b></td><td>").concat(E((r.s || {}).s || ""), '</td><td class="nid">').concat(E(r.u.nid || "—"), '</td><td class="nid">').concat(E(r.a.phone || ""), "</td><td>").concat(E(d ? A(d.split("-").reverse().join("/")) : ""), '</td><td><div class="acts">').concat(r.p.photo ? '<button class="btn ghost sm" onclick="unv204Ph(\''.concat(E(r.u.key), "','").concat(E(n).replace(/'/g, ""), "')\">الصورة</button>") : "", '<button class="btn sm" ').concat(r.u.nid ? "" : "disabled", " onclick=\"unv204Ok(this,'").concat(E(r.u.key), "','").concat(E(r.u.nid), '\')">تأكيد</button><button class="btn danger sm" onclick="unv204Del(this,\'').concat(E(r.u.key), "','").concat(E(n).replace(/'/g, ""), "')\">حذف الحساب</button></div></td></tr>");
+      return "<tr><td>".concat(A(i + 1), "</td><td><b>").concat(E(n), "</b>").concat(r.u.dup ? '<div style="color:#b71c1c;font-size:.85em;margin-top:3px">⚠ رقم البطاقة هذا مسجّل للطالب «'.concat(E(r.u.dup), "» — لا يمكن تأكيده. احذف الحساب إن لم يكن لصاحب الاسم.</div>") : "", "</td><td>").concat(E((r.s || {}).s || ""), '</td><td class="nid">').concat(E(r.u.nid || "—"), '</td><td class="nid">').concat(E(r.a.phone || ""), "</td><td>").concat(E(d ? A(d.split("-").reverse().join("/")) : ""), '</td><td><div class="acts">').concat(r.p.photo ? '<button class="btn ghost sm" onclick="unv204Ph(\''.concat(E(r.u.key), "','").concat(E(n).replace(/'/g, ""), "')\">الصورة</button>") : "", '<button class="btn sm" ').concat(r.u.nid && !r.u.dup ? "" : "disabled", " onclick=\"unv204Ok(this,'").concat(E(r.u.key), "','").concat(E(r.u.nid), '\')">تأكيد</button><button class="btn danger sm" onclick="unv204Del(this,\'').concat(E(r.u.key), "','").concat(E(n).replace(/'/g, ""), "')\">حذف الحساب</button></div></td></tr>");
     }).join(""), "\n</table></div></div>");
   };
   on(() => {
