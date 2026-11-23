@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v263-2026-11-23T09:00:00.000Z-v263";
+<script>window.APP_VER = "2k7v264-2026-11-23T10:20:00.000Z-v264";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -14203,8 +14203,17 @@ if (window.OFFLINE_COPY && /^https?:/.test(location.protocol)) {
         if (g2) await g2.update();
       } catch (e) {
       }
+      if (window.__siteReady && !document.hidden) {
+        window.__rl = 0;
+        try {
+          localStorage.setItem("rl86v", j.v);
+        } catch (e) {
+        }
+        window.__siteReady(j.v);
+        return;
+      }
       try {
-        toast("جارٍ تحديث التطبيق…");
+        window.keep264 && keep264();
       } catch (e) {
       }
       setTimeout(() => location.reload(), 400);
@@ -39019,16 +39028,32 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     if (W.__rl214) return;
     W.__rl214 = 1;
     try {
-      if (typeof toast == "function") toast("تحديث جديد — جارٍ التطبيق…");
+      if (W.keep264) W.keep264();
     } catch (e) {
     }
     setTimeout(() => location.reload(), 120);
   };
+  let bar = null;
+  const showBar = () => {
+    if (bar || !D.body) return;
+    bar = D.createElement("div");
+    bar.id = "upd264";
+    bar.style.cssText = "position:fixed;left:12px;bottom:12px;z-index:99998;background:#14493f;color:#fff;border-radius:12px;padding:8px 12px;font:13px Tahoma,Arial;direction:rtl;box-shadow:0 4px 14px #0004;display:flex;gap:8px;align-items:center;max-width:calc(100vw - 24px)";
+    bar.innerHTML = '<span>يتوفر تحديث جديد للنظام</span><button type="button" style="background:#c9a44c;color:#000;border:0;border-radius:8px;padding:5px 10px;font:inherit;font-weight:700;cursor:pointer">تحديث الآن</button><button type="button" aria-label="لاحقاً" style="background:transparent;color:#fff;border:0;font:inherit;cursor:pointer">لاحقاً</button>';
+    const [b1, b2] = bar.querySelectorAll("button");
+    b1.onclick = () => reloadNow();
+    b2.onclick = () => {
+      bar.style.display = "none";
+    };
+    D.body.appendChild(bar);
+  };
   const tryReload = () => {
     clearTimeout(waitT);
     if (!ready) return;
-    if (D.hidden || !busyUI() && Date.now() - lastAct > 1500) return reloadNow();
-    waitT = setTimeout(tryReload, 700);
+    if (D.hidden) return reloadNow();
+    if (!busyUI() && Date.now() - lastAct > 6e5) return reloadNow();
+    showBar();
+    waitT = setTimeout(tryReload, 15e3);
   };
   async function chk(nat) {
     if (busy || W.__rl214 || navigator.onLine === false) return;
@@ -47049,7 +47074,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         const v = S.m[lk(l) + "|" + x.id];
         if (v) cnt[v]++;
       });
-      h += '<h4 style="margin:12px 0 4px">الحصة '.concat(A(l.per), " — ").concat(E(l.sec), " — ").concat(E(l.subj), '</h4>\n        <div class="sum">الطلاب: ').concat(A(rg.length)).concat(ni ? ' <span style="color:#B00020">(عدا '.concat(A(ni), " من طلبة الانتساب)</span>") : "", " — الحاضرون: ").concat(A(rg.length - cnt.a - cnt.h), ' — الغائبون: <span style="color:#b3261e">').concat(A(cnt.a), '</span> — الهاربون: <span style="color:#8a6100">').concat(A(cnt.h), '</span></div>\n        <div class="st">').concat(ss.map((x, i) => {
+      h += '<h4 style="margin:12px 0 4px">الحصة '.concat(A(l.per), " — ").concat(E(l.sec), " — ").concat(E(l.subj), '</h4>\n        <div class="sum">الطلاب: ').concat(A(ss.length)).concat(ni ? ' — <span style="color:#B00020">طلبة الانتساب: '.concat(A(ni), " (لا يُسجَّل حضورهم)</span>") : "", " — الحاضرون: ").concat(A(rg.length - cnt.a - cnt.h), ' — الغائبون: <span style="color:#b3261e">').concat(A(cnt.a), '</span> — الهاربون: <span style="color:#8a6100">').concat(A(cnt.h), '</span></div>\n        <div class="st">').concat(ss.map((x, i) => {
         if (isI(x)) return '<div class="sr int258"><b style="color:#B00020">'.concat(A(i + 1), ". ").concat(E(x.n), '</b><span class="ti258">طالب انتساب — لا يُسجَّل حضوره وغيابه</span></div>');
         const v = S.m[lk(l) + "|" + x.id] || "";
         return '<div class="sr '.concat(v, '"><b>').concat(A(i + 1), ". ").concat(E(x.n), '</b><span class="sg"><button type="button" class="p ').concat(v ? "" : "on", '" onclick="LA258.set(\'').concat(q(x.id), '\',\'\')">حاضر</button><button type="button" class="a ').concat(v == "a" ? "on" : "", '" onclick="LA258.set(\'').concat(q(x.id), '\',\'a\')">غائب</button><button type="button" class="h ').concat(v == "h" ? "on" : "", '" onclick="LA258.set(\'').concat(q(x.id), "','h')\">هارب</button></span></div>");
@@ -47284,6 +47309,137 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       if (hookA()) clearInterval(t);
     }, 500);
   }
+})();
+</script>
+<script id="v264">(function() {
+  const W = window, D = document, K = "st264";
+  const on = (f) => {
+    try {
+      return f();
+    } catch (e) {
+    }
+  };
+  const scrollers = () => {
+    const out = [], se = D.scrollingElement;
+    if (se && se.scrollTop > 0) out.push(["@doc", se.scrollTop]);
+    D.querySelectorAll("[id]").forEach((e) => {
+      if (e.scrollTop > 0 && e.scrollHeight > e.clientHeight + 4) out.push(["#" + e.id, e.scrollTop]);
+    });
+    return out.slice(0, 12);
+  };
+  W.keep264 = () => on(() => {
+    const o = { t: Date.now(), sc: scrollers() };
+    on(() => {
+      if (typeof cur != "undefined") o.cv = cur;
+    });
+    on(() => {
+      if (typeof PS != "undefined" && PS && PS.stage == "in") o.ps = { k: PS.key, tab: PS.tab };
+    });
+    on(() => {
+      const G = W.G202;
+      if (G) o.g = { sj: G.sj || "", sec: G.sec || "", lbl: G.lbl || "", dx: G.dx || null };
+    });
+    sessionStorage.setItem(K, JSON.stringify(o));
+  });
+  W.addEventListener("pagehide", () => W.keep264());
+  let S = null;
+  on(() => {
+    S = JSON.parse(sessionStorage.getItem(K) || "null");
+    sessionStorage.removeItem(K);
+  });
+  if (S && Date.now() - (S.t || 0) < 10 * 6e4) {
+    const t0 = Date.now();
+    let doneV = 0, doneP = 0;
+    const scrollBack = () => setTimeout(() => (S.sc || []).forEach(([s, y]) => on(() => {
+      const e = s == "@doc" ? D.scrollingElement : D.querySelector(s);
+      if (e) e.scrollTop = y;
+    })), 450);
+    const iv = setInterval(() => {
+      if (Date.now() - t0 > 25e3 || doneV && doneP) return clearInterval(iv);
+      on(() => {
+        if (doneV) return;
+        if (!S.cv) {
+          doneV = 1;
+          return;
+        }
+        const app = D.getElementById("app");
+        if (typeof cur != "undefined" && cur == S.cv && app && !app.hidden) {
+          doneV = 1;
+          scrollBack();
+        }
+      });
+      on(() => {
+        if (doneP) return;
+        if (!S.ps) {
+          doneP = 1;
+          return;
+        }
+        if (typeof PS == "undefined" || !PS || PS.stage != "in") return;
+        doneP = 1;
+        if (PS.key != S.ps.k) return;
+        if (S.ps.tab) PS.tab = S.ps.tab;
+        if (S.g && W.G202) Object.assign(W.G202, { sj: S.g.sj, sec: S.g.sec, lbl: S.g.lbl }, S.g.dx ? { dx: S.g.dx } : {});
+        if (typeof prender == "function") prender();
+        scrollBack();
+      });
+    }, 300);
+  }
+  const isI = (s) => on(() => typeof isInt == "function" && isInt(s)) || false;
+  const esc2 = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const tag = '<span class="int264">طالب انتساب — لا يُسجَّل حضوره وغيابه</span>';
+  on(() => {
+    const st = D.createElement("style");
+    st.textContent = ".int264{color:#B00020;font-weight:700;font-size:.9em;white-space:nowrap}";
+    D.head.appendChild(st);
+  });
+  const hookA = () => {
+    if (typeof V != "object" || !V || typeof V.a != "function" || V.a._v264) return !!(V && V.a && V.a._v264);
+    const _a = V.a;
+    V.a = function() {
+      let h = _a.apply(this, arguments);
+      on(() => {
+        if (typeof STA != "function" || typeof AS == "undefined") return;
+        const L = STA().filter((s) => s.s == AS && isI(s));
+        for (const s of L) {
+          const id = String(s.id).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          h = h.replace(new RegExp('<span class="att">(?:(?!</span>).)*?setA\\(\'' + id + "'[\\s\\S]*?</span>", ""), tag);
+        }
+        if (L.length && typeof CURX == "object" && CURX && typeof CURX.body == "function" && !CURX.body._v264) {
+          const _b = CURX.body, names = L.map((s) => esc2(s.n));
+          CURX.body = function() {
+            let b = _b.apply(this, arguments);
+            names.forEach((n2) => {
+              b = b.split('<td class="l">' + n2 + '</td><td class="">حاضر</td>').join('<td class="l red">' + n2 + '</td><td class="red">طالب انتساب</td>');
+            });
+            return b;
+          };
+          CURX.body._v264 = 1;
+        }
+      });
+      return h;
+    };
+    V.a._v264 = 1;
+    return true;
+  };
+  const hookSet = () => {
+    if (typeof setA != "function" || setA._v264) return typeof setA == "function";
+    const _s = setA;
+    setA = function(id, v) {
+      const s = on(() => (typeof ST != "undefined" ? ST : []).find((x) => x.id == id));
+      if (s && isI(s) && v) {
+        on(() => toast("طالب انتساب — لا يُسجَّل حضوره وغيابه", "err"));
+        return;
+      }
+      return _s.apply(this, arguments);
+    };
+    setA._v264 = 1;
+    return true;
+  };
+  let n = 0;
+  const iv2 = setInterval(() => {
+    const a = hookA(), b = hookSet();
+    if (a && b || ++n > 120) clearInterval(iv2);
+  }, 500);
 })();
 </script>
 </body></html>
