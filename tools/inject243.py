@@ -13,6 +13,11 @@ R=[
  ('<label>السنة<input id="qa_y" value="${esc(yrs[yrs.length-1]||"")}" ', '<label>السنة<input id="qa_y" value="${esc((()=>{const C={};QD.forEach(r=>{const y=r.y||"";if(/^\\d{4}\\D\\d{4}$/.test(y))C[y]=(C[y]||0)+1});const L=Object.keys(C);if(!L.length)return"";const top=y=>Math.max(...y.match(/\\d{4}/g).map(Number));L.sort((a,b)=>top(b)-top(a)||C[b]-C[a]);return L[0]})())}" '),
  ('try{const a=document.querySelector(\'#nav [aria-current="page"]\');if(a&&a.scrollIntoView)a.scrollIntoView({block:"nearest"})}catch(e){}', 'try{const a=document.querySelector(\'#nav [aria-current="page"]\');if(a&&a.scrollIntoView&&window.__siv243!==a.textContent){window.__siv243=a.textContent;a.scrollIntoView({block:"nearest"})}}catch(e){}'),
  ('<span class="q206s">تصحّح تلقائياً: ${A(Q.done || 0)} · فرق همزة أو مسافة فقط: ${A(Q.fmt || 0)} · تحتاج اختيارك: ${A(near.length)} · صفحة قيد لطالب ثاني: ${A(diff.length)}</span>', '<span class="q206s">${Q.rev.length ? `تحتاج اختيارك: <b>${A(near.length)}</b> اسم — صفحة قيد مربوطة بطالب آخر: <b>${A(diff.length)}</b>` : "✓ كل أسماء الطلاب مطابقة للقيد العام — لا يحتاج أي إجراء"}<br><small class="muted">للعلم فقط: صُحّح تلقائياً ${A(Q.done || 0)} اسم، و${A(Q.fmt || 0)} اسم يختلف بالهمزة أو المسافة فقط (نفس الشخص، ولا يحتاج أي إجراء).</small></span>'),
+('<span ${CE("to")}>${esc(L.to)}<', '<span ${CE("to")}>${(typeof lMark70=="function"?lMark70(esc(L.to)):esc(L.to))}<'),
+ ('<span ${CE("to")} data-ph="الجهة المرسل إليها">${esc(L.to)}<', '<span ${CE("to")} data-ph="الجهة المرسل إليها">${(typeof lMark70=="function"?lMark70(esc(L.to)):esc(L.to))}<'),
+ ('<span ${CE("to2")}>${esc(L.to2)}<', '<span ${CE("to2")}>${(typeof lMark70=="function"?lMark70(esc(L.to2)):esc(L.to2))}<'),
+ ('<span ${CE("subj")}>${esc(L.subj)}<', '<span ${CE("subj")}>${(typeof lMark70=="function"?lMark70(esc(L.subj)):esc(L.subj))}<'),
+ ('<span ${CE("subj")} data-ph="الموضوع">${esc(L.subj)}<', '<span ${CE("subj")} data-ph="الموضوع">${(typeof lMark70=="function"?lMark70(esc(L.subj)):esc(L.subj))}<'),
 ]
 for a,b in R:
     n=s.count(a)

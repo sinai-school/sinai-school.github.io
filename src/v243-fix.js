@@ -43,6 +43,35 @@
     if (el && e.key == "Enter" && !e.shiftKey) { e.preventDefault(); try { document.execCommand("insertLineBreak"); } catch (x) { } try { eIn(el); } catch (x) { } }
   }, true);
 
+  /* v261 (طلب المستخدم): «إلى/» بأكثر من سطر — Enter بخانة الجهة ينزل سطر جديد؛ السطر الأول L.to والباقي L.to2 (كل سطر بمكانه) */
+  on(() => {
+    if (typeof eIn != "function") return;
+    const _e = eIn;
+    eIn = function (el) {
+      try {
+        const k = el && el.dataset && el.dataset.k;
+        if ((k == "to" || k == "to2") && typeof LDRAFT != "undefined" && LDRAFT && !LDRAFT.td) {
+          const txt = n => typeof ceText70 == "function" ? ceText70(n) : n.innerText;
+          const t = txt(el);
+          const L2 = String(t).replace(/\u200F/g, "").replace(/\u00A0/g, " ").split("\n").map(x => x.trim()).filter(Boolean);
+          if (k == "to") {
+            if (L2.length > 1 || /\n/.test(t)) { LDRAFT.to = L2[0] || ""; const e2 = document.querySelector('#lprev [data-k="to2"]'); const old2 = e2 ? String(txt(e2)).replace(/\u200F/g, "").split("\n").map(x => x.trim()).filter(Boolean) : []; LDRAFT.to2 = L2.slice(1).concat(old2).join("\n"); return; }
+            if (!L2.length && LDRAFT.to2) { LDRAFT.to = ""; return; }
+          } else { LDRAFT.to2 = L2.join("\n"); return; }
+        }
+      } catch (e) { }
+      return _e.apply(this, arguments);
+    };
+  });
+  window.addEventListener("keydown", e => {
+    const el = e.target && e.target.closest ? e.target.closest('#lprev [data-k="to"],#lprev [data-k="to2"]') : null;
+    if (!el || e.key != "Enter" || typeof LDRAFT == "undefined" || !LDRAFT || LDRAFT.td) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    try { document.execCommand("insertLineBreak"); } catch (x) { }
+    try { eIn(el); } catch (x) { }
+  }, true);
+  on(() => { const st = document.createElement("style"); st.id = "css261"; st.textContent = '#lprev [data-k="to"],#lprev [data-k="to2"]{white-space:pre-line}'; document.head.appendChild(st); });
+
   /* ---------- ٣) القيد العام ← قوائم الأسماء فوراً ---------- */
   const NZ = s => String(s || "").replace(/[ًٌٍَُِّْـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/\(.*?\)/g, "").replace(/\s+/g, " ").trim().replace(/(^|\s)(عبد|ابو)\s+/g, "$1$2");
   const pgK = v => String(v == null ? "" : v).replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g, "");
