@@ -37,6 +37,9 @@
   }
   const studsOf = sec => { const pv = PS.b && PS.b.private || {}; return (pv.studs2 || []).filter(x => x[2] == sec).map(x => ({ id: x[0], n: x[1] })); };
   const lk = l => l.per + "|" + l.sec;
+  /* v263 (طلب المستخدم): طالب الانتساب ما يُسجَّل له حضور/غياب بالدروس — اسمه بالأحمر وجنبه «طالب انتساب» */
+  const isI = x => { try { return !!(W.int235 && W.int235(x.n)); } catch (e) { return false; } };
+  try { const st = D.createElement("style"); st.textContent = ".la258 .sr.int258{background:#fdeceb;border-color:#f3c4c0}.la258 .ti258{color:#B00020;font-weight:700;font-size:.85em}"; D.head.appendChild(st); } catch (e) { }
   async function getDay(d) {
     S.ld = d; S.L = null;
     try { const r = await post(Object.assign({ a: "latt258", op: "get", date: d }, cred()), 45e3); if (S.ld != d) return; S.L = r && r.ok ? r.rows || [] : "err"; } catch (e) { if (S.ld == d) S.L = "err"; }
@@ -57,11 +60,11 @@
     h += `<div class="ls">${LL.map(l => { const k = lk(l), na = Object.keys(S.m).filter(x => x.startsWith(k + "|")).length; return `<button type="button" class="${S.cur == k ? "on" : ""}" onclick="LA258.pick('${q(k)}')"><b>الحصة ${A(l.per)} — ${E(l.sec)}</b><small>${E(l.subj)}${l.tm ? " — " + E(l.tm[0]) : ""}</small><small class="${done.has(k) ? "ok" : ""}">${done.has(k) ? "✓ مُسجّل" + (na ? " — " + A(na) + " غائب/هارب" : " — الكل حاضر") : "لم يُسجّل بعد"}</small></button>`; }).join("")}</div>`;
     const l = LL.find(x => lk(x) == S.cur);
     if (l && Array.isArray(S.L)) {
-      const ss = studsOf(l.sec);
-      const cnt = { a: 0, h: 0 }; ss.forEach(x => { const v = S.m[lk(l) + "|" + x.id]; if (v) cnt[v]++; });
+      const ss = studsOf(l.sec), rg = ss.filter(x => !isI(x)), ni = ss.length - rg.length;
+      const cnt = { a: 0, h: 0 }; rg.forEach(x => { const v = S.m[lk(l) + "|" + x.id]; if (v) cnt[v]++; });
       h += `<h4 style="margin:12px 0 4px">الحصة ${A(l.per)} — ${E(l.sec)} — ${E(l.subj)}</h4>
-        <div class="sum">الطلاب: ${A(ss.length)} — الحاضرون: ${A(ss.length - cnt.a - cnt.h)} — الغائبون: <span style="color:#b3261e">${A(cnt.a)}</span> — الهاربون: <span style="color:#8a6100">${A(cnt.h)}</span></div>
-        <div class="st">${ss.map((x, i) => { const v = S.m[lk(l) + "|" + x.id] || ""; return `<div class="sr ${v}"><b>${A(i + 1)}. ${E(x.n)}</b><span class="sg"><button type="button" class="p ${v ? "" : "on"}" onclick="LA258.set('${q(x.id)}','')">حاضر</button><button type="button" class="a ${v == "a" ? "on" : ""}" onclick="LA258.set('${q(x.id)}','a')">غائب</button><button type="button" class="h ${v == "h" ? "on" : ""}" onclick="LA258.set('${q(x.id)}','h')">هارب</button></span></div>`; }).join("") || '<p class="muted">لا يوجد طلاب في هذه الشعبة.</p>'}</div>
+        <div class="sum">الطلاب: ${A(rg.length)}${ni ? ` <span style="color:#B00020">(عدا ${A(ni)} من طلبة الانتساب)</span>` : ""} — الحاضرون: ${A(rg.length - cnt.a - cnt.h)} — الغائبون: <span style="color:#b3261e">${A(cnt.a)}</span> — الهاربون: <span style="color:#8a6100">${A(cnt.h)}</span></div>
+        <div class="st">${ss.map((x, i) => { if (isI(x)) return `<div class="sr int258"><b style="color:#B00020">${A(i + 1)}. ${E(x.n)}</b><span class="ti258">طالب انتساب — لا يُسجَّل حضوره وغيابه</span></div>`; const v = S.m[lk(l) + "|" + x.id] || ""; return `<div class="sr ${v}"><b>${A(i + 1)}. ${E(x.n)}</b><span class="sg"><button type="button" class="p ${v ? "" : "on"}" onclick="LA258.set('${q(x.id)}','')">حاضر</button><button type="button" class="a ${v == "a" ? "on" : ""}" onclick="LA258.set('${q(x.id)}','a')">غائب</button><button type="button" class="h ${v == "h" ? "on" : ""}" onclick="LA258.set('${q(x.id)}','h')">هارب</button></span></div>`; }).join("") || '<p class="muted">لا يوجد طلاب في هذه الشعبة.</p>'}</div>
         <div class="tools" style="margin-top:10px"><button class="btn" ${S.busy ? "disabled" : ""} onclick="LA258.save()">${I("ok")} ${S.busy ? "جارٍ الحفظ…" : "حفظ غياب هذه الحصة"}</button>${S.dirty ? '<span class="muted">لم يُحفظ بعد</span>' : ""}</div>`;
     }
     return h + `</div>`;
@@ -79,7 +82,7 @@
     set(id, v) { const k = S.cur + "|" + id; if (v) S.m[k] = v; else delete S.m[k]; S.dirty = 1; box(); },
     async save() {
       const l = lessons(S.d).find(x => lk(x) == S.cur); if (!l || S.busy) return;
-      const L = studsOf(l.sec).map(x => [x.id, S.m[lk(l) + "|" + x.id] || ""]).filter(x => x[1]);
+      const L = studsOf(l.sec).filter(x => !isI(x)).map(x => [x.id, S.m[lk(l) + "|" + x.id] || ""]).filter(x => x[1]);
       S.busy = 1; box();
       try {
         const r = await post(Object.assign({ a: "latt258", op: "save", date: S.d, per: l.per, sec: l.sec, subj: l.subj, L }, cred()), 45e3);

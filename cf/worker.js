@@ -742,7 +742,7 @@ async function handle(b) {
       const sec = String(b.sec || ''), per = +b.per | 0, subj = String(b.subj || '').slice(0, 60);
       if (!(me.secs || []).includes(sec)) return { err: 'role' };
       if (per < 1 || per > 9) return { err: 'data' };
-      const L = (Array.isArray(b.L) ? b.L : []).slice(0, 80).filter(x => Array.isArray(x) && (x[1] === 'a' || x[1] === 'h') && PSS[x[0]] && PSS[x[0]].s === sec);
+      const L = (Array.isArray(b.L) ? b.L : []).slice(0, 80).filter(x => Array.isArray(x) && (x[1] === 'a' || x[1] === 'h') && PSS[x[0]] && PSS[x[0]].s === sec && !PSS[x[0]].ent);
       const prev258 = (await all('select skey,st from latt where tkey=? and date=? and per=? and sec=?', y.key, d, per, sec)).filter(r => r.skey !== '*');
       await run('delete from latt where tkey=? and date=? and per=? and sec=?', y.key, d, per, sec);
       const t = now();
