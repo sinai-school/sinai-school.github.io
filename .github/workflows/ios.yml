@@ -55,9 +55,9 @@ jobs:
           xcrun simctl launch "$DEV" iq.sinai.school
           sleep 1.2; xcrun simctl io "$DEV" screenshot out/0-splash.png
           sleep 40;  xcrun simctl io "$DEV" screenshot out/1-home.png
-          xcrun simctl openurl "$DEV" sinai://open/s; sleep 8; xcrun simctl io "$DEV" screenshot out/2-students.png
-          xcrun simctl openurl "$DEV" sinai://open/t; sleep 8; xcrun simctl io "$DEV" screenshot out/3-teachers.png
-          xcrun simctl openurl "$DEV" sinai://open/a; sleep 8; xcrun simctl io "$DEV" screenshot out/4-admin.png
+          xcrun simctl terminate "$DEV" iq.sinai.school; xcrun simctl launch "$DEV" iq.sinai.school -role s; sleep 25; xcrun simctl io "$DEV" screenshot out/2-students.png
+          xcrun simctl terminate "$DEV" iq.sinai.school; xcrun simctl launch "$DEV" iq.sinai.school -role t; sleep 25; xcrun simctl io "$DEV" screenshot out/3-teachers.png
+          xcrun simctl terminate "$DEV" iq.sinai.school; xcrun simctl launch "$DEV" iq.sinai.school -role a; sleep 25; xcrun simctl io "$DEV" screenshot out/4-admin.png
           echo "screens ok" >> out/status.txt
       - name: App Store Connect (TestFlight)
         if: env.ASC_KEY_ID != '' && env.ASC_ISSUER_ID != '' && env.ASC_KEY_P8 != ''

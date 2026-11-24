@@ -18,6 +18,9 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         w.rootViewController = WebController()
         w.makeKeyAndVisible()
         window = w
+        // للصور والاختبار: -role s|t|a يفتح الشاشة المطلوبة مباشرة
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "-role"), i + 1 < args.count { (w.rootViewController as? WebController)?.openRole(args[i + 1]) }
         return true
     }
 
