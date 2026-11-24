@@ -1,0 +1,72 @@
+name: تطبيق الآيفون
+on:
+  push:
+    branches: [main]
+    paths: ['ios/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ios
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 75
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      BUILD_NO: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Project
+        run: |
+          mkdir -p out
+          xcodebuild -version | tee out/xcode.txt
+          brew install xcodegen >/dev/null
+          cd ios && xcodegen generate
+      - name: Build (simulator)
+        run: |
+          cd ios
+          set +e
+          xcodebuild -project Sinai.xcodeproj -scheme Sinai -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > /tmp/build.log 2>&1
+          rc=$?
+          grep -E "error:|warning:.*/Sinai/" /tmp/build.log | sort -u | head -80 > ../out/errors.txt
+          tail -c 15000 /tmp/build.log > ../out/build-tail.txt
+          echo "build rc=$rc" > ../out/status.txt
+          exit $rc
+      - name: Screenshots (iPhone 6.9")
+        run: |
+          set -x
+          APP=ios/build/Build/Products/Debug-iphonesimulator/Sinai.app
+          DEV=$(xcrun simctl list devices available -j | python3 -c "
+          import sys,json
+          d=json.load(sys.stdin)['devices']
+          c=[x for k,v in d.items() if 'iOS' in k for x in v]
+          p=[x for x in c if x['name']=='iPhone 16 Pro Max'] or [x for x in c if 'Pro Max' in x['name']] or c
+          print(p[-1]['udid'])")
+          xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
+          xcrun simctl spawn "$DEV" defaults write -g AppleLanguages -array ar
+          xcrun simctl spawn "$DEV" defaults write -g AppleLocale ar_IQ
+          xcrun simctl status_bar "$DEV" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3 || true
+          xcrun simctl install "$DEV" "$APP"
+          xcrun simctl launch "$DEV" iq.sinai.school
+          sleep 1.2; xcrun simctl io "$DEV" screenshot out/0-splash.png
+          sleep 40;  xcrun simctl io "$DEV" screenshot out/1-home.png
+          xcrun simctl openurl "$DEV" sinai://open/s; sleep 8; xcrun simctl io "$DEV" screenshot out/2-students.png
+          xcrun simctl openurl "$DEV" sinai://open/t; sleep 8; xcrun simctl io "$DEV" screenshot out/3-teachers.png
+          xcrun simctl openurl "$DEV" sinai://open/a; sleep 8; xcrun simctl io "$DEV" screenshot out/4-admin.png
+          echo "screens ok" >> out/status.txt
+      - name: App Store Connect (TestFlight)
+        if: env.ASC_KEY_ID != '' && env.ASC_ISSUER_ID != '' && env.ASC_KEY_P8 != ''
+        run: bash ios/release.sh
+      - name: Report
+        if: always()
+        run: |
+          [ -n "$ASC_KEY_ID" ] || echo "release: لا توجد أسرار ASC_* بعد — بناء واختبار فقط" >> out/release.txt
+          echo "run ${{ github.run_number }} $(date -u)" >> out/status.txt
+          cd out && git init -q && git checkout -qb ios-status && git add -A \
+            && git -c user.name=ci -c user.email=ci@sinai commit -qm "ios ${{ github.run_number }}" \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ios-status

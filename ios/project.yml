@@ -1,0 +1,75 @@
+# تطبيق الآيفون الرسمي لإعدادية سيناء للبنين — يُبنى بـ XcodeGen داخل GitHub Actions (.github/workflows/ios.yml)
+name: Sinai
+options:
+  bundleIdPrefix: iq.sinai
+  deploymentTarget:
+    iOS: "15.0"
+  developmentLanguage: ar
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  Sinai:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sinai
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: iq.sinai.school
+        PRODUCT_NAME: Sinai
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_BITCODE: "NO"
+        SUPPORTS_MACCATALYST: "NO"
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: "NO"
+    info:
+      path: Sinai/Info.plist
+      properties:
+        CFBundleDisplayName: إعدادية سيناء
+        CFBundleName: إعدادية سيناء
+        CFBundleDevelopmentRegion: ar
+        CFBundleLocalizations: [ar]
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        ITSAppUsesNonExemptEncryption: false
+        UIViewControllerBasedStatusBarAppearance: true
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UILaunchScreen:
+          UIColorName: LaunchBG
+          UIImageName: Logo
+          UIImageRespectsSafeAreaInsets: true
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [iq.sinai.school.poll]
+        WKAppBoundDomains:
+          - sinai-school.github.io
+          - sinai.7svyn82yzr.workers.dev
+          - cdnjs.cloudflare.com
+        NSCameraUsageDescription: يستخدم التطبيق الكاميرا لتصوير المستندات وصفحات السجلات والصورة الشخصية.
+        NSPhotoLibraryUsageDescription: يستخدم التطبيق الصور لاختيار الصورة الشخصية والمستندات المطلوب رفعها.
+        NSPhotoLibraryAddUsageDescription: يحفظ التطبيق الصور والوثائق المدرسية في الصور عند طلبك.
+        NSFaceIDUsageDescription: يستخدم التطبيق Face ID لقفل حسابك المدرسي وحمايته.
+        CFBundleURLTypes:
+          - CFBundleURLName: iq.sinai.school
+            CFBundleURLSchemes: [sinai]
+        UIApplicationShortcutItems:
+          - UIApplicationShortcutItemType: iq.sinai.s
+            UIApplicationShortcutItemTitle: الطلاب
+            UIApplicationShortcutItemSubtitle: جدولي ودرجاتي
+            UIApplicationShortcutItemIconSymbolName: graduationcap.fill
+          - UIApplicationShortcutItemType: iq.sinai.t
+            UIApplicationShortcutItemTitle: المدرسون
+            UIApplicationShortcutItemSubtitle: جدولي وطلابي
+            UIApplicationShortcutItemIconSymbolName: person.text.rectangle.fill
+          - UIApplicationShortcutItemType: iq.sinai.a
+            UIApplicationShortcutItemTitle: إدارة المدرسة
+            UIApplicationShortcutItemSubtitle: نظام الإدارة
+            UIApplicationShortcutItemIconSymbolName: building.columns.fill

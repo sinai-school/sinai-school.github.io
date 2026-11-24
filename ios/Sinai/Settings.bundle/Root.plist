@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>StringsTable</key>
+	<string>Root</string>
+	<key>PreferenceSpecifiers</key>
+	<array>
+		<dict>
+			<key>Type</key>
+			<string>PSGroupSpecifier</string>
+			<key>Title</key>
+			<string>الأمان</string>
+			<key>FooterText</key>
+			<string>عند التفعيل يُطلب Face ID أو رمز الجهاز عند فتح التطبيق وبعد العودة إليه.</string>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSToggleSwitchSpecifier</string>
+			<key>Title</key>
+			<string>قفل التطبيق</string>
+			<key>Key</key>
+			<string>lock_enabled</string>
+			<key>DefaultValue</key>
+			<false/>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSGroupSpecifier</string>
+			<key>Title</key>
+			<string>حول التطبيق</string>
+			<key>FooterText</key>
+			<string>التطبيق الرسمي لإعدادية سيناء للبنين — المديرية العامة لتربية بغداد الرصافة الأولى. تم تصميمه بواسطة محمد عباس لعيبي، منسق نظام إدارة المعلومات التربوية EMIS.</string>
+		</dict>
+	</array>
+</dict>
+</plist>
