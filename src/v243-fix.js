@@ -70,7 +70,12 @@
     try { document.execCommand("insertLineBreak"); } catch (x) { }
     try { eIn(el); } catch (x) { }
   }, true);
-  on(() => { const st = document.createElement("style"); st.id = "css261"; st.textContent = '#lprev [data-k="to"],#lprev [data-k="to2"]{white-space:pre-line}'; document.head.appendChild(st); });
+  on(() => { const st = document.createElement("style"); st.id = "css261"; st.textContent = '#lprev [data-k="to"],#lprev [data-k="to2"]{white-space:pre-line}'
+    /* v265 (طلب المستخدم): «إلى/» تبقى ثابتة بأول سطر يمين الجهة حتى لو الجهة نزلت سطرين أو أكثر */
+    + '#lprev [data-k="toP"],#lprev [data-k="to"]{vertical-align:top}'
+    + '#lprev p:has(>[data-k="toP"]){display:flex;flex-direction:row;justify-content:center;align-items:flex-start;gap:.3em}'
+    + '#lprev p:has(>[data-k="toP"])>[data-k="toP"]{flex:none;white-space:nowrap}'
+    + '#lprev p:has(>[data-k="toP"])>[data-k="to"]{flex:0 1 auto;min-width:8mm}'; document.head.appendChild(st); });
 
   /* v262 (طلب المستخدم): درجات المدرس اللي كتبها وما أرسلها ما تضيع — تنحفظ بالجهاز لحظة الكتابة وترجع بعد أي إعادة رسم
      (تعديل الفروع، تبديل التبويب، التحديث التلقائي، الخروج والرجوع). تنمسح وحدها لما الخادم يصير بيه نفس القيمة،
