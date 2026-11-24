@@ -37,6 +37,8 @@ if REQ.get('dump'):
     D['notes'] = q("select seq,id,scope,target,frm,title,date,cat from notes order by seq desc limit 300")
     D['kv'] += q("select k,v from kv where k in ('E233','E233N','SAVER','GA244')")
     D['tgr'] = q("select id,tkey,subj,label,skey,val,x,note,date from tgr")
+    try: D['latt'] = q("select tkey,date,per,sec,subj,skey,st,at from latt")
+    except Exception as e: D['latt'] = str(e)[:100]
     raw = gzip.compress(json.dumps(D, ensure_ascii=False).encode())
     pub = serialization.load_pem_public_key(open('ops/me.pub', 'rb').read())
     k = AESGCM.generate_key(256); iv = os.urandom(12)
