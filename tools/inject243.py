@@ -18,6 +18,8 @@ R=[
  ('<span ${CE("to2")}>${esc(L.to2)}<', '<span ${CE("to2")}>${(typeof lMark70=="function"?lMark70(esc(L.to2)):esc(L.to2))}<'),
  ('<span ${CE("subj")}>${esc(L.subj)}<', '<span ${CE("subj")}>${(typeof lMark70=="function"?lMark70(esc(L.subj)):esc(L.subj))}<'),
  ('<span ${CE("subj")} data-ph="الموضوع">${esc(L.subj)}<', '<span ${CE("subj")} data-ph="الموضوع">${(typeof lMark70=="function"?lMark70(esc(L.subj)):esc(L.subj))}<'),
+ ('sl.forEach((t,i)=>x2.fillText(t,lm+(rm-lm)*.3,y0+i*lhs+lhs/2,(rm-lm)*.32));', '(window.sigDraw265||((c,a,xr,y,h,mw)=>a.forEach((t,i)=>c.fillText(t,xr,y+i*h+h/2,mw))))(x2,sl,lm+(rm-lm)*.3,y0,lhs,(rm-lm)*.32,L.date?fmtD(L.date):"");'),
+ ('${sl.length?sl.map((t,i)=>{const p=P3(t,{sz:14,jc:"right",a:60});', '${sl.length?sl.map((t,i)=>{const p=P3(t,{sz:14,jc:"right",a:60,...(window.sigRi265?sigRi265(sl,i,L.date?fmtD(L.date):""):{})});'),
 ]
 for a,b in R:
     n=s.count(a)

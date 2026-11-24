@@ -10,6 +10,27 @@
   const E = s => typeof esc == "function" ? esc(s) : String(s == null ? "" : s);
 
   /* ---------- ٢) التوقيع قابل للتعديل ---------- */
+  /* v265: الطباعة/PDF (canvas) — سطر التاريخ (آخر سطر) بوسط أطول سطر من سطور التوقيع (اسم المدير) */
+  W.sigDraw265 = function (c, sl, xr, y0, lhs, mw, dt) {
+    const di = dt && sl.length && sl[sl.length - 1] === dt ? sl.length - 1 : -1;
+    let w = 0;
+    if (di >= 0) sl.forEach((t, i) => { if (i != di && t) w = Math.max(w, Math.min(mw, c.measureText(t).width)); });
+    sl.forEach((t, i) => {
+      const y = y0 + i * lhs + lhs / 2;
+      if (i == di && w) { const dw = Math.min(mw, c.measureText(t).width); c.fillText(t, xr - (w - dw) / 2, y, mw); }
+      else c.fillText(t, xr, y, mw);
+    });
+  };
+  /* v265: Word — مسافة يمين لسطر التاريخ حتى يصير بوسط اسم المدير (twips تقريباً من قياس الخط) */
+  W.sigRi265 = function (sl, i, dt) {
+    try {
+      if (!dt || i != sl.length - 1 || sl[i] !== dt) return {};
+      const c = document.createElement("canvas").getContext("2d"); c.font = "bold 14pt Arial";
+      let w = 0; sl.forEach((t, j) => { if (j != i && t) w = Math.max(w, c.measureText(t).width); });
+      const d = (w - c.measureText(dt).width) / 2;
+      return d > 0 ? { ri: Math.round(d * 15) } : {};
+    } catch (e) { return {}; }
+  };
   W.sig243 = function (sigL, L) {
     try {
       const lines = typeof stIns == "function" ? stIns(sigL) : sigL;
@@ -19,7 +40,11 @@
       const k = Math.min(lines.length, n + (n >= 2 ? ins : 0));
       const h = t => t ? E(t) : "&nbsp;";
       const head = lines.slice(0, k).map(h).join("<br>"), tail = lines.slice(k).map(h).join("<br>");
-      return `<span contenteditable="true" data-k="sig" spellcheck="false" title="اضغط لتعديل اسم الموقِّع (مثلاً: المدير وكالةً)">${head}</span>${tail ? "<br>" + tail : ""}`;
+      /* v265 (طلب المستخدم): التاريخ تحت اسم المدير بالوسط — الكتلة inline-block بعرض أطول سطر، والتاريخ بوسطها */
+      const dt = L && L.date && typeof fmtD == "function" ? fmtD(L.date) : "";
+      const tl = lines.slice(k), di = dt && tl.length && tl[tl.length - 1] === dt ? tl.length - 1 : -1;
+      const tailH = tl.map((t, i) => `<div${i == di ? ' style="text-align:center"' : ""}>${h(t)}</div>`).join("");
+      return `<span style="display:inline-block;text-align:right;vertical-align:top"><span contenteditable="true" data-k="sig" spellcheck="false" title="اضغط لتعديل اسم الموقِّع (مثلاً: المدير وكالةً)">${head}</span>${tailH}</span>`;
     } catch (e) { return (sigL || []).map(t => t ? E(t) : "&nbsp;").join("<br>"); }
   };
   on(() => {
