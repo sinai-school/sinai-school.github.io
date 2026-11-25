@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v265b-2026-11-24T06:35:00.000Z-v265b";
+<script>window.APP_VER = "2k7v268-2026-11-25T00:30:00.000Z-v268";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -34252,7 +34252,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     lgSubmit = function(e) {
       try {
         const r = typeof LGR != "undefined" ? LGR : "", u = ((D.getElementById("lgu") || {}).value || "").trim().toLowerCase(), p = ((D.getElementById("lgp") || {}).value || "").trim();
-        if (0) {
+        if (r == "s" && u == "test" && p == "1234") {
           if (e && e.preventDefault) e.preventDefault();
           tstOpen(r, 1);
           return false;
@@ -34268,7 +34268,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     prender = function() {
       try {
         const k = LG("tst205");
-        if (0) {
+        if (k == "s" && TST[k] && hasPS() && !PS.key && typeof ROLE != "undefined" && ROLE == k) {
           tstFill(k);
           setTimeout(() => tstRefresh(k, 1), 50);
         }
@@ -34279,7 +34279,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   }
   on(() => {
     const k = LG("tst205");
-    if (0) tstOpen(k, 0);
+    if (k == "s" && TST[k] && hasPS() && !PS.key && typeof ROLE != "undefined" && ROLE == k && portalOn()) tstOpen(k, 0);
   });
   on(() => {
     const m = /[?&]tst=([st])\b/.exec(location.search);
@@ -34334,6 +34334,8 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     const pv = PS.b && PS.b.private || {};
     let ctl = "";
     if (PS.kind == "s") {
+      ctl = '<p class="t206n">حساب تجريبي لعرض التطبيق: الدرجات والمعلومات الشخصية تجريبية، والجدول والتبليغات العامة من نظام المدرسة.</p>';
+    } else if (0) {
       const cur2 = String(pv.s || ""), br = BR.find((b) => cur2.startsWith(b + " ")) || "";
       ctl = '<div class="t206row"><span class="t206l">الصف والفرع:</span><div class="t206chips">'.concat(BR.filter((b) => snapSN().some((n) => n.startsWith(b + " "))).map((b) => '<button type="button" class="'.concat(b == br ? "on" : "", '" onclick="tst206Br(\'').concat(b, "')\">").concat(E(b), "</button>")).join(""), "</div></div>") + '<div class="t206row"><span class="t206l">الشعبة:</span><select onchange="tst206Set({sec:this.value})">'.concat(snapSN().filter((n) => !br || n.startsWith(br + " ")).map((n) => "<option ".concat(n == cur2 ? "selected" : "", ">").concat(E(n), "</option>")).join(""), "</select></div>") + (pv.demo ? '<p class="t206n">الدرجات تجريبية تلقائية — تتغير من «الحسابات التجريبية» بالنظام.</p>' : "");
     } else {
