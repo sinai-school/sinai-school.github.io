@@ -14,9 +14,8 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 75
     env:
-      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       BUILD_NO: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v5
@@ -60,13 +59,25 @@ jobs:
           xcrun simctl terminate "$DEV" iq.sinai.school; xcrun simctl launch "$DEV" iq.sinai.school -role a; sleep 25; xcrun simctl io "$DEV" screenshot out/4-admin.png
           for T in f t x g n; do xcrun simctl terminate "$DEV" iq.sinai.school; xcrun simctl launch "$DEV" iq.sinai.school -demo $T; sleep 30; xcrun simctl io "$DEV" screenshot out/5-demo-$T.png; done
           echo "screens ok" >> out/status.txt
+      - name: App Store Connect key
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: |
+          python3 -m pip install --quiet --break-system-packages cryptography pyjwt requests >/dev/null 2>&1 || python3 -m pip install --quiet cryptography pyjwt requests
+          CLOUDFLARE_API_TOKEN=$(printf %s "$CLOUDFLARE_API_TOKEN" | python3 cf/tok.py)
+          CLOUDFLARE_ACCOUNT_ID=$(printf %s "$CLOUDFLARE_ACCOUNT_ID" | tr -d '[:space:]"')
+          export CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID
+          cd cf
+          DBID=$(npx -y wrangler@3 d1 list --json 2>/dev/null | python3 -c 'import sys,json;print([d["uuid"] for d in json.load(sys.stdin) if d["name"]=="sinai"][0])')
+          printf 'name = "sinai"\nmain = "worker.js"\ncompatibility_date = "2024-09-23"\n[[d1_databases]]\nbinding = "DB"\ndatabase_name = "sinai"\ndatabase_id = "%s"\n' "$DBID" > wrangler.toml
+          cd ..
+          python3 ios/getkey.py || echo "asc key: failed" >> out/release.txt
       - name: App Store Connect (TestFlight)
         if: env.ASC_KEY_ID != '' && env.ASC_ISSUER_ID != '' && env.ASC_KEY_P8 != ''
         run: bash ios/release.sh
       - name: Report
         if: always()
         run: |
-          [ -n "$ASC_KEY_ID" ] || echo "release: لا توجد أسرار ASC_* بعد — بناء واختبار فقط" >> out/release.txt
+          [ -n "$ASC_KEY_ID" ] || echo "release: لا يوجد مفتاح App Store Connect — بناء واختبار فقط" >> out/release.txt
           echo "run ${{ github.run_number }} $(date -u)" >> out/status.txt
           cd out && git init -q && git checkout -qb ios-status && git add -A \
             && git -c user.name=ci -c user.email=ci@sinai commit -qm "ios ${{ github.run_number }}" \
