@@ -1,0 +1,13 @@
+===== معلومات مراجعة آبل (App Review Information) =====
+Sign-in required: Yes
+User name: test
+Password: 1234
+
+Notes for the reviewer (انسخها كما هي):
+This is the official app of Sinai Preparatory School for Boys (Baghdad, Iraq). Accounts are issued by the school to its students and teachers.
+To sign in with the demo student account: open the app, tap «الطلاب» (Students), enter user name "test" and password "1234", then tap «دخول». The demo account shows sample grades and profile data; the timetable, exams and announcements come from the live school system.
+Native features: Face ID / passcode app lock (Settings > إعدادية سيناء), document scanner (any upload field > «مسح مستند بالكاميرا»), native share sheet and printing for school documents, home-screen quick actions (long-press the icon), local notifications for school announcements, and offline access.
+
+Contact: senahighschoolforboys@gmail.com — 07703982020
+Privacy policy: https://sinai-school.github.io/privacy.html
+Category: Education

@@ -165,7 +165,8 @@ async function private_() {
 async function private0_() {
   const P = await kvJ('priv', null) || { s: {}, t: {} }, X = await kvJ('privx', {});
   for (const k of ['s', 't']) { P[k] = P[k] || {}; for (const id in (X[k] || {})) if (!P[k][id]) P[k][id] = X[k][id]; }
-  /* v215: الحسابات التجريبية انحذفت */
+  /* v268: حساب الطالب التجريبي (tst-s) لمراجعة آبل — بيانات تجريبية تنضاف وقت القراءة (ما تنحفظ بـ priv)، وكل العدادات/القوائم تتخطى tst-. يتطفّى بـ kv RVW268=0 */
+  try { if ((await kvGet('RVW268')) !== '0') P.s[TST_S] = await tstPS206_(); } catch (e) { }
   try { await ga244Apply_(P); } catch (e) { }
   return MEMO.priv = P;
 }
@@ -179,7 +180,7 @@ async function ga244Apply_(P) {
     o.ga = (o.ga || []).filter(x => !(x[0] === sj && x[1] === sec)).concat([[sj, sec]]);
     const secs = Array.isArray(o.secs) ? o.secs.slice() : []; if (!secs.includes(sec)) secs.push(sec); o.secs = secs;
     const have = new Set(o.studs || []), add = [];
-    for (const id in P.s) { const q = P.s[id]; if (q && q.s === sec && !have.has(id)) add.push([id, q.n || '', sec]); }
+    for (const id in P.s) { if (/^tst-/.test(id)) continue; const q = P.s[id]; if (q && q.s === sec && !have.has(id)) add.push([id, q.n || '', sec]); }
     if (add.length) { o.studs = (o.studs || []).concat(add.map(x => x[0])); o.studs2 = (o.studs2 || []).concat(add); }
   }
 }
@@ -639,7 +640,7 @@ async function handle(b) {
   /* v222: محاولات دخول غلط كثيرة من نفس العنوان (لأي حساب) — قفل ساعة. يحمي من تجربة أرقام/كلمات مرور على حسابات كثيرة */
   const lg222 = /^(login|reg)$/.test(a) || (a === 'stf' && b.op === 'login') || (a === 'admin' && !String(b.secret || '').startsWith('own:'));
   if (lg222 && RL215IP) { const f = await one('select n,exp from fails where k=?', 'ip_' + RL215IP); if (f && f.exp > Date.now() && f.n >= 120) return { err: 'many' }; }
-  await ens202_(); await ens205_(); try { await ens206_(); } catch (e) { } try { await ens215_(); } catch (e) { } try { await ens233_(); } catch (e) { E233 = 0; } try { await ens234_(); } catch (e) { E234 = 0; } try { await ens246_(); } catch (e) { E246 = 0; } try { await ens258_(); } catch (e) { E258 = 0; }
+  await ens202_(); await ens205_(); try { await ens206_(); } catch (e) { } try { await ens215_(); } catch (e) { } try { await ens233_(); } catch (e) { E233 = 0; } try { await ens234_(); } catch (e) { E234 = 0; } try { await ens246_(); } catch (e) { E246 = 0; } try { await ens258_(); } catch (e) { E258 = 0; } try { await ens268_(); } catch (e) { E268 = 0; }
   if (a === 'status') return { ok: 1, reg: !!(await accGet_(b.kind, b.key)) };
   if (a === 'login') {
     const x = await auth_(b); if (x.err) return x;
@@ -2032,6 +2033,18 @@ function RL215_(b) {
     /* v224: ٢٤٠ طلب/دقيقة چان قليل — شبكة المدرسة وشبكات الموبايل تطلّع عشرات الأجهزة بنفس العنوان، فيطلع «many» لناس عاديين (فحص التبليغات كل ٢٠ ثانية + تحميل الأرشيف) */
     return lg ? n > 40 : n > 1500;
   } catch (e) { return false; }
+}
+/* v268 (25/11، موافقة المستخدم): حساب الطالب التجريبي يرجع لمراجعة آبل — دخول البوابة «test / 1234» (الطلاب فقط) */
+let E268 = 0;
+async function ens268_() {
+  if (E268) return; E268 = 1;
+  if ((await kvGet('E268')) === '1') return;
+  const t = now();
+  await run('insert or ignore into acc(kind,key,name,phone,created,updated,nid) values(?,?,?,?,?,?,?)', 's', TST_S, 'طالب تجريبي', '07000000001', t, t, '200900000001');
+  try { await blobPut('ph_tstph', TST_PH); } catch (e) { }
+  await run("insert or ignore into prof(kind,key,name,json,photo,updated,status) values(?,?,?,?,?,?,?)", 's', TST_S, 'طالب تجريبي', JSON.stringify(TST_PJS), 'tstph', t, 'ok');
+  await privBump_();
+  await kvPut('E268', '1');
 }
 /* حذف الحسابات التجريبية من الخادم (مرة وحدة) */
 let E215 = 0;

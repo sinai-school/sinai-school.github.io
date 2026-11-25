@@ -64,7 +64,7 @@
     lgSubmit = function (e) {
       try {
         const r = typeof LGR != "undefined" ? LGR : "", u = ((D.getElementById("lgu") || {}).value || "").trim().toLowerCase(), p = ((D.getElementById("lgp") || {}).value || "").trim();
-        if (0 && (r == "s" || r == "t") && u == "test" && p == "1234") { /* v215: انحذفت */ if (e && e.preventDefault) e.preventDefault(); tstOpen(r, 1); return false; }
+        if (r == "s" && u == "test" && p == "1234") { /* v268: حساب الطالب التجريبي رجع لمراجعة آبل (موافقة المستخدم 25/11) — المدرس التجريبي يبقى محذوف */ if (e && e.preventDefault) e.preventDefault(); tstOpen(r, 1); return false; }
       } catch (x) { console.warn(x); }
       return _lg.apply(this, arguments);
     };
@@ -75,12 +75,12 @@
     prender = function () {
       try {
         const k = LG("tst205");
-        if (0 && k && TST[k] && hasPS() && !PS.key && typeof ROLE != "undefined" && ROLE == k) { tstFill(k); setTimeout(() => tstRefresh(k, 1), 50); }
+        if (k == "s" && TST[k] && hasPS() && !PS.key && typeof ROLE != "undefined" && ROLE == k) { tstFill(k); setTimeout(() => tstRefresh(k, 1), 50); }
       } catch (e) { }
       return _pr.apply(this, arguments);
     };
   }
-  on(() => { const k = LG("tst205"); if (0 && k && TST[k] && hasPS() && !PS.key && typeof ROLE != "undefined" && ROLE == k && portalOn()) tstOpen(k, 0); });
+  on(() => { const k = LG("tst205"); if (k == "s" && TST[k] && hasPS() && !PS.key && typeof ROLE != "undefined" && ROLE == k && portalOn()) tstOpen(k, 0); });
   /* رابط مباشر من الإدارة: ?tst=s أو ?tst=t */
   on(() => { const m = /[?&]tst=([st])\b/.exec(location.search); if (0 && m && typeof SNAP != "undefined" && SNAP) { setTimeout(() => tstOpen(m[1], 1), 30); try { history.replaceState(history.state, "", location.pathname + location.hash); } catch (e) { } } });
   /* الخروج من الحساب التجريبي */
@@ -103,6 +103,8 @@
     const pv = (PS.b && PS.b.private) || {};
     let ctl = "";
     if (PS.kind == "s") {
+      ctl = `<p class="t206n">حساب تجريبي لعرض التطبيق: الدرجات والمعلومات الشخصية تجريبية، والجدول والتبليغات العامة من نظام المدرسة.</p>`;
+    } else if (0) {
       const cur = String(pv.s || ""), br = BR.find(b => cur.startsWith(b + " ")) || "";
       ctl = `<div class="t206row"><span class="t206l">الصف والفرع:</span><div class="t206chips">${BR.filter(b => snapSN().some(n => n.startsWith(b + " "))).map(b => `<button type="button" class="${b == br ? "on" : ""}" onclick="tst206Br('${b}')">${E(b)}</button>`).join("")}</div></div>`
         + `<div class="t206row"><span class="t206l">الشعبة:</span><select onchange="tst206Set({sec:this.value})">${snapSN().filter(n => !br || n.startsWith(br + " ")).map(n => `<option ${n == cur ? "selected" : ""}>${E(n)}</option>`).join("")}</select></div>`
