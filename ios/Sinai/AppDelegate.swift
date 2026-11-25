@@ -21,6 +21,8 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         // للصور والاختبار: -role s|t|a يفتح الشاشة المطلوبة مباشرة
         let args = ProcessInfo.processInfo.arguments
         if let i = args.firstIndex(of: "-role"), i + 1 < args.count { (w.rootViewController as? WebController)?.openRole(args[i + 1]) }
+        // لصور المتجر: -demo <تبويب> يدخل بالحساب التجريبي للطالب ويفتح التبويب
+        if let i = args.firstIndex(of: "-demo"), i + 1 < args.count { (w.rootViewController as? WebController)?.demo(tab: args[i + 1]) }
         return true
     }
 
