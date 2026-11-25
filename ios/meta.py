@@ -158,6 +158,27 @@ def s_avail():
 
 step('price free', s_price); step('availability', s_avail)
 
+
+# ٣ب) الصين خارج التوفر (تطلب ترخيص خاص — بدونه آبل ترفض)
+def s_nochina():
+    av = call('GET', f'/apps/{AID}/appAvailabilityV2')['data']
+    url = f"/v2/appAvailabilities/{av['id']}/territoryAvailabilities?include=territory&limit=200"
+    while url:
+        r = call('GET', url)
+        for t in r['data']:
+            tid = ((t.get('relationships') or {}).get('territory') or {}).get('data', {}).get('id')
+            if tid == 'CHN':
+                if t['attributes'].get('available'):
+                    call('PATCH', f"/territoryAvailabilities/{t['id']}", {'data': {'type': 'territoryAvailabilities', 'id': t['id'], 'attributes': {'available': False}}})
+                    log('  CHN off')
+                else: log('  CHN already off')
+                return
+        url = (r.get('links') or {}).get('next')
+    log('  CHN not found')
+
+
+step('no china', s_nochina)
+
 # ٤) النسخة ووصفها
 vs = call('GET', f'/apps/{AID}/appStoreVersions?filter[platform]=IOS&limit=10')['data']
 ver = next((v for v in vs if v['attributes']['appStoreState'] in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED')), None)
