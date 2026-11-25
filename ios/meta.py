@@ -105,18 +105,31 @@ def s_rights():
 
 
 def s_age():
+    """كل الحقول بطلب واحد (آبل ترفض الناقص). النوع يتصحح وحده من رسالة الخطأ (بوليان ↔ NONE)."""
     a = call('GET', f'/appInfos/{IID}/ageRatingDeclaration')['data']
-    want_true = {'messagingAndChat'}
-    skip = {'kidsAgeBand', 'koreaAgeRatingOverride', 'developerAgeRatingInfoUrl', 'ageRatingOverrideV2', 'ageRatingOverride'}
-    bad = []
-    for k, v in a['attributes'].items():
-        if k in skip: continue
-        ok = False
-        for val in ([True] if k in want_true else [False, 'NONE']):
-            if call('PATCH', f"/ageRatingDeclarations/{a['id']}", {'data': {'type': 'ageRatingDeclarations', 'id': a['id'], 'attributes': {k: val}}}, soft=True) is not None:
-                ok = True; break
-        if not ok: bad.append(k)
-    if bad: log('  age fields not set: ' + ','.join(bad))
+    skip = {'kidsAgeBand', 'koreaAgeRatingOverride', 'developerAgeRatingInfoUrl', 'ageRatingOverrideV2', 'ageRatingOverride', 'gracRatingClassificationNumber'}
+    ENUM = {'alcoholTobaccoOrDrugUseOrReferences', 'contests', 'gamblingSimulated', 'gunsOrOtherWeapons', 'horrorOrFearThemes', 'matureOrSuggestiveThemes',
+            'medicalOrTreatmentInformation', 'profanityOrCrudeHumor', 'sexualContentGraphicAndNudity', 'sexualContentOrNudity', 'violenceCartoonOrFantasy',
+            'violenceRealistic', 'violenceRealisticProlongedGraphicOrSadistic'}
+    TRUE = {'messagingAndChat'}  # البلاغات والرسائل بين الطالب وإدارة المدرسة/مدرسيه
+    at = {k: ('NONE' if k in ENUM else (k in TRUE)) for k in a['attributes'] if k not in skip}
+    for _ in range(40):
+        url = API + f"/v1/ageRatingDeclarations/{a['id']}"
+        r = requests.patch(url, headers={'Authorization': 'Bearer ' + tok(), 'Content-Type': 'application/json'},
+                           data=json.dumps({'data': {'type': 'ageRatingDeclarations', 'id': a['id'], 'attributes': at}}), timeout=90)
+        if r.status_code < 400: return
+        fixed = False
+        for e in r.json().get('errors', []):
+            k = ((e.get('source') or {}).get('pointer') or '').split('/')[-1]
+            if not k: continue
+            if e.get('code') == 'ENTITY_ERROR.ATTRIBUTE.TYPE' or 'not a valid value' in e.get('detail', ''):
+                if k in skip: at.pop(k, None)
+                else: at[k] = 'NONE' if isinstance(at.get(k), bool) else (k in TRUE)
+                fixed = True
+            elif e.get('code') == 'ENTITY_ERROR.ATTRIBUTE.REQUIRED' and k not in at:
+                at[k] = False; fixed = True
+        if not fixed: raise RuntimeError(r.text[:900])
+    raise RuntimeError('age: too many tries')
 
 
 step('category', s_category); step('name/subtitle/privacy', s_info_loc); step('content rights', s_rights); step('age rating', s_age)

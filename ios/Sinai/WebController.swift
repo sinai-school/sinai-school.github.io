@@ -111,7 +111,7 @@ final class WebController: UIViewController, WKNavigationDelegate, WKUIDelegate,
         let t = tab.filter { $0.isLetter }
         js("""
         (function(){var n=0,t=setInterval(function(){if(++n>80){clearInterval(t);return}
-        if(window.PS&&PS.key==='tst-s'&&PS.stage==='in'){clearInterval(t);var k=0,c=setInterval(function(){var o=document.getElementById('pop204ok');if(o)o.click();document.querySelectorAll('#nm206,#miss215').forEach(function(e){e.remove()});if(++k==6){PS.tab='\(t)';prender();window.scrollTo(0,0)}if(k>40)clearInterval(c)},500);return}
+        if(window.PS&&PS.key==='tst-s'&&PS.stage==='in'){clearInterval(t);var k=0,c=setInterval(function(){document.querySelectorAll('.pop204,#nm206,#miss215').forEach(function(p){var o=p;while(o.parentElement&&o.parentElement!==document.body)o=o.parentElement;o.remove()});if(++k==8){PS.tab='\(t)';prender();window.scrollTo(0,0)}},250);return}
         if(window.lgPick&&document.getElementById('lgu')&&!window.__dm){window.__dm=1;try{lgPick('s')}catch(e){}setTimeout(function(){document.getElementById('lgu').value='test';document.getElementById('lgp').value='1234';document.getElementById('lgbtn').click()},600)}},300)})()
         """)
     }
