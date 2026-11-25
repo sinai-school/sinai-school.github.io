@@ -64,6 +64,9 @@ jobs:
           xcrun simctl terminate "$DEV" iq.sinai.school; xcrun simctl launch "$DEV" iq.sinai.school -role a; sleep 25; xcrun simctl io "$DEV" screenshot out/4-admin.png
           for T in f t x g n; do xcrun simctl terminate "$DEV" iq.sinai.school; xcrun simctl launch "$DEV" iq.sinai.school -demo $T; sleep 30; xcrun simctl io "$DEV" screenshot out/5-demo-$T.png; done
           echo "screens ok" >> out/status.txt
+          mkdir -p out/shots; i=1
+          for f in 1-home 5-demo-t 5-demo-g 5-demo-x 5-demo-n 5-demo-f; do [ -f out/$f.png ] && sips -s format jpeg -s formatOptions 92 out/$f.png --out out/shots/$i-$f.jpg >/dev/null && i=$((i+1)); done
+          sips -g pixelWidth -g pixelHeight out/shots/1-1-home.jpg | tail -2 >> out/status.txt || true
       - name: App Store Connect key
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: |
@@ -79,6 +82,9 @@ jobs:
       - name: App Store Connect (TestFlight)
         if: env.ASC_KEY_ID != '' && env.ASC_ISSUER_ID != '' && env.ASC_KEY_P8 != ''
         run: bash ios/release.sh
+      - name: App Store page
+        if: env.ASC_KEY_ID != ''
+        run: python3 ios/meta.py || true
       - name: Report
         if: always()
         run: |

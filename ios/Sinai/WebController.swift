@@ -104,11 +104,14 @@ final class WebController: UIViewController, WKNavigationDelegate, WKUIDelegate,
         """)
     }
 
+    private var demoMode = false
+
     func demo(tab: String) {
+        demoMode = true
         let t = tab.filter { $0.isLetter }
         js("""
         (function(){var n=0,t=setInterval(function(){if(++n>80){clearInterval(t);return}
-        if(window.PS&&PS.key==='tst-s'&&PS.stage==='in'){clearInterval(t);setTimeout(function(){document.querySelectorAll('#nm206,.zoom,#pop204,#miss215').forEach(function(e){e.remove()});PS.tab='\(t)';prender();window.scrollTo(0,0)},1500);return}
+        if(window.PS&&PS.key==='tst-s'&&PS.stage==='in'){clearInterval(t);var k=0,c=setInterval(function(){var o=document.getElementById('pop204ok');if(o)o.click();document.querySelectorAll('#nm206,#miss215').forEach(function(e){e.remove()});if(++k==6){PS.tab='\(t)';prender();window.scrollTo(0,0)}if(k>40)clearInterval(c)},500);return}
         if(window.lgPick&&document.getElementById('lgu')&&!window.__dm){window.__dm=1;try{lgPick('s')}catch(e){}setTimeout(function(){document.getElementById('lgu').value='test';document.getElementById('lgp').value='1234';document.getElementById('lgbtn').click()},600)}},300)})()
         """)
     }
@@ -284,6 +287,7 @@ final class WebController: UIViewController, WKNavigationDelegate, WKUIDelegate,
         case "notify":
             Notifier.show(title: d["t"] as? String ?? "إعدادية سيناء", body: d["b"] as? String ?? "", id: UUID().uuidString)
         case "enableNotify":
+            if demoMode { break }
             Notifier.request { [weak self] _ in self?.syncNotifyState() }
         case "setPoll":
             Poller.configure(url: d["url"] as? String ?? "", body: d["body"] as? String ?? "")

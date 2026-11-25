@@ -696,7 +696,7 @@ async function handle(b) {
   }
   if (a === 'tstSet') return { err: 'op' };
   if (a === 'tstSet_old') { const y = await auth_(b); if (y.err) return y; if (!/^tst-/.test(y.key)) return { err: 'role' }; return tstSelf206_(y, b); }
-  if (['save', 'photo', 'report', 'notify', 'seen', 'inbox', 'repReply', 'tgrade', 'tgrades', 'tgv257', 'latt258', 'gvopen259'].includes(a)) {
+  if (['save', 'photo', 'report', 'notify', 'seen', 'inbox', 'repReply', 'tgrade', 'tgrades', 'tgv257', 'latt258', 'gvopen259', 'delme'].includes(a)) {
     const y = await auth_(b); if (y.err) return y;
     if (y.bind) await accNid_(y.kind, y.key, y.bind);
     if (a === 'save') {
@@ -716,6 +716,16 @@ async function handle(b) {
       return { ok: 1, pid: q.photo };
     }
     if (a === 'report') return report202_(y, b);
+    /* v269: حذف الحساب من داخل التطبيق (شرط آبل 5.1.1(v)) — حساب البوابة (الهاتف والبطاقة المسجّلان)، الصورة والمعلومات، اشتراكات الإشعارات.
+       سجلات المدرسة الرسمية (القوائم، الدرجات، القيد، تأكيد البطاقة NIDFIX) تبقى. الحساب التجريبي ما ينحذف. يُسجَّل بـ kv DEL269 للإدارة. */
+    if (a === 'delme') {
+      if (/^tst-/.test(y.key)) return { ok: 1, demo: 1 };
+      await run('delete from acc where kind=? and key=?', y.kind, y.key); await wipeProf_(y.kind, y.key);
+      try { await run('delete from psub where kind=? and key=?', y.kind, y.key); } catch (e) { }
+      await run('delete from fails where k in (?,?)', 'f_' + y.kind + '_' + y.key, FK220 + y.kind + '_' + y.key);
+      try { const L = await kvJ('DEL269', []); L.push({ kind: y.kind, key: y.key, name: (y.a && y.a.name) || '', at: now() }); await kvPut('DEL269', L.slice(-500)); } catch (e) { }
+      return { ok: 1 };
+    }
     if (a === 'notify') {
       if (y.kind !== 't') return { err: 'role' };
       const P = await private_(), me = (P.t || {})[y.key] || {}, secs = me.secs || [], studs = me.studs || [];
