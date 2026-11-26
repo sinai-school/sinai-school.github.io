@@ -320,14 +320,38 @@
       try {
         const r = s.pg ? (QD || []).find(q2 => String(q2.pg) == String(s.pg)) : null;
         const dots = "..............................";
-        const pgTxt = s.pg ? "رقم الصفحة " + AD(s.pg) + (r && r.r ? "   —   رقم القيد " + AD(r.r) : "") : dots;
+        /* v270 (طلب المستخدم): «ص ١٣٥٠٨ - ق ٥٩» */
+        const pgTxt = s.pg ? "ص " + AD(s.pg) + (r && r.r ? "  -  ق " + AD(r.r) : "") : dots;
         const bd = birthOf(s) || dots;
-        if (m.info && Array.isArray(m.info.lines)) m.info.lines = m.info.lines.map(([k, v]) => k == "رقمه في سجل القيد العام" ? [k, pgTxt] : k == "مواليد الطالب" ? [k, bd] : [k, v]);
+        if (m.info && Array.isArray(m.info.lines)) m.info.lines = m.info.lines.map(([k, v]) => k == "رقمه في سجل القيد العام" ? [k, pgTxt] : k == "مواليد الطالب" ? [k, bd] : k == "صفه وشعبته" ? [k, s.s || ""] : [k, v]);
+        /* v270: «إدارة» فوق و«إعدادية سيناء للبنين» تحتها بالوسط */
+        if (m.info) m.info.big = "إدارة\nإعدادية سيناء للبنين";
+        /* v270: العنوان سطرين (العام الدراسي بسطر واحد) + «ت /» تلقائي أو فارغ للكتابة */
+        const CL = m.brand && m.brand.center && m.brand.center.lines;
+        if (CL && CL[0]) {
+          const t0 = String(CL[0].t || ""), k = t0.indexOf(" للعام الدراسي"), auto = (() => { try { return localStorage.getItem("ws270n") != "m"; } catch (e) { return true; } })();
+          const tl = CL.find(l => /^ت\s*\//.test(String(l.t || ""))) || { t: "ت / ", sz: 13, b: 1 };
+          const nL = { ...tl, t: "ت / " + (auto && n ? AD(n) : "") };
+          m.brand = { ...m.brand, w: .2, keepW: 1 };
+          m.brand.center.lines = k > 0 ? [{ ...CL[0], t: t0.slice(0, k) }, { ...CL[0], t: t0.slice(k + 1) }, nL] : [CL[0], nL];
+        }
+        /* v270: عمود «الملاحظات» خانة وحدة بطول المواد (بدون خطوط بالوسط) */
+        if (Array.isArray(m.rows) && m.rows.length > 3) {
+          const R = m.rows, i0 = 1; let i1 = i0; while (i1 < R.length && !(R[i1][0] && R[i1][0].rs)) i1++;
+          if (i1 - i0 > 1) {
+            const N = R.slice(i0, i1).map(row => row[row.length - 1]).map(c => (c && typeof c == "object" ? c.v : c) || "");
+            const subj = R.slice(i0, i1).map(row => { const c = row[0]; return (c && typeof c == "object" ? c.v : c) || ""; });
+            const txt = N.map((v, j) => v ? subj[j] + ": " + v : "").filter(Boolean).join("\n");
+            for (let j = i0 + 1; j < i1; j++) R[j] = R[j].slice(0, -1);
+            R[i0] = R[i0].slice(0, -1).concat([{ v: txt, rs: i1 - i0, red: !!txt }]);
+          }
+        }
       } catch (e) { }
       return m;
     };
     /* القيد العام يجب أن يكون محمّل حتى يطلع رقم القيد */
-    if (typeof V != "undefined" && typeof V.sw == "function") { const _v = V.sw; V.sw = function () { try { if (typeof qSub == "function") qSub(); if (typeof infLoad == "function" && typeof INF != "undefined" && !INF) infLoad().then(() => rr()); } catch (e) { } return _v.apply(this, arguments); }; }
+    if (typeof V != "undefined" && typeof V.sw == "function") { const _v = V.sw; V.sw = function () { try { if (typeof qSub == "function") qSub(); if (typeof infLoad == "function" && typeof INF != "undefined" && !INF) infLoad().then(() => rr()); } catch (e) { } let h = _v.apply(this, arguments); try { let cur2 = "a"; try { if (localStorage.getItem("ws270n") == "m") cur2 = "m"; } catch (e) { } h = h.replace('<input type="search" placeholder="بحث باسم الطالب"', segB(cur2, [["a", "«ت» مرقّم تلقائياً"], ["m", "«ت» فارغ للكتابة يدوياً"]], "ws270N") + '<input type="search" placeholder="بحث باسم الطالب"'); } catch (e) { } return h; }; }
+    W.ws270N = k => { try { localStorage.setItem("ws270n", k == "m" ? "m" : "a"); } catch (e) { } render(); };
   });
 
   /* =====================================================================

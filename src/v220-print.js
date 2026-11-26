@@ -23,7 +23,7 @@
         const fs0 = Math.max(m.fs || 9, port ? 11.5 : 11), cap = port ? 13.5 : 13;
         m = { ...m, rows, grow: Math.max(1, Math.min(2.2, cap / fs0)), fs: fs0, drh: 0, pad: Math.min(m.pad ?? 1, .55), __v220: port ? 11 : 10.5 };
         /* رأس الورقة (اسم المديرية) أعرض حتى «الرصافة الأولى» ما تنكسر لسطرين */
-        try { const b = m.brand || (typeof stdBrand == "function" ? stdBrand(m) : null); if (b && !(b.w > .3)) m.brand = { ...b, w: port ? .33 : .3 }; } catch (e) { }
+        try { const b = m.brand || (typeof stdBrand == "function" ? stdBrand(m) : null); if (b && !b.keepW && !(b.w > .3)) m.brand = { ...b, w: port ? .33 : .3 }; } catch (e) { }
         /* عرض الأعمدة حسب أطول نص بكل عمود (عمود الاسم ما يبقى فراغ كبير وباقي الأعمدة مضغوطة) */
         try {
           const len = c => c == null ? 0 : String(typeof c == "object" ? (c.v ?? "") : c).split("\n").reduce((a, l) => Math.max(a, l.trim().length), 0);
