@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v271-2026-11-26T14:00:00.000Z-v271";
+<script>window.APP_VER = "2k7v272-2026-11-26T15:30:49.000Z-v272";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -47641,6 +47641,74 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   };
   if (D.readyState == "loading") D.addEventListener("DOMContentLoaded", go);
   else go();
+})();
+</script>
+<script id="v272">(function() {
+  if (typeof infSave !== "function") return;
+  function rd(k) {
+    return DB.doc("stuinfo/" + k).get().then(function(s) {
+      try {
+        return s.exists ? JSON.parse(s.data().json || "{}") : {};
+      } catch (e) {
+        return {};
+      }
+    });
+  }
+  function put(id, v, k) {
+    var o = INF[id];
+    if (o && typeof o == "object" && v && typeof v == "object") {
+      for (var a in o) if (!(a in v)) delete o[a];
+      for (var b in v) o[b] = v[b];
+    } else INF[id] = v;
+    INF_G[id] = k;
+  }
+  window.infSave = function(id) {
+    if (!DB || !INF) return;
+    var k2 = INF_G[id] || gKey(ST.find(function(x) {
+      return x.id == id;
+    }));
+    INF_G[id] = k2;
+    var mine = INF[id] === void 0 ? void 0 : JSON.parse(JSON.stringify(INF[id]));
+    return q("stuinfo/" + k2, function() {
+      return retry(function() {
+        return rd(k2).then(function(o) {
+          if (mine === void 0) delete o[id];
+          else o[id] = mine;
+          for (var i in o) if (i !== id) put(i, o[i], k2);
+          return DB.doc("stuinfo/" + k2).set({ json: JSON.stringify(o) });
+        });
+      });
+    });
+  };
+  var busy = 0;
+  function sync() {
+    if (busy || !INF || !DB || typeof INFK == "undefined") return;
+    busy = 1;
+    var ch = 0;
+    Promise.all(INFK.map(function(k) {
+      return rd(k).then(function(o) {
+        for (var id in o) {
+          if (JSON.stringify(INF[id]) !== JSON.stringify(o[id])) {
+            put(id, o[id], k);
+            ch = 1;
+          }
+        }
+      });
+    })).then(function() {
+      busy = 0;
+      var ae = document.activeElement, typing = ae && (/INPUT|TEXTAREA|SELECT/.test(ae.tagName) || ae.isContentEditable);
+      if (ch && !SPFE && !typing && typeof render == "function") try {
+        render();
+      } catch (e) {
+      }
+    }, function() {
+      busy = 0;
+    });
+  }
+  window.inf272 = sync;
+  setInterval(function() {
+    if (!document.hidden) sync();
+  }, 2e4);
 })();
 </script>
 </body></html>
