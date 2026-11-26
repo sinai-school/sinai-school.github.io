@@ -37,15 +37,19 @@
   const cred = () => { const n = (typeof nid133K == "function" && typeof lsG == "function") ? (lsG(nid133K(PS.kind, PS.key)) || "") : ""; return { kind: PS.kind, key: PS.key, phone: PS.phone, nid: n }; };
   const post = (b, ms) => typeof api71 == "function" ? api71(b, ms || 6e4) : api(b);
   const live = () => has() && PS.kind == "t" && PS.b && PS.key && PS.phone && PS.stage == "in";
+  /* v271: المدير معروف من الخادم (inbox يرجع gv:1) أو من آخر مرة نجح — التبويب يظهر فوراً */
+  const gvK = () => { try { return !!(PS && PS.key && ((PS.b && PS.b.gv271) || localStorage.getItem("gv271_" + PS.key) == "1")); } catch (e) { return false; } };
+  on(() => { if (typeof api71 != "function" || api71._v271) return; const _a = api71; api71 = async function (b) { const r = await _a.apply(this, arguments); try { if (r && r.ok && b && b.a == "inbox" && typeof PS != "undefined" && PS.b && b.key == PS.key) { const v = r.gv ? 1 : 0; if (!!PS.b.gv271 != !!v) { PS.b.gv271 = v; if (v) localStorage.setItem("gv271_" + PS.key, "1"); else if ("gv" in r || r.notes) localStorage.removeItem("gv271_" + PS.key); if (typeof prender == "function") prender(); } } } catch (e) { } return r; }; api71._v271 = 1; });
   async function chk() {
     if (!live()) return;
     if (S.k != PS.key) Object.assign(S, { k: PS.key, ok: null, at: 0, L: null, t: "", R: {}, g: "", s: "" });
-    if (S.ok === 1 || S.ok === -1 || Date.now() - S.at < 6e4) return;
+    if (S.ok === -1 && Date.now() - (S.bad || 0) > 3e5) S.ok = null; /* v271: الرفض مو دائمي — يعيد الفحص كل ٥ دقائق */
+    if (S.ok === 1 || S.ok === -1 || Date.now() - S.at < (gvK() ? 15e3 : 6e4)) return;
     S.at = Date.now();
     try {
       const r = await post(Object.assign({ a: "tgv257", op: "list" }, cred()), 45e3);
-      if (r && r.ok) { S.ok = 1; S.L = r; if (typeof prender == "function") prender(); }
-      else if (r && (r.err == "role" || r.err == "op")) S.ok = -1;
+      if (r && r.ok) { S.ok = 1; S.L = r; try { localStorage.setItem("gv271_" + PS.key, "1"); } catch (e) { } if (typeof prender == "function") prender(); }
+      else if (r && (r.err == "role" || r.err == "op")) { S.ok = -1; S.bad = Date.now(); try { localStorage.removeItem("gv271_" + PS.key); } catch (e) { } }
     } catch (e) { }
   }
   setInterval(() => on(chk), 4000);
@@ -61,6 +65,7 @@
   const q = s => String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 
   function view() {
+    if (!S.L) { S.at = 0; setTimeout(() => on(chk), 0); return `<div class="box gv257"><p class="muted" style="margin:0">جارٍ تحميل درجات المدرسين…</p></div>`; }
     const L = S.L || {}, nm = {}; (L.t || []).forEach(([k, n]) => { nm[k] = n; });
     const by = {}; (L.list || []).forEach(r => { by[r.k] = r; if (r.nm && !nm[r.k]) nm[r.k] = r.nm; });
     const ks = Object.keys(nm).filter(k => !/^tst-/.test(k));
@@ -117,7 +122,7 @@
     psView = function (...a) {
       let h = _pv.apply(this, a);
       try {
-        if (!live() || S.ok !== 1) { if (has() && PS.tab == "gv") PS.tab = "f"; return h; }
+        if (!live() || !(S.ok === 1 || (gvK() && S.ok !== -1))) { if (has() && PS.tab == "gv") PS.tab = "f"; return h; }
         const btn = `<button class="${PS.tab == "gv" ? "on" : ""}" onclick="PS.tab='gv';prender()">درجات المدرسين</button>`;
         const re = /(<button class="[^"]*"[^>]*onclick="PS\.tab='d';prender\(\)">[^<]*<\/button>)/;
         h = re.test(h) ? h.replace(re, "$1" + btn) : h.replace(/(<div class="daytabs">[\s\S]*?)(<\/div>)/, "$1" + btn + "$2");
@@ -150,7 +155,7 @@
     if (typeof psView != "function") return false; if (psView._v259) return true;
     const _pv = psView;
     psView = function (...a) { let h = _pv.apply(this, a);
-      try { if (live() && S.ok === 1) { const b2 = `<button onclick="gvOpen259()">نظام المدرسة (مشاهدة)</button>`; const re = /(onclick="PS\.tab='gv';prender\(\)">[^<]*<\/button>)/; if (re.test(h)) h = h.replace(re, "$1" + b2); } } catch (e) { }
+      try { if (live() && (S.ok === 1 || (gvK() && S.ok !== -1))) { const b2 = `<button onclick="gvOpen259()">نظام المدرسة (مشاهدة)</button>`; const re = /(onclick="PS\.tab='gv';prender\(\)">[^<]*<\/button>)/; if (re.test(h)) h = h.replace(re, "$1" + b2); } } catch (e) { }
       return h; };
     psView._v259 = 1; return true;
   };
