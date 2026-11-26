@@ -1239,11 +1239,15 @@ async function stf_(b) {
     if (d.length > 4e6) return { err: 'big' };
     if (p === 'school/roles') { const k = await rolesFromDoc_(d); if (k < 1) return { err: 'data' }; }
     if (p === 'school/custom' && !a.own) return { err: 'role' };
+    /* v272: صفحة قديمة (بدون w:272) تكتب ملف معلومات الطلاب كامل من نسخة قديمة بذاكرتها — ما نخليها تكتب فوق الأحدث:
+       ناخذ نسخة الخادم ونضيف بس الطلاب اللي ما موجودين بيها. الصفحة الجديدة تحفظ الطالب المعدّل بس (src/v272-inf.js). */
+    let d272 = d;
+    if (/^stuinfo\/g[456]$/.test(p)) { try { const nw = JSON.parse(d); if (!(+nw.w >= 272)) { const cur = await docJ_(p); if (cur && typeof cur.json === 'string') { const S = JSON.parse(cur.json), N = JSON.parse(nw.json || '{}'); let add = 0; for (const k in N) if (!(k in S)) { S[k] = N[k]; add++; } d272 = JSON.stringify({ ...cur, json: JSON.stringify(S) }); try { await kvPut('OLD272', String(Date.now()) + '|' + a.u + '|' + p + '|' + add); } catch (e) { } if (!add) { const e0 = await dmeta_(p); return { ok: 1, rev: e0 ? e0.rev : 0, mod: 1 }; } } } } catch (e) { } }
     /* v208: ما ينكتب فوق ملف أحدث من نسخة الجهاز (جهاز بنسخة قديمة چان يرجّع الجدول والقيد للقديم) */
-    const g8 = await guard208_(p, b, d);
+    const g8 = d272 !== d ? { d: d272, h: syH_(d272) } : await guard208_(p, b, d);
     if (g8.err) return g8;
     const old216 = REV216_RE.test(p) ? await docJ_(p) : null;
-    const rr = await dput_(p, g8.d, g8.d === d ? String(b.h || '') : g8.h, 's:' + a.u, null);
+    const rr = await dput_(p, g8.d, g8.d === d ? String(b.h || '') : (g8.h || ''), 's:' + a.u, null);
     if (!BLOB_RE.test(p) && b.sid) await kvPut('ds_' + p, String(b.sid) + '|' + rr.rev);
     if (/^(school\/students|stuinfo\/|staff\/)/.test(p)) MEMO.applyDirty = 1;
     if (old216) { try { await rev216_(p, old216, JSON.parse(g8.d)); } catch (e) { } }

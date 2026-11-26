@@ -13,7 +13,7 @@
     return q("stuinfo/"+k2,function(){return retry(function(){return rd(k2).then(function(o){
       if(mine===undefined)delete o[id];else o[id]=mine;
       for(var i in o)if(i!==id)put(i,o[i],k2);
-      return DB.doc("stuinfo/"+k2).set({json:JSON.stringify(o)});
+      return DB.doc("stuinfo/"+k2).set({json:JSON.stringify(o),w:272});
     })})});
   };
   var busy=0;
