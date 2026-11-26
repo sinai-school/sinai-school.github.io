@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v273-2026-11-26T18:05:08.000Z-v273";
+<script>window.APP_VER = "2k7v274-2026-11-26T21:32:27.000Z-v274";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -47722,6 +47722,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     p: ["🖼️", "الصور والمعلومات الجديدة", "الصور والمعلومات"],
     u: ["⏳", "غير المسجلين", "غير المسجلين"],
     emis: ["🗂️", "بيانات الطلاب لـ EMIS", "بيانات EMIS"],
+    dev: ["📱", "أجهزة التطبيق", "أجهزة التطبيق"],
     n: ["📢", "التبليغات", "التبليغات"],
     r: ["💬", "البلاغات", "البلاغات"],
     tg: ["📝", "درجات المدرسين", "درجات المدرسين"],
@@ -47729,9 +47730,9 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     ga: ["🤝", "تكليف مدرس بإدخال درجات", "تكليف مدرس"],
     tn: ["📎", "تبليغات المدرسين للطلاب", "تبليغات المدرسين"]
   };
-  const GR = [["الحسابات", ["a", "p", "u", "emis"]], ["التواصل", ["n", "r"]], ["الدرجات", ["tg", "rel", "ga", "tn"]]];
-  const SUB = { n: "إرسال ومتابعة", tg: "حسب المدرس", rel: "قبل وصولها للطالب", ga: "لشعبة غير مسندة له", tn: "مع مرفقاتها" };
-  const EXTRA = { emis: 1, ga: 1, tn: 1 };
+  const GR = [["الحسابات", ["a", "p", "u", "emis", "dev"]], ["التواصل", ["n", "r"]], ["الدرجات", ["tg", "rel", "ga", "tn"]]];
+  const SUB = { dev: "من ثبّت التطبيق", n: "إرسال ومتابعة", tg: "حسب المدرس", rel: "قبل وصولها للطالب", ga: "لشعبة غير مسندة له", tn: "مع مرفقاتها" };
+  const EXTRA = { emis: 1, ga: 1, tn: 1, dev: 1 };
   const AD = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
   const E = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const h3 = (el, re) => {
@@ -47756,7 +47757,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     W.PPH273 = 0;
     if (EXTRA[k]) {
       W.PPX273 = k;
-      if (k !== "emis") APIT = "tg";
+      if (k === "ga" || k === "tn") APIT = "tg";
     } else {
       W.PPX273 = "";
       APIT = k;
@@ -47799,6 +47800,11 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     } catch (e) {
     }
     try {
+      const n = typeof W.dev274n === "function" ? W.dev274n() : null;
+      if (n != null) o.dev = { c: AD(n) + " جهاز" };
+    } catch (e) {
+    }
+    try {
       const g = typeof W.GA246 === "function" ? W.GA246() : null;
       if (g && g.length) o.ga = { c: AD(g.length) + " تكليف" };
     } catch (e) {
@@ -47808,7 +47814,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   function tiles(o) {
     return GR.map(([g, ks]) => '<div class="g273h">'.concat(g, '</div><div class="g273">') + ks.map((k) => {
       const t = TL[k], x = o[k] || {}, c = x.c || SUB[k] || "";
-      return '<button class="t273'.concat(x.hot ? " hot" : "", '" onclick="pp273(\'').concat(k, '\')"><span class="ic">').concat(t[0], "</span><b>").concat(t[1], "</b>").concat(c ? '<span class="c'.concat(x.hot ? " n" : "", '">').concat(E(c), "</span>") : "", "</button>");
+      return '<button class="t273'.concat(x.hot ? " hot" : "", '" data-k="').concat(k, '" onclick="pp273(\'').concat(k, '\')"><span class="ic">').concat(t[0], "</span><b>").concat(t[1], "</b>").concat(c ? '<span class="c'.concat(x.hot ? " n" : "", '">').concat(E(c), "</span>") : "", "</button>");
     }).join("") + "</div>").join("");
   }
   function bar(o, on) {
@@ -47854,7 +47860,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     }
     const after = [...m.children];
     if (W.PPX273) {
-      const keep = W.PPX273 === "emis" ? isEmis : W.PPX273 === "ga" ? isGa : isTn;
+      const keep = W.PPX273 === "emis" ? isEmis : W.PPX273 === "ga" ? isGa : W.PPX273 === "tn" ? isTn : () => false;
       let start = false;
       after.forEach((e) => {
         if (e.classList && e.classList.contains("b273")) {
@@ -47898,6 +47904,240 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     if (cur === "pp") render();
   } catch (e) {
   }
+})();
+</script>
+<script id="v274">(function() {
+  "use strict";
+  const W = window, D = document;
+  const LG = (k) => {
+    try {
+      return localStorage.getItem(k);
+    } catch (e) {
+      return null;
+    }
+  };
+  const LS = (k, v) => {
+    try {
+      localStorage.setItem(k, v);
+    } catch (e) {
+    }
+  };
+  const AD = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
+  const E = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const UA = navigator.userAgent || "";
+  if (/SinaiSchoolApp/.test(UA)) {
+    const os = /SinaiIOS/.test(UA) ? "i" : "a";
+    let id = LG("dev274id");
+    if (!id || !/^[a-z0-9]{12,40}$/.test(id)) {
+      id = "";
+      const a = new Uint8Array(12);
+      try {
+        crypto.getRandomValues(a);
+      } catch (e) {
+        for (let i = 0; i < 12; i++) a[i] = Math.random() * 256 | 0;
+      }
+      a.forEach((x) => id += (x % 36).toString(36));
+      id = "d" + id + Date.now().toString(36);
+      LS("dev274id", id);
+    }
+    let busy = 0;
+    const ping = async () => {
+      if (busy || typeof api != "function") return;
+      let who = "", body = { a: "dev274", d: id, os }, url = "";
+      try {
+        if (typeof isStaff == "function" && isStaff() && typeof GX != "undefined" && GX.tok) {
+          who = "m:" + (GX.u || "");
+          body.stf = GX.tok;
+          url = GX.url;
+        } else if (typeof PS != "undefined" && PS.b && PS.key && PS.phone) {
+          who = PS.kind + ":" + PS.key;
+          const c = typeof W.cred205 == "function" ? W.cred205() : { kind: PS.kind, key: PS.key, phone: PS.phone };
+          body.kind = c.kind;
+          body.key = c.key;
+          body.phone = c.phone;
+          url = typeof apiURL == "function" ? apiURL() : "";
+        }
+        if (!url) url = typeof apiURL == "function" ? apiURL() : typeof GX != "undefined" ? GX.url : "";
+      } catch (e) {
+      }
+      if (!url) return;
+      const last = +(LG("dev274t") || 0), sig = who;
+      if (LG("dev274w") === sig && Date.now() - last < 20 * 36e5) return;
+      busy = 1;
+      try {
+        const r = await api(body, url);
+        if (r && r.ok) {
+          LS("dev274w", sig);
+          LS("dev274t", String(Date.now()));
+        }
+      } catch (e) {
+      }
+      busy = 0;
+    };
+    setTimeout(ping, 6e3);
+    setInterval(ping, 6e4);
+  }
+  let DV = null;
+  try {
+    DV = JSON.parse(LG("dev274c") || "null");
+  } catch (e) {
+  }
+  let LOADING = 0, ERR = 0, SHOW = 0;
+  const call = async () => {
+    if (LOADING) return;
+    LOADING = 1;
+    ERR = 0;
+    try {
+      let r;
+      if (typeof APIK != "undefined" && APIK && APIK.secret) r = await api({ a: "admin", secret: APIK.secret, op: "devs274" }, APIK.url);
+      else r = await api({ a: "admin", secret: "own:" + GX.tok, op: "devs274" }, GX.url);
+      if (r && r.ok) {
+        DV = { rows: r.rows || [], at: Date.now() };
+        try {
+          localStorage.setItem("dev274c", JSON.stringify(DV));
+        } catch (e) {
+        }
+      } else ERR = 1;
+    } catch (e) {
+      ERR = 1;
+    }
+    LOADING = 0;
+    try {
+      if (typeof cur != "undefined" && cur === "pp") {
+        if (W.PPX273 === "dev") box();
+        else tileN();
+      }
+    } catch (e) {
+    }
+  };
+  const grade = (s) => String(s || "").split(/\s+/)[0] || "";
+  const stu = () => {
+    try {
+      return typeof STA == "function" ? STA() : [];
+    } catch (e) {
+      return [];
+    }
+  };
+  function stats() {
+    const R = DV && DV.rows || [];
+    const o = { n: R.length, a: 0, i: 0, s: 0, t: 0, g: {}, d7: [], keys: /* @__PURE__ */ new Set() };
+    const S = stu(), byId = {};
+    S.forEach((x) => byId[x.id] = x);
+    R.forEach((r) => {
+      if (r[0] === "i") o.i++;
+      else o.a++;
+      if (r[1] === "s") {
+        o.s++;
+        o.keys.add(r[2]);
+        const x = byId[r[2]];
+        if (x) {
+          const g = grade(x.s);
+          o.g[g] = (o.g[g] || 0) + 1;
+        }
+      } else if (r[1] === "t" || r[1] === "m") o.t++;
+    });
+    const day = 864e5, t0 = /* @__PURE__ */ new Date();
+    t0.setHours(0, 0, 0, 0);
+    for (let k = 6; k >= 0; k--) {
+      const a = t0.getTime() - k * day, b = a + day;
+      o.d7.push({ d: new Date(a), n: R.filter((r) => r[3] >= a && r[3] < b).length });
+    }
+    o.miss = S.filter((x) => !o.keys.has(x.id));
+    return o;
+  }
+  const tileN = () => {
+    const t = D.querySelector("#main .t273[data-k='dev'] .c");
+    if (t && DV) t.textContent = AD(DV.rows.length) + " جهاز";
+  };
+  W.dev274n = () => DV ? DV.rows.length : null;
+  const DN = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+  function html() {
+    if (!DV) return '<div class="box">'.concat(LOADING ? "جارٍ تحميل أعداد الأجهزة…" : ERR ? 'تعذّر تحميل الأعداد — <button class="btn ghost" onclick="dev274r()">إعادة المحاولة</button>' : "جارٍ تحميل أعداد الأجهزة…", "</div>");
+    const o = stats(), G = ["الرابع", "الخامس", "السادس"], mx = Math.max(1, ...G.map((g) => o.g[g] || 0)), m7 = Math.max(1, ...o.d7.map((x) => x.n));
+    const secs = {};
+    o.miss.forEach((x) => (secs[x.s] = secs[x.s] || []).push(x));
+    const SL = Object.keys(secs).sort((a, b) => {
+      try {
+        const L = typeof SN != "undefined" && Array.isArray(SN) ? SN : null;
+        if (L) return L.indexOf(a) - L.indexOf(b);
+      } catch (e) {
+      }
+      return a.localeCompare(b, "ar");
+    });
+    return '<div class="d274">\n<div class="sub" style="margin:0 2px 10px">كل جهاز يُحسب مرة واحدة، والعدّ بدأ من ٢٧‏/‏١١‏/‏٢٠٢٦ — من ثبّت قبل ذلك يُحسب عند أول فتح للتطبيق. '.concat(LOADING ? "(جارٍ التحديث…)" : "", '</div>\n<div class="big274"><b>').concat(AD(o.n), '</b><span>جهاز ثبّت التطبيق</span></div>\n<div class="g274">\n<div class="c274"><i>🤖</i><b>').concat(AD(o.a), '</b><span>أندرويد</span></div>\n<div class="c274"><i>🍎</i><b>').concat(AD(o.i), '</b><span>آيفون</span></div>\n<div class="c274"><i>🎓</i><b>').concat(AD(o.s), '</b><span>طالب</span></div>\n<div class="c274"><i>👨‍🏫</i><b>').concat(AD(o.t), '</b><span>مدرس وموظف</span></div>\n</div>\n<div class="box"><h3>الطلاب حسب الصف</h3>').concat(G.map((g) => '<div class="r274"><span class="l">'.concat(g, '</span><div class="bk274"><span style="width:').concat(Math.round((o.g[g] || 0) / mx * 100), '%"></span></div><span class="n">').concat(AD(o.g[g] || 0), "</span></div>")).join(""), '\n<div class="sub" style="margin-top:6px">الأجهزة التي لم يُسجَّل فيها دخول بعد لا تُحسب ضمن الطلاب أو المدرسين: ').concat(AD(Math.max(0, o.n - o.s - o.t)), '</div></div>\n<div class="box"><h3>تثبيت جديد — آخر ٧ أيام</h3><div class="days274">').concat(o.d7.map((x) => "<div><small>".concat(AD(x.n), '</small><i style="height:').concat(Math.max(3, Math.round(x.n / m7 * 70)), 'px"></i>').concat(DN[x.d.getDay()], "</div>")).join(""), '</div></div>\n<div class="box"><h3>من لم يثبّت التطبيق بعد؟ (').concat(AD(o.miss.length), ' طالباً)</h3>\n<div class="tools"><button class="btn" onclick="dev274p()">طباعة القائمة</button><button class="btn ghost" onclick="dev274r()">تحديث الأعداد</button></div>\n').concat(SL.map((s) => '<details class="m274"><summary>'.concat(E(s), " — ").concat(AD(secs[s].length), "</summary><ol>").concat(secs[s].map((x) => "<li>".concat(E(x.n), "</li>")).join(""), "</ol></details>")).join("") || "<p>✓ كل الطلاب ثبّتوا التطبيق</p>", "\n</div></div>");
+  }
+  function box() {
+    const m = D.getElementById("main");
+    if (!m) return;
+    let el = m.querySelector(".d274w");
+    if (!el) {
+      el = D.createElement("div");
+      el.className = "d274w";
+      const bb = m.querySelector(".b273");
+      if (bb) bb.after(el);
+      else m.appendChild(el);
+    }
+    el.innerHTML = html();
+  }
+  W.dev274r = () => {
+    call();
+    box();
+  };
+  W.dev274p = async () => {
+    const o = stats();
+    if (!o.miss.length) return;
+    try {
+      const L0 = typeof SN != "undefined" && Array.isArray(SN) ? SN : [];
+      const ix = (s) => {
+        const i = L0.indexOf(s);
+        return i < 0 ? 999 : i;
+      };
+      const L = o.miss.slice().sort((a, b) => ix(a.s) - ix(b.s) || String(a.s).localeCompare(String(b.s), "ar"));
+      const rows = L.map((x, i) => [AD(i + 1), x.n, x.s].map((v) => ({ v })));
+      const m = sheet137("الطلاب الذين لم يثبّتوا تطبيق المدرسة", ["ت", "اسم الطالب", "الصف والشعبة"], rows, [0.5, 3, 1.6], [6, 50, 26], 0);
+      if (typeof W.v202Exp == "function") await W.v202Exp("html", "لم يثبتوا التطبيق", [m]);
+      else await exportSheets("pdf", "لم يثبتوا التطبيق", [m]);
+    } catch (e) {
+      console.error(e);
+      try {
+        toast("تعذّر تجهيز الطباعة", "err");
+      } catch (e2) {
+      }
+    }
+  };
+  if (typeof render === "function") {
+    const _r = render;
+    W.render = render = function() {
+      const r = _r.apply(this, arguments);
+      try {
+        if (cur === "pp" && W.GXOWN) {
+          const m = D.getElementById("main");
+          if (W.PPX273 === "dev" && m && m.querySelector(".b273")) {
+            const vh = [...m.children].find((e) => e.classList && e.classList.contains("vh"));
+            [...m.children].forEach((e) => {
+              if (e.tagName !== "NAV" && e !== vh && !e.classList.contains("b273")) e.remove();
+            });
+            box();
+            if (!SHOW || !DV || Date.now() - DV.at > 6e4) {
+              SHOW = 1;
+              call();
+            }
+          } else if (m && W.PPH273) {
+            tileN();
+            if (!LOADING && (!DV || Date.now() - DV.at > 5 * 6e4)) call();
+          }
+          if (W.PPX273 !== "dev") SHOW = 0;
+        }
+      } catch (e) {
+        console.warn("v274", e);
+      }
+      return r;
+    };
+  }
+  const css = D.createElement("style");
+  css.id = "css274";
+  css.textContent = "\n.big274{background:#1f5f4e;color:#fff;border-radius:16px;padding:16px;text-align:center;margin-bottom:12px}\n.big274 b{font-size:40px;display:block;line-height:1.2}.big274 span{font-size:14px;opacity:.9}\n.g274{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}\n@media(max-width:700px){.g274{grid-template-columns:1fr 1fr}}\n.c274{background:#fff;border:1px solid #e3e0d6;border-radius:14px;padding:12px;text-align:center}\n.c274 i{font-style:normal;font-size:24px;display:block}.c274 b{font-size:24px;display:block}.c274 span{font-size:13px;color:#5f6763}\n.r274{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:14px}\n.r274 .l{width:70px}.r274 .bk274{flex:1;height:12px;min-height:0;padding:0;margin:0;border:0;background:#eef0ec;border-radius:6px;overflow:hidden;display:block}.r274 .bk274 span{display:block;height:100%;background:#1f5f4e;border-radius:6px}\n.r274 .n{width:40px;text-align:left;font-weight:700}\n.days274{display:flex;align-items:flex-end;gap:6px;min-height:110px}\n.days274 div{flex:1;text-align:center;font-size:11px;color:#5f6763;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch}\n.days274 div i{display:block;background:#c9a43a;border-radius:5px 5px 0 0;margin:2px 0 4px}\n.days274 small{font-size:11px;color:#1d2b26;font-weight:700}\n.m274{border:1px solid #e3e0d6;border-radius:10px;padding:6px 10px;margin:6px 0;background:#fff}\n.m274 summary{cursor:pointer;font-weight:700}.m274 ol{margin:6px 0 2px;padding-inline-start:22px}\n";
+  D.head.appendChild(css);
 })();
 </script>
 </body></html>
