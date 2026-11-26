@@ -125,6 +125,27 @@ if isinstance(REQ.get('x247'), dict):
         _x['done'] = _n
     else: _x['skip'] = 1
     log['x247'] = _x
+# v270b: فحص حي — درجات المدرسين لمدير المدرسة (tgv257) بنفس دخول بوابته، بدون طباعة أرقام
+if REQ.get('gvchk270'):
+    import urllib.request as _u7
+    def _api7(b):
+        r = _u7.Request('https://sinai.7svyn82yzr.workers.dev/', data=json.dumps(b).encode(), headers={'Content-Type': 'text/plain', 'User-Agent': 'sinai-ops'})
+        return json.loads(_u7.urlopen(r, timeout=40).read())
+    _o = {}
+    try:
+        _a = q("select phone,nid from acc where kind='t' and key='st001'")
+        _o['acc'] = len(_a)
+        _o['gv257'] = q("select v from kv where k='GV257'")
+        _o['fails'] = q("select k,n from fails where k like '%st001%'") if True else None
+        if _a:
+            _p, _n = _a[0]['phone'], _a[0]['nid'] or ''
+            for nm, b in [('tgv', {'a': 'tgv257', 'op': 'list'}), ('inbox', {'a': 'inbox'}), ('gvopen', {'a': 'gvopen259'})]:
+                try:
+                    r = _api7(dict(b, kind='t', key='st001', phone=_p, nid=_n))
+                    _o[nm] = {'ok': r.get('ok'), 'err': r.get('err'), 'n': len(r.get('list') or []), 'keys': sorted(list(r.keys()))[:12]}
+                except Exception as e: _o[nm] = 'ERR ' + repr(e)[:150]
+    except Exception as e: _o['err'] = repr(e)[:200]
+    log['gvchk270'] = _o
 # v226: فحص حي للخادم — النسخة العامة بدون أسماء للصفحة الجديدة (بدون ما يطبع أي اسم)
 if REQ.get('chk226'):
     import urllib.request as _u, gzip as _gz, base64 as _b
