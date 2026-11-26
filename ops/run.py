@@ -540,6 +540,16 @@ if REQ.get('r2chk'):
     except Exception as e:
         log['arch'] = 'ERR ' + repr(e)[:300]
 # v242: {"mvf241":1} نقل المرفقات القديمة f_cf… من القاعدة الأساسية لقواعد الملفات (نسخ ← تحقق حرف بحرف ← حذف الأصل). {"mvf241":{"dry":1}} يطلع القائمة بس.
+# {"admop":[{"op":"setPhone","kind":"s","key":"…","phone":""}]} عمليات إدارة البوابة بالسر (مثل لوحة «حسابات وتبليغات البوابة»)
+if REQ.get('admop'):
+    try:
+        sec = q("select v from kv where k='SECRET'")[0]['v']; R = []
+        for b in REQ['admop']:
+            rq = urllib.request.Request(URL, data=json.dumps(dict(b, a='admin', secret=sec)).encode(), headers={'Content-Type': 'text/plain;charset=utf-8', 'User-Agent': 'sinai-ops'})
+            with urllib.request.urlopen(rq, timeout=60) as rr: R.append(json.loads(rr.read().decode()))
+        log['admop'] = R
+    except Exception as e:
+        log['admop'] = 'ERR ' + repr(e)[:300]
 if REQ.get('mvf241'):
     try:
         sys.path.insert(0, 'ops'); from mvf241 import move_all
