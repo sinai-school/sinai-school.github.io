@@ -527,6 +527,39 @@ if files or FSET:
             except Exception as e: r = {'err': str(e)[:200]}; time.sleep(5)
         res.append({'f': os.path.basename(f), 'r': {k_: v for k_, v in (r or {}).items() if k_ in ('ok', 'err', 'log', 'step', 'msg')}})
     log['apply'] = res
+# v272: صور صفحات القيد من بوابة الأرشفة (sinai_arch + قواعد الملفات) مشفّرة بـ ops/me.pub بملف dump.json — {"arimg272":{"pgs":["13481",…]}}
+if REQ.get('arimg272'):
+    try:
+        T = os.environ['CLOUDFLARE_API_TOKEN']; A = os.environ['CLOUDFLARE_ACCOUNT_ID']
+        d = json.load(urllib.request.urlopen(urllib.request.Request('https://api.cloudflare.com/client/v4/accounts/%s/d1/database?per_page=50' % A, headers={'Authorization': 'Bearer ' + T}), timeout=60))
+        DBM = {x['name']: x['uuid'] for x in d['result']}
+        def hq(db, sql, params):
+            rq = urllib.request.Request('https://api.cloudflare.com/client/v4/accounts/%s/d1/database/%s/query' % (A, DBM[db]), data=json.dumps({'sql': sql, 'params': params}).encode(), headers={'Authorization': 'Bearer ' + T, 'Content-Type': 'application/json'})
+            for t in range(4):
+                try:
+                    j = json.load(urllib.request.urlopen(rq, timeout=120))
+                    if j.get('success'): return j['result'][0]['results']
+                except Exception as e: last = e
+                time.sleep(3)
+            return None
+        FD = ['sinai_files', 'sinai_files2', 'sinai_files3', 'sinai_files4', 'sinai_files5', 'sinai_files6']
+        FD = [x for x in FD if x in DBM]
+        out = {}; st = {}
+        for pg in REQ['arimg272'].get('pgs', []):
+            r = hq('sinai_arch', "select p.v, v.st, v.mime from arpg p join arvr v on v.id=p.v where p.bk='q' and p.pg=?", [str(pg)])
+            if not r: st[pg] = 'none'; continue
+            s_ = str(r[0]['st']); m = re.match(r'^d1:(\d+)$', s_)
+            if not m: st[pg] = 'st:' + s_[:10]; continue
+            rows = hq(FD[int(m.group(1))], "select hex(d) h from arb where id=? order by i", ['v/' + r[0]['v']])
+            if not rows: st[pg] = 'noblob'; continue
+            out[pg] = {'mime': r[0]['mime'], 'b64': base64.b64encode(bytes.fromhex(''.join(x['h'] for x in rows))).decode()}; st[pg] = len(out[pg]['b64'])
+        raw = gzip.compress(json.dumps(out).encode())
+        pub = serialization.load_pem_public_key(open('ops/me.pub', 'rb').read())
+        k = AESGCM.generate_key(256); iv = os.urandom(12)
+        os.makedirs(OUT, exist_ok=True); json.dump({'ek': base64.b64encode(pub.encrypt(k, oaep)).decode(), 'iv': base64.b64encode(iv).decode(), 'ct': base64.b64encode(AESGCM(k).encrypt(iv, raw, None)).decode()}, open(os.path.join(OUT, 'dump.json'), 'w'))
+        log['arimg272'] = st
+    except Exception as e:
+        log['arimg272'] = 'ERR ' + repr(e)[:300]
 # v238: فحص التخزين لبوابة الأرشفة — R2 مفعّل؟ أحجام قواعد D1، وعدد ملفات الأرشيف حسب القسم (بدون أسماء)
 if REQ.get('r2chk'):
     def _w(*a):
