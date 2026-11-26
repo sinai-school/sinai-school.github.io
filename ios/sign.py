@@ -72,7 +72,7 @@ open(os.path.join(OUT, 'dist.pass'), 'w').write(C['pass'])
 # ٢) ملف التوزيع (يتجدد إذا ناقص أو مو بنفس الشهادة)
 bid = [x for x in call('GET', f'/bundleIds?filter[identifier]={BUNDLE}&limit=5')['data'] if x['attributes']['identifier'] == BUNDLE][0]['id']
 # v270: الإشعارات الفورية — قدرة Push Notifications على المعرّف، والملف لازم يحملها (aps-environment)
-caps = [c['attributes'].get('capabilityType') for c in call('GET', f'/bundleIds/{bid}/bundleIdCapabilities?limit=50')['data']]
+caps = [c['attributes'].get('capabilityType') for c in call('GET', f'/bundleIds/{bid}/bundleIdCapabilities')['data']]
 if 'PUSH_NOTIFICATIONS' not in caps:
     call('POST', '/bundleIdCapabilities', {'data': {'type': 'bundleIdCapabilities', 'attributes': {'capabilityType': 'PUSH_NOTIFICATIONS'},
          'relationships': {'bundleId': {'data': {'type': 'bundleIds', 'id': bid}}}}})
