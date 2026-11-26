@@ -1,6 +1,6 @@
 const { chromium } = require('playwright');
 exports.open = async (W, hash) => {
-  const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: W, height: W < 500 ? 780 : 820 }, hasTouch: W < 500, isMobile: W < 500 });
+  const b = await chromium.launch(); const ctx = await b.newContext(Object.assign({ viewport: { width: W, height: W < 500 ? 780 : 820 }, hasTouch: W < 500, isMobile: W < 500 }, process.env.UA ? { userAgent: process.env.UA } : {}));
   await ctx.route(/sinai\.7svyn82yzr\.workers\.dev/, async r => { const u = new URL(r.request().url()); const resp = await fetch('http://127.0.0.1:8787' + u.pathname + u.search, { method: r.request().method(), headers: { 'content-type': 'text/plain', 'x-ip': String(1 + Math.floor(Math.random() * 200)) }, body: r.request().postDataBuffer() || undefined }); r.fulfill({ status: resp.status, headers: Object.fromEntries(resp.headers), body: Buffer.from(await resp.arrayBuffer()) }); });
   await ctx.route(/googleapis|gstatic|cdnjs|jsdelivr|unpkg/, r => r.abort());
   if (process.env.INIT) await ctx.addInitScript({ path: process.env.INIT });

@@ -504,6 +504,27 @@ let E233 = 0, E234 = 0;
 let E246 = 0;
 let E258 = 0;
 /* v258: غيابات الدروس — كل مدرس يحدد الغائبين والهاربين من درسه */
+/* v274: عدّاد أجهزة التطبيق — كل جهاز (أندرويد/آيفون) يُحسب مرة واحدة */
+let E274 = 0;
+async function ens274_() {
+  if (E274) return; E274 = 1;
+  if ((await kvGet('E274')) === '1') return;
+  await run('create table if not exists appdev (id text primary key, os text, kind text, key text, first integer, last integer)');
+  await kvPut('E274', '1');
+}
+async function dev274_(b) {
+  const id = String(b.d || ''); if (!/^[a-z0-9]{12,40}$/.test(id)) return { err: 'id' };
+  const os = b.os === 'i' ? 'i' : 'a';
+  await ens274_();
+  let kind = '', key = '';
+  try {
+    if (b.stf) { const ac = await stfAcc_(String(b.stf)); if (ac) { kind = 'm'; key = String(ac.id || ac.u || '').slice(0, 40); } }
+    else if (b.kind && b.key && b.phone && /^[st]$/.test(String(b.kind)) && !/^tst-/.test(String(b.key))) { const a = await accGet_(String(b.kind), String(b.key)); if (a && a.phone === phone_(b.phone)) { kind = String(b.kind); key = String(b.key); } }
+  } catch (e) { }
+  const t = Date.now();
+  await run("insert into appdev(id,os,kind,key,first,last) values(?,?,?,?,?,?) on conflict(id) do update set os=excluded.os,last=excluded.last,kind=case when excluded.kind<>'' then excluded.kind else appdev.kind end,key=case when excluded.kind<>'' then excluded.key else appdev.key end", id, os, kind, key, t, t);
+  return { ok: 1 };
+}
 async function ens258_() {
   if (E258) return; E258 = 1;
   if ((await kvGet('E258')) === '1') return;
@@ -680,6 +701,7 @@ async function handle(b) {
   if (a === 'migrate') return migrate_(b);
   if (a === 'vapid') return { ok: 1, k: (await vapid205_()).pub };
   if (a === 'psub') { await ens205_(); const y = await auth_(b); if (y.err) return y; return psubPut205_(y.kind, y.key, b.sub); }
+  if (a === 'dev274') return dev274_(b);
   if (a === 'apns') { await ens205_(); const y = await auth_(b); if (y.err) return y; return apnsPut270_(y.kind, y.key, b.tok, b.del); }
   if (a === 'reg') {
     const kind = String(b.kind), key = String(b.key), ph = phone_(b.phone);
@@ -910,6 +932,7 @@ async function admin_(b) {
   if (b.op === 'ga244') { if ('ga' in b) { const P0 = await kvJ('priv', { t: {} }), L = (Array.isArray(b.ga) ? b.ga : []).filter(r => Array.isArray(r) && P0.t && P0.t[String(r[0])] && String(r[1] || '').trim() && String(r[2] || '').trim()).slice(0, 200).map(r => [String(r[0]), String(r[1]).trim().slice(0, 60), String(r[2]).trim().slice(0, 60)]); await kvPut('GA244', L); await privBump_(); if (G_SN226) G_SN226.sj233 = null; return { ok: 1, ga: L }; } return { ok: 1, ga: await ga244_() }; }
   /* v247: كل درجات مدرس واحد (لعرض «درجات المدرسين» حسب المدرس ← المادة والشعبة) */
   if (b.op === 'tgrT') return { ok: 1, rows: await all('select subj,label,skey,val,note,date,x from tgr where tkey=? order by date desc limit 6000', String(b.tkey || '')) };
+  if (b.op === 'devs274') { await ens274_(); return { ok: 1, rows: (await all('select os,kind,key,first,last from appdev')).map(r => [r.os, r.kind || '', r.key || '', +r.first || 0, +r.last || 0]) }; }
   if (b.op === 'tgrDet') return { ok: 1, rows: await all('select skey,val,note,date,x from tgr where tkey=? and subj=? and label=? order by date desc limit 400', String(b.tkey || ''), String(b.subj || ''), String(b.label || '')) };
   if (b.op === 'exGet') return { ok: 1, pub: await kvJ('EXPUB', {}) };
   if (b.op === 'tstGet') return { ok: 1, x: await kvJ('TST206', {}), ps: await tstPS206_(), pt: await tstPT206_() };

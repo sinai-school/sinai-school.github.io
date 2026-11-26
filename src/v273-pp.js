@@ -14,6 +14,7 @@
     p: ["🖼️", "الصور والمعلومات الجديدة", "الصور والمعلومات"],
     u: ["⏳", "غير المسجلين", "غير المسجلين"],
     emis: ["🗂️", "بيانات الطلاب لـ EMIS", "بيانات EMIS"],
+    dev: ["📱", "أجهزة التطبيق", "أجهزة التطبيق"],
     n: ["📢", "التبليغات", "التبليغات"],
     r: ["💬", "البلاغات", "البلاغات"],
     tg: ["📝", "درجات المدرسين", "درجات المدرسين"],
@@ -21,9 +22,9 @@
     ga: ["🤝", "تكليف مدرس بإدخال درجات", "تكليف مدرس"],
     tn: ["📎", "تبليغات المدرسين للطلاب", "تبليغات المدرسين"]
   };
-  const GR = [["الحسابات", ["a", "p", "u", "emis"]], ["التواصل", ["n", "r"]], ["الدرجات", ["tg", "rel", "ga", "tn"]]];
-  const SUB = { n: "إرسال ومتابعة", tg: "حسب المدرس", rel: "قبل وصولها للطالب", ga: "لشعبة غير مسندة له", tn: "مع مرفقاتها" };
-  const EXTRA = { emis: 1, ga: 1, tn: 1 };
+  const GR = [["الحسابات", ["a", "p", "u", "emis", "dev"]], ["التواصل", ["n", "r"]], ["الدرجات", ["tg", "rel", "ga", "tn"]]];
+  const SUB = { dev: "من ثبّت التطبيق", n: "إرسال ومتابعة", tg: "حسب المدرس", rel: "قبل وصولها للطالب", ga: "لشعبة غير مسندة له", tn: "مع مرفقاتها" };
+  const EXTRA = { emis: 1, ga: 1, tn: 1, dev: 1 };
   const AD = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
   const E = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const h3 = (el, re) => { const h = el.querySelector("h3"); return h && re.test(h.textContent); };
@@ -36,7 +37,7 @@
   W.view = view = function (v) { try { if (v === "pp" && cur !== "pp") { W.PPH273 = 1; W.PPX273 = ""; } } catch (e) { } return _view.apply(this, arguments); };
   W.pp273 = k => {
     W.PPH273 = 0;
-    if (EXTRA[k]) { W.PPX273 = k; if (k !== "emis") APIT = "tg"; }
+    if (EXTRA[k]) { W.PPX273 = k; if (k === "ga" || k === "tn") APIT = "tg"; }
     else { W.PPX273 = ""; APIT = k; }
     try { _rr48(); } catch (e) { render(); }
     const s = D.getElementById("scr"); try { (s || W).scrollTo(0, 0); } catch (e) { }
@@ -52,13 +53,14 @@
       o[k] = { c, hot: (k === "p" && /جديد/.test(c)) || (k === "r" && !!c) };
     });
     try { if (typeof STA === "function") o.emis = { c: AD(STA().length) }; } catch (e) { }
+    try { const n = typeof W.dev274n === "function" ? W.dev274n() : null; if (n != null) o.dev = { c: AD(n) + " جهاز" }; } catch (e) { }
     try { const g = typeof W.GA246 === "function" ? W.GA246() : null; if (g && g.length) o.ga = { c: AD(g.length) + " تكليف" }; } catch (e) { }
     return o;
   }
   function tiles(o) {
     return GR.map(([g, ks]) => `<div class="g273h">${g}</div><div class="g273">` + ks.map(k => {
       const t = TL[k], x = o[k] || {}, c = x.c || SUB[k] || "";
-      return `<button class="t273${x.hot ? " hot" : ""}" onclick="pp273('${k}')"><span class="ic">${t[0]}</span><b>${t[1]}</b>${c ? `<span class="c${x.hot ? " n" : ""}">${E(c)}</span>` : ""}</button>`;
+      return `<button class="t273${x.hot ? " hot" : ""}" data-k="${k}" onclick="pp273('${k}')"><span class="ic">${t[0]}</span><b>${t[1]}</b>${c ? `<span class="c${x.hot ? " n" : ""}">${E(c)}</span>` : ""}</button>`;
     }).join("") + `</div>`).join("");
   }
   function bar(o, on) {
@@ -86,7 +88,7 @@
     if (vh && TL[on]) { const h = vh.querySelector("h2"); if (h) h.textContent = TL[on][1]; const p = subOf(vh); if (p) p.textContent = "حسابات وتبليغات البوابة"; }
     const after = [...m.children];
     if (W.PPX273) {
-      const keep = W.PPX273 === "emis" ? isEmis : W.PPX273 === "ga" ? isGa : isTn;
+      const keep = W.PPX273 === "emis" ? isEmis : W.PPX273 === "ga" ? isGa : W.PPX273 === "tn" ? isTn : () => false;
       let start = false;
       after.forEach(e => { if (e.classList && e.classList.contains("b273")) { start = true; return; } if (e.tagName === "NAV" || e === vh) return; if (keep(e)) { if (!start) { const bb = m.querySelector(".b273"); if (bb) bb.after(e); } return; } e.remove(); });
     } else after.forEach(e => { if (isEmis(e) || isTn(e) || isGa(e)) e.remove(); });
