@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v272-2026-11-26T15:30:49.000Z-v272";
+<script>window.APP_VER = "2k7v272-2026-11-26T15:53:28.000Z-v272b";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -47675,7 +47675,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
           if (mine === void 0) delete o[id];
           else o[id] = mine;
           for (var i in o) if (i !== id) put(i, o[i], k2);
-          return DB.doc("stuinfo/" + k2).set({ json: JSON.stringify(o) });
+          return DB.doc("stuinfo/" + k2).set({ json: JSON.stringify(o), w: 272 });
         });
       });
     });
