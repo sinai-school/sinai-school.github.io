@@ -415,7 +415,7 @@ async function report202_(y, b) {
   if (await one('select id from reports where kind=? and key=? and text=? and date>? limit 1', y.kind, y.key, text, since)) return { ok: 1, dup: 1 };
   const F = await allFiles_(b);
   await run('insert into reports(id,kind,key,name,text,date,status,tgt,files,cid) values(?,?,?,?,?,?,?,?,?,?)', uid().slice(0, 10), y.kind, y.key, y.a.name, text, now(), 'new', tgt, F.out.length ? JSON.stringify(F.out) : '', ci || null);
-  try { await pushTo205_(tgt === 'adm' ? (x => x.kind === 'o') : (x => x.kind === 't' && 't:' + x.key === tgt)); } catch (e) { }
+  try { await pushTo205_(tgt === 'adm' ? (x => x.kind === 'o') : (x => x.kind === 't' && 't:' + x.key === tgt), { t: 'بلاغ جديد من ' + (y.a.name || ''), b: text.replace(/\s+/g, ' ').slice(0, 200) }); } catch (e) { }
   return { ok: 1, nf: F.n, ferr: F.err };
 }
 /* الرد على البلاغ بخطوة وحدة: يوصل للطالب كتبليغ + يبين تحت بلاغه + يتعلّم «تم» */
@@ -680,6 +680,7 @@ async function handle(b) {
   if (a === 'migrate') return migrate_(b);
   if (a === 'vapid') return { ok: 1, k: (await vapid205_()).pub };
   if (a === 'psub') { await ens205_(); const y = await auth_(b); if (y.err) return y; return psubPut205_(y.kind, y.key, b.sub); }
+  if (a === 'apns') { await ens205_(); const y = await auth_(b); if (y.err) return y; return apnsPut270_(y.kind, y.key, b.tok, b.del); }
   if (a === 'reg') {
     const kind = String(b.kind), key = String(b.key), ph = phone_(b.phone);
     if (!ph) return { err: 'phone' };
@@ -888,6 +889,7 @@ async function admin_(b) {
     return { ok: 1, nf: F.n, ferr: F.err };
   }
   if (b.op === 'psub') { await ens205_(); return psubPut205_('o', String(b.key || 'own'), b.sub); }
+  if (b.op === 'apnsTest') { const st = await apnsOne270_('none', String(b.tok || '0'.repeat(64)), JSON.stringify({ t: 'اختبار', b: 'اختبار' })); return { ok: 1, st, err: await kvJ('APNSERR', null), okAt: await kvGet('APNSOK') }; }
   if (b.op === 'pushTest') { await ens205_(); return pushTo205_(x => x.kind === String(b.kind || 'o')); }
   if (b.op === 'delNote') { const n0 = await one('select files from notes where id=?', String(b.id)); await run('delete from notes where id=?', String(b.id)); await notesDel234_(); let fg = 0; try { fg = await fGc241_(fl_(n0 && n0.files).map(z => z && z.id)); } catch (e) { } return { ok: 1, fg }; }
   if (b.op === 'mvf241') { if (String(b.secret || '') !== String(await secret_())) return { err: 'auth' }; return mvf241_(b); }
@@ -1871,17 +1873,23 @@ async function pushOne205_(sid, ep) {
 }
 async function pushSend205_(lim) {
   await ens205_();
-  const L = await all('select q.id qid, q.sid, p.sub from pushq q left join psub p on p.id=q.sid order by q.id limit ?', lim || 40);
+  await ens270_();
+  const L = await all('select q.id qid, q.sid, q.m, p.sub from pushq q left join psub p on p.id=q.sid order by q.id limit ?', lim || 40);
   if (!L.length) return 0;
   await run('delete from pushq where id<=?', L[L.length - 1].qid);
   let n = 0; const seen = new Set;
-  for (const x of L) { if (!x.sub || seen.has(x.sid)) continue; seen.add(x.sid); let ep = ''; try { ep = JSON.parse(x.sub).endpoint; } catch (e) { } if (ep) { await pushOne205_(x.sid, ep); n++; } }
+  for (const x of L) {
+    if (!x.sub || seen.has(x.sid)) continue; seen.add(x.sid); let o = {}; try { o = JSON.parse(x.sub); } catch (e) { }
+    if (o.apns) { await apnsOne270_(x.sid, o.apns, x.m); n++; continue; }
+    if (o.endpoint) { await pushOne205_(x.sid, o.endpoint); n++; }
+  }
   return n;
 }
-async function pushTo205_(pred) {
-  await ens205_();
+async function pushTo205_(pred, msg) {
+  await ens205_(); await ens270_();
   const S = (await all('select id,kind,key from psub')).filter(pred); if (!S.length) return { ok: 1, n: 0 };
-  const st = S.map(x => DB.prepare('insert into pushq(sid,at) values(?,?)').bind(x.id, now()));
+  const m = msg ? JSON.stringify(msg).slice(0, 1500) : null;
+  const st = S.map(x => DB.prepare('insert into pushq(sid,at,m) values(?,?,?)').bind(x.id, now(), m));
   for (let i = 0; i < st.length; i += 40) await DB.batch(st.slice(i, i + 40));
   const n = await pushSend205_(35);
   return { ok: 1, n: S.length, sent: n };
@@ -1889,6 +1897,7 @@ async function pushTo205_(pred) {
 async function pushNote205_(o) {
   const P = await private_(), sc = String(o.scope || ''), t = String(o.target || '');
   const secsOf = (kind, key) => { const v = (P[kind] || {})[key] || {}; return v.secs || (v.s ? [v.s] : []); };
+  const msg = { t: (o.from ? String(o.from) + ': ' : '') + String(o.title || 'تبليغ جديد'), b: String(o.body || '').replace(/\s+/g, ' ').slice(0, 220), id: String(o.id || '') };
   return pushTo205_(x => {
     if (x.kind === 'o') return false;
     if (sc === 'all') return true;
@@ -1899,7 +1908,60 @@ async function pushNote205_(o) {
     if (sc === 'exg') return x.kind === 's' && t.split('|').some(g => g && secsOf('s', x.key).some(s => s === g || String(s).startsWith(g + ' ')));
     if (sc === 'exs') return x.kind === 's' && t.split('|').includes(x.key);
     return false;
-  });
+  }, msg);
+}
+
+/* v270: إشعارات آبل الفورية (APNs) لتطبيق الآيفون — الجهاز يسجّل رمزه (a:"apns") بنفس جدول psub ({apns:<رمز>})،
+   والإرسال بمفتاح kv APNS ({kid,team,topic,p8}) — JWT ES256 يتجدد كل ٤٠ دقيقة. بدون المفتاح: ولا شي يتغيّر */
+let E270 = 0;
+async function ens270_() {
+  if (E270) return; E270 = 1;
+  if ((await kvGet('E270')) === '1') return;
+  try { await run('alter table pushq add column m text'); } catch (e) { }
+  await kvPut('E270', '1');
+}
+async function apnsPut270_(kind, key, tok, del) {
+  tok = String(tok || '').toLowerCase().replace(/[^0-9a-f]/g, '');
+  if (tok.length < 32 || tok.length > 200) return { err: 'tok' };
+  const id = 'ap' + [...new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(tok)))].slice(0, 11).map(b => b.toString(16).padStart(2, '0')).join('');
+  if (del) { await run('delete from psub where id=?', id); return { ok: 1 }; }
+  await run('insert into psub(id,kind,key,sub,at) values(?,?,?,?,?) on conflict(id) do update set kind=excluded.kind,key=excluded.key,sub=excluded.sub,at=excluded.at', id, kind, key, JSON.stringify({ apns: tok }), now());
+  const K = await kvJ('APNS', null), E = await kvJ('APNSERR', null), O = await kvGet('APNSOK');
+  /* live = الخادم يرسل فعلاً (المفتاح موجود وآخر خطأ ما أحدث من آخر نجاح) — الجهاز يوقف الإشعار المحلي المكرر */
+  const bad = E && E.s !== 400 && E.s !== 410 && (!O || String(E.at) > String(O));
+  return { ok: 1, id, live: K && K.p8 && !bad ? 1 : 0 };
+}
+async function apnsJwt270_() {
+  const K = MEMO.apnsK || (MEMO.apnsK = await kvJ('APNS', null));
+  if (!K || !K.p8 || !K.kid || !K.team) return null;
+  let J = MEMO.apnsJ; if (!J) { J = await kvJ('APNSJWT', null); MEMO.apnsJ = J; }
+  const t = Math.floor(Date.now() / 1000);
+  if (J && J.k === K.kid && t - J.iat < 40 * 60) return { K, jwt: J.jwt };
+  const der = Uint8Array.from(atob(String(K.p8).replace(/-----[^-]+-----/g, '').replace(/\s+/g, '')), c => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey('pkcs8', der, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const h = b64u(enc.encode(JSON.stringify({ alg: 'ES256', kid: K.kid }))), c = b64u(enc.encode(JSON.stringify({ iss: K.team, iat: t })));
+  const sig = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, enc.encode(h + '.' + c)));
+  J = { k: K.kid, iat: t, jwt: h + '.' + c + '.' + b64u(sig) }; MEMO.apnsJ = J;
+  try { await kvPut('APNSJWT', J); } catch (e) { }
+  return { K, jwt: J.jwt };
+}
+async function apnsOne270_(sid, tok, m) {
+  try {
+    const A = await apnsJwt270_(); if (!A) return 0;
+    let o = {}; try { o = m ? JSON.parse(m) : {}; } catch (e) { }
+    const title = String(o.t || 'إعدادية سيناء للبنين'), body = String(o.b || 'لديك تبليغ جديد — اضغط لعرضه');
+    const p = { aps: { alert: { title, body }, sound: 'default', 'thread-id': 'notes', 'interruption-level': 'time-sensitive' }, id: String(o.id || '') };
+    const H = { authorization: 'bearer ' + A.jwt, 'apns-topic': A.K.topic || 'iq.sinai.school', 'apns-push-type': 'alert', 'apns-priority': '10', 'apns-expiration': String(Math.floor(Date.now() / 1000) + 2 * 86400), 'content-type': 'application/json' };
+    if (o.id) H['apns-collapse-id'] = String(o.id).slice(0, 60);
+    const r = await fetch('https://' + (A.K.host || 'api.push.apple.com') + '/3/device/' + tok, { method: 'POST', headers: H, body: JSON.stringify(p) });
+    if (r.status === 410 || r.status === 400) {
+      let why = ''; try { why = (await r.json()).reason || ''; } catch (e) { }
+      if (r.status === 410 || /BadDeviceToken|DeviceTokenNotForTopic/.test(why)) await run('delete from psub where id=?', sid);
+      try { await kvPut('APNSERR', { at: now(), s: r.status, why }); } catch (e) { }
+    } else if (r.status === 403) { MEMO.apnsJ = null; try { await run("delete from kv where k='APNSJWT'"); await kvPut('APNSERR', { at: now(), s: 403, why: (await r.text()).slice(0, 200) }); } catch (e) { } }
+    else if (r.status === 200) { try { if (!MEMO.apnsOk) { MEMO.apnsOk = 1; await kvPut('APNSOK', now()); } } catch (e) { } }
+    return r.status;
+  } catch (e) { try { await kvPut('APNSERR', { at: now(), s: 0, why: String(e && e.message || e).slice(0, 200) }); } catch (x) { } return 0; }
 }
 
 /* ---------- الدخول ---------- */

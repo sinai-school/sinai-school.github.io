@@ -8,7 +8,8 @@ import os, sys, json, time, glob, hashlib, jwt, requests
 KID, ISS, P8 = os.environ['ASC_KEY_ID'], os.environ['ASC_ISSUER_ID'], os.environ['ASC_KEY_P8']
 API = 'https://api.appstoreconnect.apple.com'
 BUNDLE = 'iq.sinai.school'
-VER = os.environ.get('APP_VERSION', '1.0.0')
+VER = os.environ.get('APP_VERSION', '1.1.0')
+WHATSNEW = 'إشعارات فورية: تصلك التبليغات والدرجات وجداول الامتحانات لحظة نشرها حتى لو كان التطبيق مغلقاً.'
 
 
 def log(m):
@@ -202,6 +203,9 @@ def s_ver_loc():
         call('PATCH', f"/appStoreVersionLocalizations/{l['id']}", {'data': {'type': 'appStoreVersionLocalizations', 'id': l['id'], 'attributes': {
             'description': DESC, 'keywords': KEYWORDS, 'supportUrl': SUPPORT, 'marketingUrl': SUPPORT, 'promotionalText': PROMO}}})
         LOCS.append(l['id'])
+        if VER != '1.0.0':
+            call('PATCH', f"/appStoreVersionLocalizations/{l['id']}", {'data': {'type': 'appStoreVersionLocalizations', 'id': l['id'], 'attributes': {
+                'whatsNew': WHATSNEW}}}, soft=True)
 
 
 def s_review():

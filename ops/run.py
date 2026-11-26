@@ -572,5 +572,25 @@ if REQ.get('fget242'):
         except Exception as e: res['bad'].append({'id': f['id'][:8], 'err': repr(e)[:80]})
     log['fget242'] = res
     log['main_f_left'] = q("select count(distinct id) n from chunks where id >= 'f_cf' and id < 'f_cg'")
+# v270: {"apns270":1} مفتاح إشعارات آبل الفورية — يفك ios/apns.enc.json بمفتاح الخادم الخاص ويكتبه بـ kv APNS، ثم يجرّب الإرسال (رمز وهمي ← المتوقع 400 BadDeviceToken = المفتاح سليم)
+if REQ.get('apns270'):
+    try:
+        _r = q("select v from kv where k='PK'"); _k = json.loads(_r[0]['v'])
+        if isinstance(_k, str): _k = json.loads(_k)
+        _j = _k['prv']
+        _prv = rsa.RSAPrivateNumbers(int_(_j['p']), int_(_j['q']), int_(_j['d']), int_(_j['dp']), int_(_j['dq']), int_(_j['qi']), rsa.RSAPublicNumbers(int_(_j['e']), int_(_j['n']))).private_key()
+        _bx = json.load(open('ios/apns.enc.json'))
+        _ak = _prv.decrypt(base64.b64decode(_bx['ek']), oaep)
+        _m = json.loads(AESGCM(_ak).decrypt(base64.b64decode(_bx['iv']), base64.b64decode(_bx['ct']), None))
+        _v = json.dumps({'kid': _m['kid'], 'team': _m['team'], 'topic': _m.get('topic', 'iq.sinai.school'), 'p8': _m['p8']}).replace("'", "''")
+        q("insert into kv(k,v) values('APNS','%s') on conflict(k) do update set v=excluded.v" % _v)
+        q("delete from kv where k in ('APNSJWT','APNSERR')")
+        log['apns_kv'] = 'ok' if q("select length(v) n from kv where k='APNS'") else 'missing'
+        sec = q("select v from kv where k='SECRET'")[0]['v']
+        rq = urllib.request.Request(URL, data=json.dumps({'a': 'admin', 'op': 'apnsTest', 'secret': sec}).encode(), headers={'Content-Type': 'text/plain;charset=utf-8', 'User-Agent': 'sinai-ops'})
+        log['apns_test'] = json.loads(urllib.request.urlopen(rq, timeout=60).read().decode())
+        log['apns_subs'] = q("select kind,count(*) n from psub where sub like '%apns%' group by kind")
+    except Exception as e:
+        log['apns_err'] = repr(e)[:300]
 os.makedirs(OUT, exist_ok=True); json.dump(log, open(os.path.join(OUT, 'log.json'), 'w'), ensure_ascii=False)
 print(json.dumps(log, ensure_ascii=False)[:3000])

@@ -1,0 +1,6 @@
+{
+ "note": "مفتاح إشعارات آبل الفورية (APNs) مشفّر بمفتاح الخادم العام (kv PK) — يفكّه ios/getkey.py ويكتبه بـ kv APNS",
+ "ek": "QPSvglY645DdrqxsfF1dGRllcDcokiiDu1rB31Gl4oLGWU0NdVCS9QpLCgS054okEQseS7UbrhTfoy1m2UFpD+Jcb5wWchImjlqqHRZ7d8W15Gzzk3/rzkDl/TU32MTSgmSw3VdjF1MPs4N3Ba4fXO+jiSGmm/BtTheFynrO6bFQpU6IrbhOB2tNcFseEA3jsqvXkr2Xvy+wVv6pT3qxl74jyxVYo0YH4D5Dxjt3yIUrE1aq1tCSfX9L+3N8cb6DyCFH9sarTKQJGYjBiTgAM66HfSBkKlUyQERK7HJ/HdT7yoTx5j6q5gvt1mEgHzAa2oHEtxouzbZSqrjnIKJ3cA==",
+ "iv": "PcK+wl58+g2vSXg8",
+ "ct": "ARWc80mGtpTKVqRpfLZaxzaV4EzigDoP2gHMpkl8F7BHFZH6WeM7eUlEe8QbuWekD8665Zl34fCVsMAhRfR/cAkErAPxNYdD8PO60mDQtGo3CJ2Q6KW1zxuS8SMFvay5R9YXobDQoD3MPgjejE6EUFHqdlwlPKc6lnDXytJeE+O6i6+z3owukkA/PnbM6dc/oVkhVXZBHIyBmXHtpjSKPayvWg/8wErH0sQ93KOceJp2MQWUryFpylaQ/hdlfWP1wftAVSbWFc8AmckNf8Ddy68E65MEIKO4r+PNRcW/RcSKDvXNVqL8B1qcn01orZmSSllhUjJdIQ7gWAU68tIWu6idtMar5xIR7RDqJJQR4x2+7NJREerqYSN5EGAXPs11yRnbFdo1i4goclbSw9c58THIafyK5pcrY+wKbNsdMpk80Y4cuqYcj2bZJXvBB0QDNtQyKthPVDNct37oBK34E3IxYiUzqkw="
+}

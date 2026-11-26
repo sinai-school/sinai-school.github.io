@@ -71,10 +71,17 @@ open(os.path.join(OUT, 'dist.pass'), 'w').write(C['pass'])
 
 # ٢) ملف التوزيع (يتجدد إذا ناقص أو مو بنفس الشهادة)
 bid = [x for x in call('GET', f'/bundleIds?filter[identifier]={BUNDLE}&limit=5')['data'] if x['attributes']['identifier'] == BUNDLE][0]['id']
+# v270: الإشعارات الفورية — قدرة Push Notifications على المعرّف، والملف لازم يحملها (aps-environment)
+caps = [c['attributes'].get('capabilityType') for c in call('GET', f'/bundleIds/{bid}/bundleIdCapabilities?limit=50')['data']]
+if 'PUSH_NOTIFICATIONS' not in caps:
+    call('POST', '/bundleIdCapabilities', {'data': {'type': 'bundleIdCapabilities', 'attributes': {'capabilityType': 'PUSH_NOTIFICATIONS'},
+         'relationships': {'bundleId': {'data': {'type': 'bundleIds', 'id': bid}}}}})
+    log('push capability: انضافت')
 prof = None
 for p in call('GET', '/profiles?filter[name]=' + requests.utils.quote(PNAME) + '&limit=20')['data']:
     certs = [c['id'] for c in call('GET', f"/profiles/{p['id']}/certificates")['data']]
-    if p['attributes'].get('profileState') == 'ACTIVE' and C['id'] in certs and prof is None: prof = p
+    aps = b'aps-environment' in base64.b64decode(p['attributes'].get('profileContent') or '')
+    if p['attributes'].get('profileState') == 'ACTIVE' and C['id'] in certs and aps and prof is None: prof = p
     else: call('DELETE', '/profiles/' + p['id'])
 if not prof:
     prof = call('POST', '/profiles', {'data': {'type': 'profiles', 'attributes': {'name': PNAME, 'profileType': 'IOS_APP_STORE'},

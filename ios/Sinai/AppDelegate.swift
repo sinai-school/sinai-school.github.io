@@ -13,6 +13,12 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         BGTaskScheduler.shared.register(forTaskWithIdentifier: Poller.taskId, using: nil) { task in
             if let t = task as? BGAppRefreshTask { Poller.handle(t) } else { task.setTaskCompleted(success: true) }
         }
+        // الإشعارات الفورية: إذا الإذن موجود نطلب رمز الجهاز من آبل (كل فتحة — آبل ترجع نفس الرمز)
+        UNUserNotificationCenter.current().getNotificationSettings { s in
+            if s.authorizationStatus == .authorized || s.authorizationStatus == .provisional {
+                DispatchQueue.main.async { application.registerForRemoteNotifications() }
+            }
+        }
         let w = UIWindow(frame: UIScreen.main.bounds)
         w.backgroundColor = Theme.green
         w.rootViewController = WebController()
@@ -41,8 +47,14 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         return true
     }
 
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        Push.setToken(deviceToken)
+    }
+
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {}
+
     func applicationWillResignActive(_ application: UIApplication) { root?.willResign() }
-    func applicationDidBecomeActive(_ application: UIApplication) { root?.didBecomeActive() }
+    func applicationDidBecomeActive(_ application: UIApplication) { root?.didBecomeActive(); Push.sync() }
     func applicationDidEnterBackground(_ application: UIApplication) {
         root?.didEnterBackground()
         Poller.schedule()

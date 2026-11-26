@@ -84,7 +84,10 @@ final class SiteCache {
 enum Notifier {
     static func request(_ done: @escaping (Bool) -> Void) {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { ok, _ in
-            DispatchQueue.main.async { done(ok) }
+            DispatchQueue.main.async {
+                if ok { UIApplication.shared.registerForRemoteNotifications() }
+                done(ok)
+            }
         }
     }
 
@@ -109,6 +112,7 @@ enum Poller {
         d.set(url, forKey: "poll_url")
         d.set(body, forKey: "poll_body")
         schedule()
+        Push.sync()
     }
 
     static func addKnown(_ csv: String) {
@@ -119,6 +123,7 @@ enum Poller {
     }
 
     static func stop() {
+        Push.unregister()
         ["poll_url", "poll_body", "poll_known", "poll_init"].forEach { d.removeObject(forKey: $0) }
         BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: taskId)
     }
@@ -157,7 +162,8 @@ enum Poller {
             var shown = 0
             for n in notes {
                 guard let id = n["id"] as? String, !id.isEmpty else { continue }
-                if first || known.contains(id) || shown >= 3 { known.insert(id); continue }
+                // الإشعارات الفورية من آبل شغّالة لهذا الحساب: ما نكرر نفس التبليغ بإشعار محلي
+                if first || known.contains(id) || shown >= 3 || Push.live { known.insert(id); continue }
                 known.insert(id)
                 let from = n["from"] as? String ?? ""
                 let title = n["title"] as? String ?? "تبليغ جديد"
@@ -171,6 +177,70 @@ enum Poller {
         }
         t.resume()
         return t
+    }
+}
+
+// MARK: - الإشعارات الفورية (APNs)
+
+/// رمز الجهاز من آبل ينرسل لخادم المدرسة (a:"apns") بنفس بيانات دخول الحساب (poll_body)،
+/// فالخادم يرسل التبليغ فوراً حتى لو التطبيق مسدود. الخروج من الحساب يشيل الرمز من الخادم.
+enum Push {
+    private static let d = UserDefaults.standard
+
+    static var live: Bool {
+        guard d.bool(forKey: "apns_live"), let sent = d.string(forKey: "apns_sent") else { return false }
+        return sent == key()
+    }
+
+    private static func key() -> String {
+        (d.string(forKey: "apns_tok") ?? "") + "|" + (d.string(forKey: "poll_body") ?? "")
+    }
+
+    static func setToken(_ data: Data) {
+        let tok = data.map { String(format: "%02x", $0) }.joined()
+        if d.string(forKey: "apns_tok") != tok { d.set(tok, forKey: "apns_tok") }
+        sync()
+    }
+
+    /// يرسل الرمز للخادم إذا تغيّر الرمز أو الحساب (أو آخر إرسال قبل أكثر من يوم)
+    static func sync() {
+        guard let tok = d.string(forKey: "apns_tok"), !tok.isEmpty,
+              let u = d.string(forKey: "poll_url"), let body = d.string(forKey: "poll_body") else { return }
+        let k = key(), last = d.double(forKey: "apns_at")
+        if d.string(forKey: "apns_sent") == k, Date().timeIntervalSince1970 - last < 86400 { return }
+        post(url: u, body: body, tok: tok, del: false) { j in
+            guard let j = j else { return }
+            if j["ok"] != nil {
+                d.set(k, forKey: "apns_sent")
+                d.set(Date().timeIntervalSince1970, forKey: "apns_at")
+                d.set((j["live"] as? Int ?? 0) == 1, forKey: "apns_live")
+            } else if let err = j["err"] as? String, ["wrong", "wrongnid", "notreg", "locked", "neednid"].contains(err) {
+                ["apns_sent", "apns_live"].forEach { d.removeObject(forKey: $0) }
+            }
+        }
+    }
+
+    static func unregister() {
+        defer { ["apns_sent", "apns_live", "apns_at"].forEach { d.removeObject(forKey: $0) } }
+        guard let tok = d.string(forKey: "apns_tok"), !tok.isEmpty,
+              let u = d.string(forKey: "poll_url"), let body = d.string(forKey: "poll_body") else { return }
+        post(url: u, body: body, tok: tok, del: true) { _ in }
+    }
+
+    private static func post(url u: String, body: String, tok: String, del: Bool, done: @escaping ([String: Any]?) -> Void) {
+        guard let url = URL(string: u), let bd = body.data(using: .utf8),
+              var j = try? JSONSerialization.jsonObject(with: bd) as? [String: Any] else { done(nil); return }
+        j["a"] = "apns"; j["tok"] = tok
+        if del { j["del"] = 1 }
+        var r = URLRequest(url: url)
+        r.httpMethod = "POST"
+        r.setValue("text/plain;charset=utf-8", forHTTPHeaderField: "Content-Type")
+        r.httpBody = try? JSONSerialization.data(withJSONObject: j)
+        r.timeoutInterval = 25
+        URLSession.shared.dataTask(with: r) { data, _, _ in
+            let o = data.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
+            DispatchQueue.main.async { done(o) }
+        }.resume()
     }
 }
 

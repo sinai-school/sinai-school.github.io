@@ -8,7 +8,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.0.0"
+    MARKETING_VERSION: "1.1.0"
     CURRENT_PROJECT_VERSION: "1"
 targets:
   Sinai:
@@ -26,6 +26,10 @@ targets:
         ENABLE_BITCODE: "NO"
         SUPPORTS_MACCATALYST: "NO"
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: "NO"
+    entitlements:
+      path: Sinai/Sinai.entitlements
+      properties:
+        aps-environment: production
     info:
       path: Sinai/Info.plist
       properties:
