@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v279e-11280018";
+<script>window.APP_VER = "2k7v279f-11280025";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -49267,7 +49267,6 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       if (!lit) {
         const sci = [...new Set(us.filter((u) => u.secs.some((si) => g56(si) && /علمي/.test(FSD.bOf(si)) && isMin(u.sj, FSD.bOf(si)))).map((u) => u.sj))];
         if (!sci.length) return;
-        if (sci.every((sj) => SHARED.test(sjT(sj)))) return;
       }
       const ord = Math.min(...sjAll.map((sj) => rk(String(sj) + " " + FSD.sjName(sj))));
       out.push({ f, ord, o2: +f.ord || 999 });
@@ -49373,7 +49372,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   }
   function reg() {
     if (typeof FXR == "undefined" || typeof DXF == "undefined" || typeof FSD == "undefined") return false;
-    FXR.f_exs7 = { t: "استمارة الفاحصين والمدققين — الفرع العلمي", src: "f_exs7", g: "forms", d: "نموذج ٢٠٢٦‏-‏٢٠٢٧ طبق الأصل — مدرسو الخامس والسادس العلمي من الجدول والملاك", fill: (h) => fill(h, 0) };
+    FXR.f_exs7 = { t: "استمارة الفاحصين والمدققين — الفرع العلمي", src: "f_exs7", g: "forms", d: "نموذج ٢٠٢٦‏-‏٢٠٢٧ طبق الأصل — مدرسو مواد الوزاري بالخامس والسادس العلمي", fill: (h) => fill(h, 0) };
     FXR.f_exa7 = { t: "استمارة الفاحصين والمدققين — الفرع الأدبي", src: "f_exa7", g: "forms", d: "نموذج ٢٠٢٦‏-‏٢٠٢٧ طبق الأصل — كل مدرسي الخامس والسادس من الجدول والملاك", fill: (h) => fill(h, 1) };
     delete FXR.f_exs;
     delete FXR.f_exa;
