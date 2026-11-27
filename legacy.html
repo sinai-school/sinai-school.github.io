@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v277e-11271257";
+<script>window.APP_VER = "2k7v278-11271431";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -49105,6 +49105,137 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   css.id = "css277";
   css.textContent = "\n.g277{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}\n.c277{border:1.5px dashed #d9a441;border-radius:14px;padding:10px;display:grid;gap:6px;justify-items:center;text-align:center;background:#fffaf0}\n.c277.ok{border:1.5px solid #2e8b57;background:#f2fbf5}\n.c277 .th{width:100%;aspect-ratio:1.586;max-height:130px;border-radius:10px;background:#eef2f0;display:grid;place-items:center;overflow:hidden}\n.c277 .th img{width:100%;height:100%;object-fit:contain;background:#fff}\n.c277 .th .ph .ic{width:34px;height:34px;color:#b7791f}.c277 .th .ld{font-size:28px;color:#2e8b57}\n.c277 b{font-size:14px}.c277 .st{font-size:12.5px;color:#5b6b65}.c277.ok .st{color:#2e8b57;font-weight:700}\n.l277{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}\n.l277 li{background:#fdf3e1;color:#7a4b0c;border-radius:99px;padding:5px 11px;font-size:13px;font-weight:600}\n.l277 li.d{background:#e7f6ec;color:#1e6b43}\n.banner.bad277{background:#fdecec;color:#8a1f1f;border-color:#f3c4c4}\n.banner.good277{background:#e7f6ec;color:#1e6b43}\n.cd277{position:fixed;inset:0;z-index:99995;background:rgba(10,30,24,.6);display:grid;place-items:center;padding:12px;overflow:auto}\n.cd277 .cb{background:#fff;border-radius:18px;padding:14px;width:min(680px,100%);max-height:96vh;overflow:auto;display:grid;gap:10px}\n.cd277 h3{margin:0;font:700 17px/1.4 var(--f-display)}.cd277 .msg{margin:0;font-size:13.5px;color:#4a5a54}\n.cd277 .cw{display:grid;place-items:center;width:100%}.cd277 .cv{display:block;border-radius:8px;background:#222}\n.cd277 .pvw{display:flex;align-items:center;gap:8px;justify-content:center;font-size:13px;color:#5b6b65}.cd277 .pv{max-width:56%;max-height:120px;border:1px solid #dfe6e2;border-radius:6px;background:#fff}\n.cd277 .tools{justify-content:center}\n.d277w,.d277{min-width:0;max-width:100%}.d277 .box{min-width:0;max-width:100%;grid-template-columns:minmax(0,1fr)}.d277 .tw{max-width:100%;overflow-x:auto}.d277 .i277{white-space:normal;font-size:12.5px;margin-top:2px}\n.s277 .big277{font-size:17px;margin-bottom:8px}.s277 .big277 b{font-size:22px;color:#1e6b43}\n.pb277{height:12px;border-radius:99px;background:#e8efeb;overflow:hidden}.pb277 span{display:block;height:100%;background:#2e8b57;border-radius:99px}\n.k277{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}\n.k277 button{border:1.5px solid #dfe6e2;background:#fff;border-radius:14px;padding:10px 6px;display:grid;justify-items:center;gap:2px;cursor:pointer;font:inherit;color:inherit}\n.k277 button i{font-style:normal;font-size:20px}.k277 button b{font-size:22px}.k277 button span{font-size:12.5px;line-height:1.35;color:#4a5a54;text-align:center}\n.k277 button.on{border-color:#1e6b43;background:#eef7f1;box-shadow:0 0 0 2px #1e6b4333}\n.h277{display:flex;align-items:center;justify-content:space-between;gap:8px}.h277 h3{margin:0}\n.vv277{display:grid;gap:12px}.vv277 figure{margin:0;display:grid;gap:4px}.vv277 figcaption{font-weight:700;font-size:14px}.vv277 img{width:100%;border-radius:8px;border:1px solid #dfe6e2;cursor:zoom-in}.vv277 .ld{padding:20px;text-align:center;color:#5b6b65;background:#f4f7f5;border-radius:8px}\n";
   D.head.appendChild(css);
+})();
+</script>
+<script id="v278">(function() {
+  const W = window, D = document, K = "an278", IDS = ["an_to", "an_c", "an_t", "an_b"];
+  let DR = {}, FILES = null, busy = 0;
+  try {
+    DR = JSON.parse(localStorage.getItem(K) || "{}") || {};
+    if (DR.at && Date.now() - DR.at > 3 * 864e5) DR = {};
+  } catch (e) {
+    DR = {};
+  }
+  const save = () => {
+    DR.at = Date.now();
+    try {
+      localStorage.setItem(K, JSON.stringify(DR));
+    } catch (e) {
+    }
+  };
+  const clear = () => {
+    DR = {};
+    FILES = null;
+    try {
+      localStorage.removeItem(K);
+    } catch (e) {
+    }
+  };
+  W.an278clear = clear;
+  const grab = (el) => {
+    if (!el || !el.id) return;
+    if (IDS.includes(el.id)) {
+      DR[el.id] = el.value;
+      if (el.id == "an_to") {
+        const o = el.selectedOptions && el.selectedOptions[0];
+        DR.toT = o ? o.textContent : "";
+      }
+      save();
+    } else if (el.id == "an_f") FILES = el.files && el.files.length ? [...el.files] : null;
+  };
+  D.addEventListener("input", (e) => grab(e.target), true);
+  D.addEventListener("change", (e) => grab(e.target), true);
+  setTimeout(() => {
+    if (typeof W.nq130Pick == "function" && !W.nq130Pick.__278) {
+      const f = W.nq130Pick;
+      W.nq130Pick = function() {
+        const r = f.apply(this, arguments);
+        try {
+          grab(D.getElementById("an_to"));
+        } catch (e) {
+        }
+        return r;
+      };
+      W.nq130Pick.__278 = 1;
+    }
+  }, 1500);
+  function restore() {
+    if (busy) return;
+    const to = D.getElementById("an_to");
+    if (!to || to.__278) return;
+    to.__278 = 1;
+    busy = 1;
+    try {
+      if (DR.an_to != null && to.value != DR.an_to) {
+        let o = [...to.options].find((x) => x.value == DR.an_to);
+        if (!o && DR.an_to) {
+          o = D.createElement("option");
+          o.value = DR.an_to;
+          o.textContent = DR.toT || DR.an_to;
+          to.insertBefore(o, to.firstChild);
+        }
+        if (o) to.value = DR.an_to;
+        if (/^one\|/.test(DR.an_to || "")) {
+          const box = D.getElementById("an_qr");
+          if (box && !box.innerHTML.trim()) box.innerHTML = '<span class="chip good">التبليغ سيصل فقط إلى: ' + String(DR.toT || "").replace(/[<>&]/g, "") + "</span>";
+        }
+      }
+      for (const id of ["an_c", "an_t", "an_b"]) {
+        const el = D.getElementById(id);
+        if (el && DR[id] != null && DR[id] !== "" && el.value != DR[id] && (el.tagName == "SELECT" || el.value === "")) el.value = DR[id];
+      }
+      const f = D.getElementById("an_f");
+      if (f && FILES && !(f.files && f.files.length)) {
+        try {
+          const dt = new DataTransfer();
+          FILES.forEach((x) => dt.items.add(x));
+          f.files = dt.files;
+          f.dispatchEvent(new Event("change", { bubbles: true }));
+        } catch (e) {
+        }
+      }
+    } catch (e) {
+    }
+    busy = 0;
+  }
+  let q = 0;
+  new MutationObserver(() => {
+    if (q) return;
+    q = 1;
+    requestAnimationFrame(() => {
+      q = 0;
+      restore();
+    });
+  }).observe(D.documentElement, { childList: true, subtree: true });
+  setTimeout(() => {
+    try {
+      const a0 = (0, eval)("api");
+      if (typeof a0 == "function" && !a0.__278) {
+        W.__api278 = async function(b) {
+          const r = await a0.apply(this, arguments);
+          try {
+            if (b && b.a == "admin" && b.op == "note" && r && r.ok) clear();
+          } catch (e) {
+          }
+          return r;
+        };
+        W.__api278.__278 = 1;
+        (0, eval)("api = window.__api278");
+      }
+    } catch (e) {
+    }
+    if (typeof W.toast == "function" && !W.toast.__278) {
+      const t0 = W.toast;
+      W.toast = function(m, k) {
+        try {
+          if (k != "err" && /^أُرسل التبليغ/.test(String(m || ""))) clear();
+        } catch (e) {
+        }
+        return t0.apply(this, arguments);
+      };
+      W.toast.__278 = 1;
+    }
+  }, 2e3);
 })();
 </script>
 </body></html>
