@@ -656,5 +656,21 @@ if REQ.get('apns270'):
         log['apns_subs'] = q("select kind,count(*) n from psub where sub like '%apns%' group by kind")
     except Exception as e:
         log['apns_err'] = repr(e)[:300]
+# v278: {"hist278":1} نسخ سابقة من قائمة الطلاب (_bk205 و_imp202 والنسخ الاحتياطية bk) مشفّرة بـ ops/me.pub بملف dump.json — لمعرفة من انضاف بتاريخ معيّن
+if REQ.get('hist278'):
+    H = {'docs': {}, 'bk': [], 'bkd': {}}
+    ps = q("select p,at from docs where (p like '_bk205/school/students/%' or p like '_imp202/school/students%') and h<>'DEL'")
+    H['meta'] = ps
+    for m in ps:
+        H['docs'][m['p']] = ''.join(r['d'] for r in q("select d from chunks where id='d_" + m['p'].replace("'", "''") + "' order by i"))
+    H['bk'] = q("select id,name,at,size from bk order by at")
+    for b in H['bk']:
+        H['bkd'][b['id']] = ''.join(r['d'] for r in q("select d from chunks where id='bk_" + b['id'].replace("'", "''") + "' order by i"))
+    raw = gzip.compress(json.dumps(H, ensure_ascii=False).encode())
+    pub = serialization.load_pem_public_key(open('ops/me.pub', 'rb').read())
+    k = AESGCM.generate_key(256); iv = os.urandom(12)
+    box = {'ek': base64.b64encode(pub.encrypt(k, oaep)).decode(), 'iv': base64.b64encode(iv).decode(), 'ct': base64.b64encode(AESGCM(k).encrypt(iv, raw, None)).decode()}
+    os.makedirs(OUT, exist_ok=True); json.dump(box, open(os.path.join(OUT, 'dump.json'), 'w'))
+    log['hist278'] = {'docs': len(H['docs']), 'bk': len(H['bk']), 'bytes': len(raw)}
 os.makedirs(OUT, exist_ok=True); json.dump(log, open(os.path.join(OUT, 'log.json'), 'w'), ensure_ascii=False)
 print(json.dumps(log, ensure_ascii=False)[:3000])
