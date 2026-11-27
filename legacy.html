@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v277-2026-11-27T01:08:46.000Z-v277";
+<script>window.APP_VER = "2k7v277b-2026-11-27T08:52:01.000Z-v277b";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -48740,6 +48740,30 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     return i < 0 ? s == "المدرسون والموظفون" ? 9998 : 999 : i;
   };
   let FIL = "ed";
+  const OPEN = /* @__PURE__ */ new Set(), SHUT = /* @__PURE__ */ new Set();
+  const DS = { ed: "عدّلوا معلوماتهم: من راجع معلوماته وغيّر فيها شيئاً، ويظهر جنب كل اسم ما غيّره وتاريخه.", nc: "راجعوا بدون تعديل: من راجع معلوماته وضغط «حفظ المعلومات» دون أن يغيّر شيئاً.", nw: "أكملوا معلوماتهم لأول مرة: من لم تكن معلوماته مكتملة سابقاً وأكملها الآن.", miss: "لم يكملوا بعد: من بقي عليه شيء، ويظهر جنب كل اسم ما ينقصه (المراجعة، الصورة، المستمسكات).", full: "أكملوا كل شيء: من راجع معلوماته ورفع صورته الشخصية وصور المستمسكات الثلاث." };
+  W.rv277t = (el) => {
+    const k = el.getAttribute("data-s");
+    if (el.open) {
+      OPEN.add(k);
+      SHUT.delete(k);
+    } else {
+      OPEN.delete(k);
+      SHUT.add(k);
+    }
+  };
+  const keepScroll = (f) => {
+    const sc = D.getElementById("scr"), t = sc ? sc.scrollTop : W.scrollY || 0;
+    f();
+    const back = () => {
+      if (sc) {
+        if (Math.abs(sc.scrollTop - t) > 2) sc.scrollTop = t;
+      } else if (Math.abs((W.scrollY || 0) - t) > 2) W.scrollTo(0, t);
+    };
+    back();
+    requestAnimationFrame(back);
+    setTimeout(back, 120);
+  };
   function html() {
     if (RV == null) return '<div class="box">'.concat(RVE ? 'تعذّر التحميل — <button class="btn ghost" onclick="rv277r()">إعادة المحاولة</button>' : "جارٍ التحميل…", "</div>");
     const o = stats(), LB = labels();
@@ -48750,9 +48774,12 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     const missTxt = (r) => [!r.rv ? "المراجعة" : "", !r.ph ? "الصورة الشخصية" : "", ...SIDES.filter(([sd]) => !r.cards.includes(sd)).map(([sd]) => SL[sd])].filter(Boolean).join("، ");
     const groups = {};
     L.forEach((r) => (groups[r.s] = groups[r.s] || []).push(r));
-    return '<div class="d277">'.concat(ctl, '\n<div class="g274">\n<div class="c274"><i>👥</i><b>').concat(AD(o.n), '</b><span>حساب مسجّل</span></div>\n<div class="c274"><i>✅</i><b>').concat(AD(o.fullN), '</b><span>أكملوا كل شيء</span></div>\n<div class="c274"><i>📝</i><b>').concat(AD(o.rvN), '</b><span>راجعوا وحفظوا</span></div>\n<div class="c274"><i>✏️</i><b>').concat(AD(o.edN), '</b><span>عدّلوا معلوماتهم</span></div>\n<div class="c274"><i>🪪</i><b>').concat(AD(o.cardN), '</b><span>رفعوا المستمسكات الثلاثة</span></div>\n<div class="c274"><i>⏳</i><b>').concat(AD(o.n - o.fullN), "</b><span>لم يكملوا بعد</span></div>\n</div>\n").concat(o.unreg ? '<div class="sub" style="margin:0 2px 10px">طلاب غير مسجّلين بالبوابة أصلاً: '.concat(AD(o.unreg), " (يظهر لهم التنبيه أول ما يسجّلون).</div>") : "", "\n").concat(top.length ? '<div class="box"><h3>أكثر الحقول تعديلاً</h3>'.concat(top.map(([k, n]) => '<div class="r274"><span class="l">'.concat(E(LB[k] || k), '</span><div class="bk274"><span style="width:').concat(Math.round(n / top[0][1] * 100), '%"></span></div><span class="n">').concat(AD(n), "</span></div>")).join(""), "</div>") : "", '\n<div class="box"><div class="daytabs">').concat(Object.entries(F).map(([k, [l, f]]) => '<button class="'.concat(FIL == k ? "on" : "", '" onclick="rv277f(\'').concat(k, "')\">").concat(l, " (").concat(AD(o.rows.filter(f).length), ")</button>")).join(""), '</div>\n<div class="tools"><button class="btn ghost sm" onclick="rv277p()">طباعة القائمة</button><button class="btn ghost sm" onclick="rv277r()">تحديث</button></div>\n').concat(Object.keys(groups).length ? Object.keys(groups).sort((a, b) => secOrd(a) - secOrd(b)).map((s) => '<details class="m274"'.concat(Object.keys(groups).length <= 3 ? " open" : "", "><summary>").concat(E(s), " — ").concat(AD(groups[s].length), '</summary><div class="tw"><table><tr><th>ت</th><th class="l">الاسم</th><th class="l">').concat(FIL == "miss" ? "الناقص" : FIL == "ed" ? "ما عدّله" : "التاريخ", "</th><th></th></tr>").concat(groups[s].map((r, i) => "<tr><td>".concat(AD(i + 1), '</td><td class="l">').concat(E(r.n), '</td><td class="l sub">').concat(FIL == "miss" ? E(missTxt(r)) : FIL == "ed" ? E(r.ch.map((k) => LB[k] || k).join("، ")) + (r.at ? " — " + fmt(r.at) : "") : r.at ? fmt(r.at) : "", "</td><td>").concat(r.cards.length ? '<button class="btn ghost sm" onclick="rv277v(\''.concat(r.kind, "','").concat(E(r.key), "')\">المستمسكات (").concat(AD(r.cards.length), ")</button>") : "", "</td></tr>")).join(""), "</table></div></details>")).join("") : '<p class="muted">لا يوجد أحد في هذه القائمة.</p>', "\n</div></div>");
+    return '<div class="d277">'.concat(ctl, '\n<div class="g274">\n<div class="c274"><i>👥</i><b>').concat(AD(o.n), '</b><span>حساب مسجّل</span></div>\n<div class="c274"><i>✅</i><b>').concat(AD(o.fullN), '</b><span>أكملوا كل شيء</span></div>\n<div class="c274"><i>📝</i><b>').concat(AD(o.rvN), '</b><span>راجعوا وحفظوا</span></div>\n<div class="c274"><i>✏️</i><b>').concat(AD(o.edN), '</b><span>عدّلوا معلوماتهم</span></div>\n<div class="c274"><i>🪪</i><b>').concat(AD(o.cardN), '</b><span>رفعوا المستمسكات الثلاثة</span></div>\n<div class="c274"><i>⏳</i><b>').concat(AD(o.n - o.fullN), "</b><span>لم يكملوا بعد</span></div>\n</div>\n").concat(o.unreg ? '<div class="sub" style="margin:0 2px 10px">طلاب غير مسجّلين بالبوابة أصلاً: '.concat(AD(o.unreg), " (يظهر لهم التنبيه أول ما يسجّلون).</div>") : "", "\n").concat(top.length ? '<div class="box"><h3>أكثر الحقول تعديلاً</h3>'.concat(top.map(([k, n]) => '<div class="r274"><span class="l">'.concat(E(LB[k] || k), '</span><div class="bk274"><span style="width:').concat(Math.round(n / top[0][1] * 100), '%"></span></div><span class="n">').concat(AD(n), "</span></div>")).join(""), "</div>") : "", '\n<div class="box"><h3 style="margin:0 0 4px">القوائم</h3><p class="hint" style="margin:0 0 8px">اضغط على أحد الأزرار لعرض قائمته في الأسفل مقسّمة حسب الشعبة:</p><div class="daytabs">').concat(Object.entries(F).map(([k, [l, f]]) => '<button class="'.concat(FIL == k ? "on" : "", '" onclick="rv277f(\'').concat(k, "')\">").concat(l, " (").concat(AD(o.rows.filter(f).length), ")</button>")).join(""), '</div>\n<div class="banner" style="margin:10px 0 6px">').concat(E(DS[FIL]), '</div>\n<div class="tools"><button class="btn ghost sm" onclick="rv277p()">طباعة القائمة</button><button class="btn ghost sm" onclick="rv277r()">تحديث</button></div>\n').concat(Object.keys(groups).length ? Object.keys(groups).sort((a, b) => secOrd(a) - secOrd(b)).map((s) => '<details class="m274" data-s="'.concat(E(s), '" ontoggle="rv277t(this)"').concat(OPEN.has(s) || Object.keys(groups).length <= 3 && !SHUT.has(s) ? " open" : "", "><summary>").concat(E(s), " — ").concat(AD(groups[s].length), '</summary><div class="tw"><table><tr><th>ت</th><th class="l">الاسم</th><th class="l">').concat(FIL == "miss" ? "الناقص" : FIL == "ed" ? "ما عدّله" : "التاريخ", "</th><th></th></tr>").concat(groups[s].map((r, i) => "<tr><td>".concat(AD(i + 1), '</td><td class="l">').concat(E(r.n), '</td><td class="l sub">').concat(FIL == "miss" ? E(missTxt(r)) : FIL == "ed" ? E(r.ch.map((k) => LB[k] || k).join("، ")) + (r.at ? " — " + fmt(r.at) : "") : r.at ? fmt(r.at) : "", "</td><td>").concat(r.cards.length ? '<button class="btn ghost sm" onclick="rv277v(\''.concat(r.kind, "','").concat(E(r.key), "')\">المستمسكات (").concat(AD(r.cards.length), ")</button>") : "", "</td></tr>")).join(""), "</table></div></details>")).join("") : '<p class="muted">لا يوجد أحد في هذه القائمة.</p>', "\n</div></div>");
   }
   function box() {
+    keepScroll(box0);
+  }
+  function box0() {
     const m = D.getElementById("main");
     if (!m) return;
     let el = m.querySelector(".d277w");
@@ -48829,8 +48856,23 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   on(() => {
     if (typeof render !== "function") return;
     const _r = render;
+    let LK = "";
     W.render = render = function() {
+      const sc = D.getElementById("scr"), st = sc ? sc.scrollTop : 0, k0 = cur + "|" + (W.PPX273 || "") + "|" + (W.PPH273 ? 1 : 0);
       const r = _r.apply(this, arguments);
+      try {
+        const k1 = cur + "|" + (W.PPX273 || "") + "|" + (W.PPH273 ? 1 : 0);
+        if (sc && cur === "pp" && k0 === k1 && k0 === LK && st > 0) {
+          const back = () => {
+            if (Math.abs(sc.scrollTop - st) > 2) sc.scrollTop = st;
+          };
+          back();
+          requestAnimationFrame(back);
+          setTimeout(back, 150);
+        }
+        LK = k1;
+      } catch (e) {
+      }
       try {
         if (cur === "pp" && W.GXOWN) {
           const m = D.getElementById("main");
@@ -48839,7 +48881,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
             [...m.children].forEach((e) => {
               if (e.tagName !== "NAV" && e !== vh && !e.classList.contains("b273")) e.remove();
             });
-            box();
+            box0();
             if (RV == null) loadRv();
           } else if (m && W.PPH273) {
             if (RV == null) loadRv();
