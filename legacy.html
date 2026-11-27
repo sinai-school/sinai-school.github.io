@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v277d-2026-11-27T09:45:11.000Z-v277d";
+<script>window.APP_VER = "2k7v277e-11271257";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -48846,7 +48846,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         d = x2.toDataURL("image/jpeg", q);
         if (d.length <= 42e4) break;
       }
-      const r = await api({ a: "card277", side: CT.sd, data: d, kind: ps.kind, key: ps.key, phone: ps.phone });
+      const r = await api({ a: "card277", side: CT.sd, data: d, cv: 2774, kind: ps.kind, key: ps.key, phone: ps.phone });
       if (r && r.ok) {
         const id = String(r.v || "").split("|")[0];
         if (id) PREV[id] = d;
@@ -48864,7 +48864,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         }, 60);
         return;
       }
-      T0(r && r.err == "many" ? "محاولات رفع كثيرة — حاول بعد ساعة" : on(() => errTxt(r)) || "تعذّر الرفع", "err");
+      T0(r && r.err == "old" ? "يوجد تحديث للبوابة — أغلق التطبيق وافتحه من جديد ثم ارفع الصورة" : r && r.err == "many" ? "محاولات رفع كثيرة — حاول بعد ساعة" : on(() => errTxt(r)) || "تعذّر الرفع", "err");
     } catch (e) {
       T0(on(() => errTxt(e)) || "تعذّر الرفع — تأكد من الإنترنت", "err");
     }
