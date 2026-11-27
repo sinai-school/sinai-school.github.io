@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v279-11272155";
+<script>window.APP_VER = "2k7v279b-11272308";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -49287,6 +49287,38 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     if (mo < 0) return "";
     return AR(Math.floor(mo / 12) + (mo % 12 > 6 ? 1 : 0));
   };
+  const PREV = {
+    "مخلد ستار عبد الحسين": 0,
+    "الاء حسن سعيد": 10,
+    "سرور مظفر محمد": 0,
+    "سيف احمد صالح": 0,
+    "هديل هادي كاظم": 0,
+    "افين موسى إبراهيم": 0,
+    "سيف محمد إبراهيم": 1,
+    "احمد حكمة إسماعيل": 3,
+    "صلاح حميد فرحان": 2,
+    "منتظر ياسين عميد": 0,
+    "احمد عبد الرزاق حسين": 0,
+    "علي صباح جاسم": 1,
+    "نشوان سلام إسماعيل": 0,
+    "مهدي ناجي عباس": 15,
+    "محمد عامر داود": 10,
+    "محمد محسن مشحوت": 2,
+    "سمير روستم شفيع": 0,
+    "رعد كريم حسن": 0,
+    "سارة عبد الجبار محمد": 0,
+    "زينب احمد جواد": 0,
+    "لمى منعم جاسم": 0,
+    "صبا كاظم حسن": 0,
+    "علي غيلان محيسن": 0,
+    "ياسر فهد علوان": 0
+  };
+  const nz = (x) => String(x || "").replace(/[إأآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/\s+/g, " ").trim();
+  const prev = (f) => {
+    const n = nz(FSD.n3(f.name));
+    for (const k in PREV) if (nz(k) == n) return AR(PREV[k]);
+    return "";
+  };
   const today = () => {
     const d = /* @__PURE__ */ new Date();
     return AR(d.getDate()) + "‏/‏" + AR(d.getMonth() + 1) + "‏/‏" + AR(d.getFullYear());
@@ -49319,6 +49351,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
           DXF.put(c[6], take(f, "الخامس", "الأدبي"));
           DXF.put(c[7], take(f, "السادس", "العلمي"));
           DXF.put(c[8], take(f, "السادس", "الأدبي"));
+          DXF.put(c[9], prev(f));
           DXF.put(c[13], k ? isC(f) ? "عقد" : "دائم" : "");
         } else {
           DXF.put(c[1], f.gender || "");
@@ -49332,6 +49365,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
           DXF.put(c[7], area(f));
           DXF.put(c[8], take(f, "الخامس", "العلمي"));
           DXF.put(c[9], take(f, "السادس", "العلمي"));
+          DXF.put(c[10], prev(f));
         }
       }, { exact: false, min: per });
     });
