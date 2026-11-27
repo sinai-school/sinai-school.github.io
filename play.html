@@ -32,26 +32,18 @@ body.isios .ios{display:block}
   <div class="hd">
     <img src="store/icon-512.png" alt="">
     <h1>تطبيق إعدادية سيناء للبنين</h1>
-    <p class="sub">التنزيل الرسمي من المتجر</p>
+    <p class="sub">تنزيل التطبيق</p>
   </div>
 
   <div class="and">
-    <div class="st" id="s1">
-      <div class="t"><span class="n">١</span>اضغط الزر الأخضر</div>
-      <p>تفتح صفحة، اضغط فيها «الانضمام إلى المجموعة».</p>
-      <a class="b" href="https://groups.google.com/g/sinai-school-app" target="_blank" rel="noopener" onclick="ok('s1')">الخطوة الأولى: الانضمام</a>
-      <div class="done">✓ ممتاز، انتقل إلى الخطوة الثانية</div>
+    <div class="st">
+      <div class="t">هاتفك أندرويد</div>
+      <p>اضغط الزر، وبعد ما ينزل الملف افتحه واضغط «تثبيت».</p>
+      <a class="b" href="https://sinai.7svyn82yzr.workers.dev/sinai-school.apk">تنزيل التطبيق</a>
     </div>
-
-    <div class="st" id="s2">
-      <div class="t"><span class="n">٢</span>ارجع هنا واضغط الزر الذهبي</div>
-      <p>اضغط «أصبح مختبِراً» ثم «تنزيل من Google Play».</p>
-      <a class="b g" href="https://play.google.com/apps/testing/iq.sinai.school" target="_blank" rel="noopener" onclick="ok('s2')">الخطوة الثانية: تنزيل التطبيق</a>
-    </div>
-
     <div class="note">
-      • إذا كان التطبيق مثبّتاً عندك من قبل فلا تحذفه، سيتحدّث وحده ويبقى حسابك كما هو.<br>
-      • استعمل حساب Gmail نفسه الموجود في الهاتف.
+      • إذا كان التطبيق مثبّتاً عندك من قبل فلا تحذفه، فهو يتحدّث وحده ويبقى حسابك كما هو.<br>
+      • إذا ظهرت رسالة «السماح بالتثبيت من هذا المصدر» فاضغط «السماح» ثم ارجع واضغط «تثبيت».
     </div>
   </div>
 
@@ -65,8 +57,6 @@ body.isios .ios{display:block}
 </div>
 <script>
 if(/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.body.classList.add("isios");
-function ok(id){try{document.getElementById(id).classList.add("ok");localStorage.setItem("play_"+id,"1")}catch(e){}}
-try{["s1","s2"].forEach(function(id){if(localStorage.getItem("play_"+id))document.getElementById(id).classList.add("ok")})}catch(e){}
 </script>
 </body>
 </html>
