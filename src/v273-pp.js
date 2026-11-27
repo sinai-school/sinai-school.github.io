@@ -15,6 +15,7 @@
     u: ["⏳", "غير المسجلين", "غير المسجلين"],
     emis: ["🗂️", "بيانات الطلاب لـ EMIS", "بيانات EMIS"],
     dev: ["📱", "أجهزة التطبيق", "أجهزة التطبيق"],
+    rv: ["🪪", "مراجعة المعلومات والمستمسكات", "مراجعة المعلومات"],
     n: ["📢", "التبليغات", "التبليغات"],
     r: ["💬", "البلاغات", "البلاغات"],
     tg: ["📝", "درجات المدرسين", "درجات المدرسين"],
@@ -22,9 +23,9 @@
     ga: ["🤝", "تكليف مدرس بإدخال درجات", "تكليف مدرس"],
     tn: ["📎", "تبليغات المدرسين للطلاب", "تبليغات المدرسين"]
   };
-  const GR = [["الحسابات", ["a", "p", "u", "emis", "dev"]], ["التواصل", ["n", "r"]], ["الدرجات", ["tg", "rel", "ga", "tn"]]];
-  const SUB = { dev: "من ثبّت التطبيق", n: "إرسال ومتابعة", tg: "حسب المدرس", rel: "قبل وصولها للطالب", ga: "لشعبة غير مسندة له", tn: "مع مرفقاتها" };
-  const EXTRA = { emis: 1, ga: 1, tn: 1, dev: 1 };
+  const GR = [["الحسابات", ["rv", "a", "p", "u", "emis", "dev"]], ["التواصل", ["n", "r"]], ["الدرجات", ["tg", "rel", "ga", "tn"]]];
+  const SUB = { rv: "من راجع ومن عدّل", dev: "من ثبّت التطبيق", n: "إرسال ومتابعة", tg: "حسب المدرس", rel: "قبل وصولها للطالب", ga: "لشعبة غير مسندة له", tn: "مع مرفقاتها" };
+  const EXTRA = { emis: 1, ga: 1, tn: 1, dev: 1, rv: 1 };
   const AD = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
   const E = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const h3 = (el, re) => { const h = el.querySelector("h3"); return h && re.test(h.textContent); };
@@ -54,6 +55,7 @@
     });
     try { if (typeof STA === "function") o.emis = { c: AD(STA().length) }; } catch (e) { }
     try { const n = typeof W.dev274n === "function" ? W.dev274n() : null; if (n != null) o.dev = { c: AD(n) + " جهاز" }; } catch (e) { }
+    try { const x = typeof W.rv277n === "function" ? W.rv277n() : null; if (x) o.rv = x; } catch (e) { }
     try { const g = typeof W.GA246 === "function" ? W.GA246() : null; if (g && g.length) o.ga = { c: AD(g.length) + " تكليف" }; } catch (e) { }
     return o;
   }

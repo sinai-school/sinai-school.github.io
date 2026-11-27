@@ -24,7 +24,7 @@ const kvPut = (k, v) => run('insert into kv(k,v) values(?,?) on conflict(k) do u
 const FDBS_ = () => [ENV.FDB, ENV.FDB2, ENV.FDB3, ENV.FDB4, ENV.FDB5, ENV.FDB6].filter(Boolean); /* v215: ٦ قواعد ملفات (٣ غيغا) */
 /* v226: مرفقات التبليغات والبلاغات (f_cf…) چانت تنخزن بالقاعدة الأساسية — ٤ ملفات كبار (١٧–٢٨ م.ب) كبّروها من ١٠٥ إلى ١٧٤ م.ب خلال ٦ أيام
    (حدها ٥٠٠ م.ب، وإذا امتلأت يوكف حفظ النظام كله مثل 31/10). الجديد يروح لقواعد الملفات؛ القديم يبقى بمكانه وينقرأ منه. */
-const BIGID_RE = /^(d_(archpart|qaidimg|mailimg|staffphoto)\/|f_cf)/;
+const BIGID_RE = /^(d_(archpart|qaidimg|mailimg|staffphoto|card277)\/|f_cf)/; /* v277: صور المستمسكات (الموحدة وجه/ظهر، السكن) بقواعد الملفات */
 const big_ = id => !!(ENV && ENV.FDB) && BIGID_RE.test(String(id));
 async function blobPut(id, s) {
   if (big_(id)) {
@@ -196,6 +196,7 @@ const accGet_ = (kind, key) => one('select * from acc where kind=? and key=?', S
 async function wipeProf_(kind, key) {
   const q = await one('select json,photo from prof where kind=? and key=?', kind, key); if (!q) return;
   if (q.photo && q.photo !== 'gas') await blobDel('ph_' + q.photo);
+  try { const j = JSON.parse(q.json || '{}'); for (const sd of ['f', 'b', 'r']) { const id = String(j['c277' + sd] || '').split('|')[0]; if (id) await blobDel('d_card277/' + id); } } catch (e) { } /* v277 */
   /* رقم البطاقة اللي كتبه المسجّل القديم ما ينحسب «الصحيح» — المعتمد بس من سجلات المدرسة أو تصحيح الإدارة (NIDFIX) */
   await run("update prof set json='{}',photo='',status='',updated=? where kind=? and key=?", now(), kind, key);
 }
@@ -363,11 +364,51 @@ async function gate_(o, x) {
   o.tg = []; if (Array.isArray(o.ex)) o.ex = o.ex.filter(t => !t.mine);
   return o;
 }
+/* ---------- v277 (2026-11-27): مراجعة المعلومات + صور المستمسكات ----------
+   kv RV277 = وقت بدء الحملة (فارغ = متوقفة). الحساب يُعدّ «راجع» إذا حفظ معلوماته بعد هذا الوقت (rv277at من الخادم).
+   الصور: c277f (الموحدة — الوجه)، c277b (الموحدة — الظهر)، c277r (بطاقة السكن — الوجه) — «id|وقت» بملف البوابة،
+   والصورة نفسها بقواعد الملفات (d_card277/<id>) — ما تثقّل القاعدة الأساسية. تُقرأ لصاحبها ولمدير النظام فقط. */
+const C277 = { f: 1, b: 1, r: 1 };
+async function rv277_() { const v = gcGet('rv277', 30000); if (v != null) return v; return gcSet('rv277', String((await kvGet('RV277')) || '')); }
+function rv277Mark_(cur, before, info, rv) {
+  const skip = /^(at|v3|mother|dob|area|c277[fbr]|rv277.*)$/;
+  const fresh = !(String(before.rv277at || '') >= rv);
+  const ch = new Set(fresh ? [] : String(before.rv277k || '').split(',').filter(Boolean));
+  if (before.v3 !== '1') cur.rv277new = '1'; else if (fresh) delete cur.rv277new;
+  for (const k of Object.keys(info)) { if (skip.test(k)) continue; if (String(before[k] == null ? '' : before[k]).trim() !== String(cur[k] == null ? '' : cur[k]).trim()) ch.add(k); }
+  cur.rv277at = now(); cur.rv277k = [...ch].slice(0, 60).join(',');
+}
+async function card277_(y, b) {
+  const sd = String(b.side || ''); if (!C277[sd]) return { err: 'side' };
+  const k = 'c277' + sd;
+  const p = await one('select * from prof where kind=? and key=?', y.kind, y.key);
+  const cur = p && p.json ? JSON.parse(p.json) : {};
+  if (b.get) { const id = String(cur[k] || '').split('|')[0]; if (!id) return { err: 'nofile' }; const d = await blobGet('d_card277/' + id); return d ? { ok: 1, d } : { err: 'nofile' }; }
+  const qk = 'c277q_' + y.kind + '_' + y.key, q0 = await one('select n,exp from fails where k=?', qk);
+  if (q0 && q0.exp > Date.now() && q0.n >= 40) return { err: 'many' };
+  const m = String(b.data || '').match(/^data:image\/(jpeg|webp);base64,([A-Za-z0-9+/=]+)$/);
+  if (!m || m[2].length > 440000 || m[2].length < 1500) return { err: 'photo' };
+  let hd = ''; try { hd = atob(m[2].slice(0, 16)); } catch (e) { return { err: 'photo' }; }
+  const okH = m[1] === 'jpeg' ? hd.charCodeAt(0) === 0xFF && hd.charCodeAt(1) === 0xD8 : hd.slice(0, 4) === 'RIFF' && hd.slice(8, 12) === 'WEBP';
+  if (!okH) return { err: 'photo' };
+  const id = 'c' + uid().slice(0, 22);
+  await blobPut('d_card277/' + id, String(b.data));
+  const old = String(cur[k] || '').split('|')[0];
+  cur[k] = id + '|' + now();
+  const t = now();
+  if (p) await run('update prof set json=?,updated=? where kind=? and key=?', JSON.stringify(cur), t, y.kind, y.key);
+  else await profPut_({ kind: y.kind, key: y.key, name: y.a.name || '', json: JSON.stringify(cur), photo: '', updated: t, status: '' });
+  if (old) { try { await blobDel('d_card277/' + old); } catch (e) { } }
+  const n = q0 && q0.exp > Date.now() ? q0.n + 1 : 1; await run('insert into fails(k,n,exp) values(?,?,?) on conflict(k) do update set n=excluded.n,exp=excluded.exp', qk, n, q0 && q0.exp > Date.now() ? q0.exp : Date.now() + 3600e3);
+  return { ok: 1, v: cur[k], pu: t };
+}
+
 async function bundle_(x, b) {
   const P = await private_(), pv = (P[x.kind] || {})[x.key] || {}, pr = await profGet_(x.kind, x.key);
   const secs = pv.secs || (pv.s ? [pv.s] : []), pid = pr ? pr.photo : '', same = !!(pid && b && b.pid && String(b.pid) === pid);
   const o = { ok: 1, phone: x.a.phone, private: pv, profile: pr ? JSON.parse(pr.json || '{}') : {}, status: pr ? pr.status : '', pu: pr ? String(pr.updated || '') : '', photo: same ? '' : (pr ? await photo_(pid) : ''), pid, notes: await notesFor_(x.kind, x.key, secs), at: now() };
   if (same) o.ph1 = 1;
+  try { o.rv277 = await rv277_(); } catch (e) { }
   if (x.kind === 't') { try { o.sent = await sentFor_(x.a.name || pv.n || ''); } catch (e) { o.sent = []; } }
   try { await extra202_(o, x); } catch (e) { }
   try { await extra204_(o, x); } catch (e) { }
@@ -719,14 +760,16 @@ async function handle(b) {
   }
   if (a === 'tstSet') return { err: 'op' };
   if (a === 'tstSet_old') { const y = await auth_(b); if (y.err) return y; if (!/^tst-/.test(y.key)) return { err: 'role' }; return tstSelf206_(y, b); }
-  if (['save', 'photo', 'report', 'notify', 'seen', 'inbox', 'repReply', 'tgrade', 'tgrades', 'tgv257', 'latt258', 'gvopen259', 'delme'].includes(a)) {
+  if (['save', 'photo', 'report', 'notify', 'seen', 'inbox', 'repReply', 'tgrade', 'tgrades', 'tgv257', 'latt258', 'gvopen259', 'delme', 'card277'].includes(a)) {
     const y = await auth_(b); if (y.err) return y;
     if (y.bind) await accNid_(y.kind, y.key, y.bind);
     if (a === 'save') {
       const p = await one('select * from prof where kind=? and key=?', y.kind, y.key) || { kind: y.kind, key: y.key, name: y.a.name };
-      const cur = p.json ? JSON.parse(p.json) : {};
-      for (const k of Object.keys(b.info || {})) cur[k] = String(b.info[k] || '').slice(0, 300);
-      p.json = JSON.stringify(cur); p.updated = now(); p.status = 'new'; await profPut_(p); let ap = null; try { ap = await applyOne_(y.kind, y.key); } catch (e) { ap = { err: String(e).slice(0, 120) }; } return { ok: 1, ap };
+      const cur = p.json ? JSON.parse(p.json) : {}, before = Object.assign({}, cur);
+      for (const k of Object.keys(b.info || {})) { if (/^(c277[fbr]|rv277)/.test(k)) continue; cur[k] = String(b.info[k] || '').slice(0, 300); }
+      /* v277: حملة مراجعة المعلومات — وقت المراجعة (من الخادم) + الحقول اللي غيّرها صاحب الحساب (للإحصائية) */
+      const rv = b.rv277 ? await rv277_() : ''; if (rv) rv277Mark_(cur, before, b.info || {}, rv);
+      p.json = JSON.stringify(cur); p.updated = now(); p.status = 'new'; await profPut_(p); let ap = null; try { ap = await applyOne_(y.kind, y.key); } catch (e) { ap = { err: String(e).slice(0, 120) }; } return { ok: 1, ap, rvat: cur.rv277at || '', rvk: cur.rv277k || '' };
     }
     if (a === 'photo') {
       const m = String(b.data || '').match(/^data:(image\/(jpeg|png|webp));base64,(.+)$/);
@@ -739,6 +782,7 @@ async function handle(b) {
       return { ok: 1, pid: q.photo };
     }
     if (a === 'report') return report202_(y, b);
+    if (a === 'card277') return card277_(y, b);
     /* v269: حذف الحساب من داخل التطبيق (شرط آبل 5.1.1(v)) — حساب البوابة (الهاتف والبطاقة المسجّلان)، الصورة والمعلومات، اشتراكات الإشعارات.
        سجلات المدرسة الرسمية (القوائم، الدرجات، القيد، تأكيد البطاقة NIDFIX) تبقى. الحساب التجريبي ما ينحذف. يُسجَّل بـ kv DEL269 للإدارة. */
     if (a === 'delme') {
@@ -762,7 +806,7 @@ async function handle(b) {
       await noteAdd_({ id: ci || uid().slice(0, 8), scope: sc, target: tg, from: y.a.name, title: String(b.title || '').slice(0, 120), body: String(b.body || '').slice(0, 8000), date: now(), cat: 'tch', files: F.out.length ? JSON.stringify(F.out) : '' });
       return { ok: 1, nf: F.n, ferr: F.err };
     }
-    if (a === 'inbox') { const P = await private_(), pv = (P[y.kind] || {})[y.key] || {}, secs = pv.secs || (pv.s ? [pv.s] : []); const o = { ok: 1, notes: await notesFor_(y.kind, y.key, secs), at: now(), sa: (await kvGet('snapat')) || '' }; try { const pr = await profGet_(y.kind, y.key); if (pr) { o.pu = String(pr.updated || ''); if (String(b.pu || '') !== o.pu) o.profile = JSON.parse(pr.json || '{}'); } } catch (e) { } /* v217: المعلومات الخاصة (شعب المدرس وطلابه، معلومات الطالب) توصل بالفحص الخفيف إذا تغيّرت */ if ('pvh' in b) { try { const rl = y.kind === 's' ? ((gcGet('rel217', 15000) || gcSet('rel217', await kvJ('REL', { c: [] }))).c || []) : 0, uv = y.kind === 's' && !schoolNid_(gcGet('nf217', 15000) || gcSet('nf217', await kvJ('NIDFIX', {})), P, y.kind, y.key); o.pvh = h217_(JSON.stringify([pv, rl, uv ? 1 : 0])).toString(36); if (String(b.pvh || '') !== o.pvh) { o.private = pv; o.pvch = 1; } } catch (e) { } } await extra202_(o, y); try { await extra204_(o, y); } catch (e) { } /* v271: مدير المدرسة (GV257) — الجهاز يعرف إن عنده «درجات المدرسين» و«نظام المدرسة» حتى لو تأخر الطلب الثاني */ if (y.kind === 't') { try { const GV = gcGet('gv271', 60000) || gcSet('gv271', await kvJ('GV257', ['st001'])); if ((GV || []).includes(y.key)) o.gv = 1; } catch (e) { } } return gate_(o, y); }
+    if (a === 'inbox') { const P = await private_(), pv = (P[y.kind] || {})[y.key] || {}, secs = pv.secs || (pv.s ? [pv.s] : []); const o = { ok: 1, notes: await notesFor_(y.kind, y.key, secs), at: now(), sa: (await kvGet('snapat')) || '' }; try { o.rv277 = await rv277_(); } catch (e) { } try { const pr = await profGet_(y.kind, y.key); if (pr) { o.pu = String(pr.updated || ''); if (String(b.pu || '') !== o.pu) o.profile = JSON.parse(pr.json || '{}'); } } catch (e) { } /* v217: المعلومات الخاصة (شعب المدرس وطلابه، معلومات الطالب) توصل بالفحص الخفيف إذا تغيّرت */ if ('pvh' in b) { try { const rl = y.kind === 's' ? ((gcGet('rel217', 15000) || gcSet('rel217', await kvJ('REL', { c: [] }))).c || []) : 0, uv = y.kind === 's' && !schoolNid_(gcGet('nf217', 15000) || gcSet('nf217', await kvJ('NIDFIX', {})), P, y.kind, y.key); o.pvh = h217_(JSON.stringify([pv, rl, uv ? 1 : 0])).toString(36); if (String(b.pvh || '') !== o.pvh) { o.private = pv; o.pvch = 1; } } catch (e) { } } await extra202_(o, y); try { await extra204_(o, y); } catch (e) { } /* v271: مدير المدرسة (GV257) — الجهاز يعرف إن عنده «درجات المدرسين» و«نظام المدرسة» حتى لو تأخر الطلب الثاني */ if (y.kind === 't') { try { const GV = gcGet('gv271', 60000) || gcSet('gv271', await kvJ('GV257', ['st001'])); if ((GV || []).includes(y.key)) o.gv = 1; } catch (e) { } } return gate_(o, y); }
     if (a === 'repReply') return repReply202_(b, y);
     if (a === 'tgrade') return tgrade202_(b, y);
     /* v258: غيابات الدروس — المدرس يسجّل الغائب (a) والهارب (h) من طلاب شعبه، لليوم ولحد ٣٠ يوماً سابقاً */
@@ -901,6 +945,8 @@ async function admin_(b) {
     if (nd !== a0.nid) await run('update acc set nid=?,updated=? where kind=? and key=?', nd, now(), kind, key);
     return { ok: 1, nid: nd };
   }
+  if (b.op === 'card277') { const q = await profGet_(String(b.kind), String(b.key)); const j = q ? JSON.parse(q.json || '{}') : {}; const id = String(j['c277' + String(b.side || '')] || '').split('|')[0]; if (!id) return { err: 'nofile' }; const d = await blobGet('d_card277/' + id); return d ? { ok: 1, d } : { err: 'nofile' }; }
+  if (b.op === 'rv277') { if (b.get) return { ok: 1, rv: await rv277_() }; if (b.on) { const t = String(b.at || now()); await kvPut('RV277', t); gcDel('rv277'); return { ok: 1, rv: t }; } await kvPut('RV277', ''); gcDel('rv277'); return { ok: 1, rv: '' }; }
   if (b.op === 'wipeProf') { await wipeProf_(String(b.kind), String(b.key)); return { ok: 1 }; }
   if (b.op === 'profStatus') { await run('update prof set status=? where kind=? and key=?', String(b.status), String(b.kind), String(b.key)); return { ok: 1 }; }
   if (b.op === 'note') {

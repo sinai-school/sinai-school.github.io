@@ -391,6 +391,7 @@
     const r = rot % 2 ? canvas(out.height, out.width) : canvas(out.width, out.height), rx = r.getContext("2d");
     rx.translate(r.width / 2, r.height / 2); rx.rotate(rot * Math.PI / 2); rx.drawImage(out, -out.width / 2, -out.height / 2); return r;
   }
+  W.IMG238 = { decode, detect, render238, rotQ, dims }; /* v277: قص صور المستمسكات بالبوابة */
   let WEBP = null;
   const blobOf = (c, t, q) => new Promise(ok => { try { c.toBlob(b => ok(b), t, q); } catch (e) { ok(null); } });
   async function encode(c, q, thumb) {
