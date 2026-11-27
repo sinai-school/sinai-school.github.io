@@ -1,1 +1,1 @@
-{"id": "rn277b", "noapply": true, "admop": [{"op": "rvnag277", "tag": "1127", "off": 0, "lim": 120}, {"op": "rvnag277", "tag": "1127", "off": 100, "lim": 120}, {"op": "rvnag277", "tag": "1127", "off": 200, "lim": 120}, {"op": "rvnag277", "tag": "1127", "off": 300, "lim": 120}, {"op": "rvnag277", "tag": "1127", "off": 400, "lim": 120}, {"op": "rvnag277", "dry": 1}]}
+{"id": "rr277a", "noapply": true, "admop": [{"op": "rvreup277", "dry": 1}]}
