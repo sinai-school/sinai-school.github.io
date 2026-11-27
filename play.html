@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تنزيل تطبيق إعدادية سيناء للبنين</title>
+<meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#f4f7f5;color:#13241f;line-height:1.7}
+.w{max-width:520px;margin:0 auto;padding:22px 16px 40px}
+.hd{text-align:center;margin-bottom:18px}
+.hd img{width:92px;height:92px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+h1{font-size:22px;margin:12px 0 4px;color:#0c362f}
+.sub{color:#4b5d57;font-size:15px;margin:0}
+.st{background:#fff;border-radius:16px;padding:18px;margin:14px 0;border:1px solid #dfe8e4}
+.n{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#0c362f;color:#fff;font-weight:700;font-size:18px;margin-left:8px}
+.t{font-size:18px;font-weight:700;display:flex;align-items:center;margin-bottom:8px}
+.st p{margin:0 0 12px;font-size:15.5px;color:#33463f}
+.b{display:block;text-align:center;text-decoration:none;font-size:18px;font-weight:700;padding:15px;border-radius:12px;color:#fff;background:#14705b}
+.b.g{background:#b8892b}
+.done{display:none;color:#14705b;font-weight:700;text-align:center;margin-top:10px}
+.st.ok .done{display:block}
+.note{background:#fff7e6;border:1px solid #f0d9a8;border-radius:12px;padding:12px 14px;font-size:14.5px;color:#5c4a1e}
+.ios{display:none}
+body.isios .and{display:none}
+body.isios .ios{display:block}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="hd">
+    <img src="store/icon-512.png" alt="">
+    <h1>تطبيق إعدادية سيناء للبنين</h1>
+    <p class="sub">التنزيل الرسمي من المتجر</p>
+  </div>
+
+  <div class="and">
+    <div class="st" id="s1">
+      <div class="t"><span class="n">١</span>اضغط الزر الأخضر</div>
+      <p>تفتح صفحة، اضغط فيها «الانضمام إلى المجموعة».</p>
+      <a class="b" href="https://groups.google.com/g/sinai-school-app" target="_blank" rel="noopener" onclick="ok('s1')">الخطوة الأولى: الانضمام</a>
+      <div class="done">✓ ممتاز، انتقل إلى الخطوة الثانية</div>
+    </div>
+
+    <div class="st" id="s2">
+      <div class="t"><span class="n">٢</span>ارجع هنا واضغط الزر الذهبي</div>
+      <p>اضغط «أصبح مختبِراً» ثم «تنزيل من Google Play».</p>
+      <a class="b g" href="https://play.google.com/apps/testing/iq.sinai.school" target="_blank" rel="noopener" onclick="ok('s2')">الخطوة الثانية: تنزيل التطبيق</a>
+    </div>
+
+    <div class="note">
+      • إذا كان التطبيق مثبّتاً عندك من قبل فلا تحذفه، سيتحدّث وحده ويبقى حسابك كما هو.<br>
+      • استعمل حساب Gmail نفسه الموجود في الهاتف.
+    </div>
+  </div>
+
+  <div class="ios">
+    <div class="st">
+      <div class="t">هاتفك آيفون</div>
+      <p>نزّل التطبيق من متجر App Store مباشرة:</p>
+      <a class="b" href="https://apps.apple.com/app/id6839345837">تنزيل من App Store</a>
+    </div>
+  </div>
+</div>
+<script>
+if(/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.body.classList.add("isios");
+function ok(id){try{document.getElementById(id).classList.add("ok");localStorage.setItem("play_"+id,"1")}catch(e){}}
+try{["s1","s2"].forEach(function(id){if(localStorage.getItem("play_"+id))document.getElementById(id).classList.add("ok")})}catch(e){}
+</script>
+</body>
+</html>
