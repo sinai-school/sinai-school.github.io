@@ -399,7 +399,8 @@ async function rvNag277_(b) {
   if (b.dry) return { ok: 1, n: L.length, s: L.filter(x => x.a.kind === 's').length, t: L.filter(x => x.a.kind === 't').length };
   const off = +b.off || 0, lim = Math.min(120, +b.lim || 80); let sent = 0;
   for (const { a, M } of L.slice(off, off + lim)) {
-    await noteAdd_({ id: 'rn' + tag + a.kind + a.key, scope: 'one', target: a.kind + ':' + a.key, from: 'إدارة المدرسة', title: 'تنبيه مهم جداً: أكمل معلوماتك وصورك الآن', body: 'صفحتك في البوابة مغلقة (الدرجات والجداول والتبليغات وغيرها) لأنه بقي عليك:\n' + M.map(x => '• ' + x).join('\n') + '\n\nافتح البوابة الآن وأكمل كل ما سبق، ثم اضغط «حفظ المعلومات». تُفتح صفحتك تلقائياً فور الإكمال. إكمال المعلومات والصور إلزامي للجميع.', date: now(), cat: 'adm', files: '' });
+    const nid = 'rn' + tag + a.kind + a.key; if (await one('select id from notes where id=?', nid)) continue;
+    await noteAdd_({ id: nid, scope: 'one', target: a.kind + ':' + a.key, from: 'إدارة المدرسة', title: 'تنبيه مهم جداً: أكمل معلوماتك وصورك الآن', body: 'صفحتك في البوابة مغلقة (الدرجات والجداول والتبليغات وغيرها) لأنه بقي عليك:\n' + M.map(x => '• ' + x).join('\n') + '\n\nافتح البوابة الآن وأكمل كل ما سبق، ثم اضغط «حفظ المعلومات». تُفتح صفحتك تلقائياً فور الإكمال. إكمال المعلومات والصور إلزامي للجميع.', date: now(), cat: 'adm', files: '' });
     sent++;
   }
   return { ok: 1, n: L.length, sent, next: off + lim < L.length ? off + lim : 0 };
