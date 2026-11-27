@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v274-2026-11-26T21:32:27.000Z-v274";
+<script>window.APP_VER = "2k7v275-2026-11-26T23:51:44.000Z-v275";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -42792,7 +42792,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     for (let y = a; y <= b; y++) L.push(y - 1 + "-" + y);
     return L.reverse();
   };
-  const MAXL = 4e3, WQ = 0.9, TH = 360;
+  const MAXL = 4e3, WQ = 0.9, TH = 560;
   on(() => Object.assign(ICON, {
     ar238: "M4 4h16v5H4zM6 9v11h12V9M9 13h6M12 3v1",
     arup: "M12 16V4M7 9l5-5 5 5M4 16v4h16v-4",
@@ -43931,7 +43931,21 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   function tf() {
     const el = D.getElementById("ar238v");
     if (!el) return;
-    el.querySelector(".ar-vi").style.transform = "translate(".concat(VW.x, "px,").concat(VW.y, "px) scale(").concat(VW.z, ") rotate(").concat(VW.r * 90, "deg)");
+    const im = el.querySelector(".ar-vi"), st = el.querySelector(".ar-vs");
+    const nw = im.naturalWidth, nh = im.naturalHeight, r = st.getBoundingClientRect();
+    if (!nw || !nh || !r.width) {
+      im.style.width = im.style.height = "";
+      im.style.maxWidth = im.style.maxHeight = "";
+      im.style.transform = "translate(".concat(VW.x, "px,").concat(VW.y, "px) scale(").concat(VW.z, ") rotate(").concat(VW.r * 90, "deg)");
+      return;
+    }
+    const odd = VW.r % 2, fw = odd ? nh : nw, fh = odd ? nw : nh, s0 = Math.min(r.width / fw, r.height / fh);
+    const bw = nw * s0, bh = nh * s0, cap = Math.max(1, 1.6 * Math.max(nw, nh) / Math.max(bw, bh)), L = Math.min(VW.z, cap), xs = VW.z / L;
+    im.style.maxWidth = im.style.maxHeight = "none";
+    im.style.flex = "none";
+    im.style.width = Math.round(bw * L) + "px";
+    im.style.height = Math.round(bh * L) + "px";
+    im.style.transform = "translate(".concat(VW.x, "px,").concat(VW.y, "px)").concat(xs > 1.001 ? " scale(".concat(xs, ")") : "", " rotate(").concat(VW.r * 90, "deg)");
   }
   async function panel() {
     const el = D.getElementById("ar238v");
@@ -44097,6 +44111,8 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   };
   function wireViewer(el) {
     const st = el.querySelector(".ar-vs"), im = el.querySelector(".ar-vi");
+    im.addEventListener("load", tf);
+    addEventListener("resize", tf);
     const go = (d) => {
       const S = sibs(VW.bk, VW.pg), i = S.indexOf(VW.pg), j = i + d;
       if (i >= 0 && j >= 0 && j < S.length) {
@@ -44302,7 +44318,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     }
   }
   async function mkPrev(it) {
-    const c = await render238(it.bm, it.q, it.rot, 420);
+    const c = await render238(it.bm, it.q, it.rot, 900);
     if (it.prev) URL.revokeObjectURL(it.prev);
     it.prev = URL.createObjectURL(await blobOf(c, "image/jpeg", 0.8));
   }
@@ -44502,20 +44518,29 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     if (!it || !it.bm) return;
     const el = D.createElement("div");
     el.id = "ar238c";
-    el.innerHTML = '<div class="ar-uh"><b>تعديل القص — اسحب الزوايا الأربع إلى أطراف الورقة</b><span class="sp"></span><button class="btn ghost sm" data-c="auto">تلقائي</button><button class="btn ghost sm" data-c="full">الصورة كاملة</button><button class="btn ghost sm" data-c="x">إلغاء</button><button class="btn sm" data-c="ok">'.concat(IC("ok"), ' اعتماد</button></div><div class="ar-cs"><canvas></canvas><svg></svg></div>');
+    el.innerHTML = '<div class="ar-uh"><b>تعديل القص — اسحب الزوايا الأربع إلى أطراف الورقة</b><span class="sp"></span><button class="btn ghost sm" data-c="rl" title="تدوير عكس عقارب الساعة">↺ تدوير</button><button class="btn ghost sm" data-c="rr" title="تدوير مع عقارب الساعة">↻ تدوير</button><button class="btn ghost sm" data-c="auto">تلقائي</button><button class="btn ghost sm" data-c="full">الصورة كاملة</button><button class="btn ghost sm" data-c="x">إلغاء</button><button class="btn sm" data-c="ok">'.concat(IC("ok"), ' اعتماد</button></div><div class="ar-cs"><canvas></canvas><svg></svg></div>');
     D.body.appendChild(el);
     const cv = el.querySelector(".ar-cs>canvas"), sv = el.querySelector(".ar-cs>svg"), box = el.querySelector(".ar-cs");
     const [w0, h0] = dims(it.bm);
-    let Q = it.q.map((p) => p.slice()), W2 = 0, H2 = 0;
+    let R = ((it.rot || 0) % 4 + 4) % 4, Qd = rotQ(it.q, R), W2 = 0, H2 = 0;
     const lay = () => {
-      const r = box.getBoundingClientRect(), s = Math.min((r.width - 40) / w0, (r.height - 40) / h0);
-      W2 = Math.round(w0 * s);
-      H2 = Math.round(h0 * s);
-      cv.width = W2;
-      cv.height = H2;
+      const r = box.getBoundingClientRect(), dw = R % 2 ? h0 : w0, dh = R % 2 ? w0 : h0, s = Math.min((r.width - 40) / dw, (r.height - 40) / dh);
+      W2 = Math.round(dw * s);
+      H2 = Math.round(dh * s);
+      const k = Math.max(1, Math.min(3, W.devicePixelRatio || 1, Math.max(dw, dh) / Math.max(W2, H2, 1)));
+      cv.width = Math.round(W2 * k);
+      cv.height = Math.round(H2 * k);
       cv.style.width = W2 + "px";
       cv.style.height = H2 + "px";
-      cv.getContext("2d").drawImage(it.bm, 0, 0, W2, H2);
+      const x = cv.getContext("2d");
+      x.setTransform(1, 0, 0, 1, 0, 0);
+      x.imageSmoothingQuality = "high";
+      x.clearRect(0, 0, cv.width, cv.height);
+      x.setTransform(k, 0, 0, k, 0, 0);
+      x.translate(W2 / 2, H2 / 2);
+      x.rotate(R * Math.PI / 2);
+      x.drawImage(it.bm, -w0 * s / 2, -h0 * s / 2, w0 * s, h0 * s);
+      x.setTransform(1, 0, 0, 1, 0, 0);
       sv.setAttribute("width", W2);
       sv.setAttribute("height", H2);
       sv.style.width = W2 + "px";
@@ -44523,14 +44548,14 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       draw();
     };
     const draw = () => {
-      const P = Q.map(([x, y]) => [x * W2, y * H2]);
+      const P = Qd.map(([x, y]) => [x * W2, y * H2]);
       sv.innerHTML = '<path d="M0 0H'.concat(W2, "V").concat(H2, "H0Z M").concat(P.map((p) => p.join(" ")).join(" L"), 'Z" style="fill:rgba(0,0,0,.5);fill-rule:evenodd;stroke:none"/><polygon points="').concat(P.map((p) => p.join(",")).join(" "), '" style="fill:none;stroke:#2bd17e;stroke-width:2"/>').concat(P.map((p, k) => '<circle data-k="'.concat(k, '" cx="').concat(p[0], '" cy="').concat(p[1], '" r="16" fill="rgba(43,209,126,.35)" stroke="#fff" stroke-width="2"/>')).join(""));
     };
     let drag = -1;
     sv.addEventListener("pointerdown", (e) => {
       const r = sv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
       let best = 1e9;
-      Q.forEach(([qx, qy], k) => {
+      Qd.forEach(([qx, qy], k) => {
         const d = Math.hypot(qx * W2 - x, qy * H2 - y);
         if (d < best) {
           best = d;
@@ -44543,7 +44568,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     sv.addEventListener("pointermove", (e) => {
       if (drag < 0) return;
       const r = sv.getBoundingClientRect();
-      Q[drag] = [Math.min(1, Math.max(0, (e.clientX - r.left) / W2)), Math.min(1, Math.max(0, (e.clientY - r.top) / H2))];
+      Qd[drag] = [Math.min(1, Math.max(0, (e.clientX - r.left) / W2)), Math.min(1, Math.max(0, (e.clientY - r.top) / H2))];
       draw();
     });
     sv.addEventListener("pointerup", () => drag = -1);
@@ -44552,15 +44577,21 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       if (!b) return;
       const c = b.dataset.c;
       if (c == "x") el.remove();
-      else if (c == "auto") {
+      else if (c == "rr" || c == "rl") {
+        const k = c == "rr" ? 1 : 3;
+        R = (R + k) % 4;
+        Qd = rotQ(Qd, k);
+        lay();
+      } else if (c == "auto") {
         const d = detect(it.bm);
-        Q = d.q;
+        Qd = rotQ(d.q, R);
         draw();
       } else if (c == "full") {
-        Q = [[0, 0], [1, 0], [1, 1], [0, 1]];
+        Qd = rotQ([[0, 0], [1, 0], [1, 1], [0, 1]], R);
         draw();
       } else if (c == "ok") {
-        it.q = Q;
+        it.q = rotQ(Qd, 4 - R);
+        it.rot = R;
         it.c = "ok";
         it.err = "";
         el.remove();
