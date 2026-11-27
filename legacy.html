@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v279f-11280025";
+<script>window.APP_VER = "2k7v279g-11280250";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -49370,10 +49370,42 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       }, { exact: false, min: per });
     });
   }
+  function over(el) {
+    const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+    if (!r.width || !r.height) return false;
+    const L = r.left + parseFloat(cs.paddingLeft) - 0.8, Rr = r.right - parseFloat(cs.paddingRight) + 0.8, T2 = r.top + parseFloat(cs.paddingTop) - 0.8, Bb = r.bottom - parseFloat(cs.paddingBottom) + 0.8;
+    for (const e of el.querySelectorAll("span,.vtu")) {
+      if (!e.textContent.trim()) continue;
+      for (const q of e.getClientRects()) if (q.width && (q.left < L || q.right > Rr || q.top < T2 || q.bottom > Bb)) return true;
+    }
+    return false;
+  }
+  function fit7(host) {
+    host.querySelectorAll("[data-fit]").forEach((el) => {
+      for (let j = 0; j < 22 && over(el); j++)
+        el.querySelectorAll(".p").forEach((p) => {
+          const f = parseFloat(getComputedStyle(p).fontSize);
+          p.style.fontSize = f * 0.95 + "px";
+        });
+    });
+  }
+  async function fillA(host, lit) {
+    fill(host, lit);
+    if (document.fonts) {
+      try {
+        await document.fonts.ready;
+      } catch (e) {
+      }
+    }
+    try {
+      fit7(host);
+    } catch (e) {
+    }
+  }
   function reg() {
     if (typeof FXR == "undefined" || typeof DXF == "undefined" || typeof FSD == "undefined") return false;
-    FXR.f_exs7 = { t: "استمارة الفاحصين والمدققين — الفرع العلمي", src: "f_exs7", g: "forms", d: "نموذج ٢٠٢٦‏-‏٢٠٢٧ طبق الأصل — مدرسو مواد الوزاري بالخامس والسادس العلمي", fill: (h) => fill(h, 0) };
-    FXR.f_exa7 = { t: "استمارة الفاحصين والمدققين — الفرع الأدبي", src: "f_exa7", g: "forms", d: "نموذج ٢٠٢٦‏-‏٢٠٢٧ طبق الأصل — كل مدرسي الخامس والسادس من الجدول والملاك", fill: (h) => fill(h, 1) };
+    FXR.f_exs7 = { t: "استمارة الفاحصين والمدققين — الفرع العلمي", src: "f_exs7", g: "forms", d: "نموذج ٢٠٢٦‏-‏٢٠٢٧ طبق الأصل — مدرسو مواد الوزاري بالخامس والسادس العلمي", fill: (h) => fillA(h, 0) };
+    FXR.f_exa7 = { t: "استمارة الفاحصين والمدققين — الفرع الأدبي", src: "f_exa7", g: "forms", d: "نموذج ٢٠٢٦‏-‏٢٠٢٧ طبق الأصل — كل مدرسي الخامس والسادس من الجدول والملاك", fill: (h) => fillA(h, 1) };
     delete FXR.f_exs;
     delete FXR.f_exa;
     return true;
