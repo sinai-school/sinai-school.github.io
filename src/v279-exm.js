@@ -1,0 +1,88 @@
+/* ===== v279 (2026-11-27، طلب المستخدم مع صورتين): «استمارة الفاحصين والمدققين للدراسة الإعدادية» للعام ٢٠٢٦-٢٠٢٧
+   القالبان الجديدان طبق الأصل (tpl/f_exs7.html العلمي، tpl/f_exa7.html الأدبي — يبنيهما tools/mk279.py) بدل قالبي ٢٠٢٥-٢٠٢٦ (f_exs/f_exa).
+   التعبئة من الجدول الأسبوعي وسجل الملاك:
+   - المدرسون = كل من له حصص في الخامس أو السادس بالجدول (حتى المنسّب إلى المدرسة) — ملاحظة النموذج: «يتحمل المدير المسؤولية إذا لم يُدرج أي مدرس مسجل ضمن جدول الحصص».
+   - الأدبي: كل مدرسي الخامس والسادس (أعمدة الفرعين). العلمي: مدرسو الخامس والسادس العلمي، عدا من يدرّس الإسلامية/العربية/الإنكليزية فقط
+     (الملاحظة ٣: لا يُسجَّل في الاستمارتين — يُسجَّل في الأدبي).
+   - كل ورقة = نسخة كاملة من النموذج بعدد أسطره (العلمي ١٠، الأدبي ١٢)، والأوراق تزيد حسب العدد.
+   - الحقول اليدوية (كم مرة شارك، الرغبة، التوقيع، رأي المدير/الاختصاصي، الملاحظات) فارغة — تُكتب باليد أو بالتعديل قبل الطباعة. */
+(function () {
+  "use strict";
+  const W = window;
+  const AR = v => (typeof toAr == "function" ? toAr(String(v == null ? "" : v)) : String(v == null ? "" : v));
+  const ORD = [/اسلام|إسلام|قرآن/, /عربي|العربية/, /انكليز|إنكليز|انجليز|إنجليز/, /رياض(?!ة)|رياضيات/, /فيزي/, /كيمي/, /احياء|أحياء|حياة/, /تاريخ/, /جغراف/, /اقتصاد/, /فلسف|اجتماع|نفس/, /حاسوب|حاسبات|حاسب/, /فني/, /رياضة|بدني/];
+  const rk = sj => { const s = String(sj || ""); const i = ORD.findIndex(r => r.test(s)); return i < 0 ? 50 : i; };
+  const SHARED = /اسلام|إسلام|قرآن|عربي|العربية|انكليز|إنكليز|انجليز|إنجليز/;
+  const g56 = si => /الخامس|السادس/.test(FSD.gOf(si));
+
+  function list(lit) {
+    const out = [];
+    (typeof T != "undefined" ? T : []).forEach((n, ti) => {
+      if (!n) return;
+      const us = U.filter(u => u.t == ti && u.secs.some(g56));
+      if (!us.length) return;
+      const live = STF.filter(x => x && x.name && sameName(x.name, n));
+      const f = live.find(x => !/منقول|متقاعد|مستقيل|متوفى/.test(x.status || "")) || live[0] || { name: n };
+      if (out.some(o => o.f === f || sameName(o.f.name, f.name))) return;
+      const sjAll = [...new Set(us.filter(u => u.secs.some(g56)).map(u => u.sj))];
+      if (!lit) {
+        const sci = [...new Set(us.filter(u => u.secs.some(si => g56(si) && /علمي/.test(FSD.bOf(si)))).map(u => u.sj))];
+        if (!sci.length) return;
+        if (sci.every(sj => SHARED.test(String(sj) + " " + FSD.sjName(sj)))) return;
+      }
+      const ord = Math.min(...sjAll.map(sj => rk(String(sj) + " " + FSD.sjName(sj))));
+      out.push({ f, ord, o2: +f.ord || 999 });
+    });
+    return out.sort((a, b) => a.ord - b.ord || a.o2 - b.o2).map(o => o.f);
+  }
+  W.ex279List = list;
+
+  const take = (f, g, b) => FSD.subjIn(f, g, b).map(FSD.sjName).join(" + ");
+  const area = f => { const a = String(f.address || "").split(/[–\-،,\/]/).map(x => x.trim()).filter(Boolean); return a[2] || a[1] || a[0] || ""; };
+  const isC = f => /عقد/.test(f.type || "");
+  const known = f => !!(f.appoint || f.type || f.birth);
+  /* عدد سنوات الخدمة (يُكتب العدد): السنوات الكاملة، وأكثر من ستة أشهر تُحسب سنة — مثل الجرد */
+  const yrs = f => { const m = String(f.appoint || "").match(/(\d{4})-(\d{1,2})-(\d{1,2})/); if (!m) return ""; const a = new Date(+m[1], +m[2] - 1, +m[3]), n = new Date(); let mo = (n.getFullYear() - a.getFullYear()) * 12 + n.getMonth() - a.getMonth(); if (n.getDate() < a.getDate()) mo--; if (mo < 0) return ""; return AR(Math.floor(mo / 12) + (mo % 12 > 6 ? 1 : 0)); };
+  const today = () => { const d = new Date(); return AR(d.getDate()) + "‏/‏" + AR(d.getMonth() + 1) + "‏/‏" + AR(d.getFullYear()); };
+
+  function head(host) {
+    const dir = "الرصافة الأولى", sch = "إعدادية سيناء للبنين", code = AR("1017"), loc = "النهضة – قرب مركز شرطة باب الشيخ", mob = AR(FSD.prinPhone() || "");
+    const V = { dir, sch, code, loc, mob, date: today() };
+    host.querySelectorAll("[data-f]").forEach(e => { const k = e.dataset.f; if (k in V) e.textContent = k == "dir" && /محافظة\s*:\s*$/.test(e.parentElement.textContent.replace(e.textContent, "")) ? "بغداد / " + V[k] : V[k]; });
+  }
+
+  function fill(host, lit) {
+    const L = list(lit), per = lit ? 12 : 10;
+    const sec0 = host.querySelector("section.dxs");
+    const n = Math.max(1, Math.ceil(L.length / per));
+    for (let i = 1; i < n; i++) host.appendChild(sec0.cloneNode(true));
+    head(host);
+    DXF.tables(host).forEach((t, ti) => {
+      const part = L.slice(ti * per, (ti + 1) * per);
+      DXF.rows(t, 3, part, (c, f) => {
+        const k = known(f);
+        DXF.put(c[0], FSD.n3(f.name));
+        if (lit) {
+          DXF.put(c[1], f.specFull || f.spec || ""); DXF.put(c[2], AR(FSD.yr(f.birth))); DXF.put(c[3], yrs(f));
+          DXF.put(c[4], area(f));
+          DXF.put(c[5], take(f, "الخامس", "العلمي")); DXF.put(c[6], take(f, "الخامس", "الأدبي")); DXF.put(c[7], take(f, "السادس", "العلمي")); DXF.put(c[8], take(f, "السادس", "الأدبي"));
+          DXF.put(c[13], k ? (isC(f) ? "عقد" : "دائم") : "");
+        } else {
+          DXF.put(c[1], f.gender || ""); DXF.put(c[2], f.specFull || f.spec || ""); DXF.put(c[3], AR(FSD.yr(f.birth))); DXF.put(c[4], yrs(f));
+          if (k) { DXF.put(c[5], isC(f) ? "" : "✓"); DXF.put(c[6], isC(f) ? "✓" : ""); }
+          DXF.put(c[7], area(f));
+          DXF.put(c[8], take(f, "الخامس", "العلمي")); DXF.put(c[9], take(f, "السادس", "العلمي"));
+        }
+      }, { exact: false, min: per });
+    });
+  }
+
+  function reg() {
+    if (typeof FXR == "undefined" || typeof DXF == "undefined" || typeof FSD == "undefined") return false;
+    FXR.f_exs7 = { t: "استمارة الفاحصين والمدققين — الفرع العلمي", src: "f_exs7", g: "forms", d: "نموذج ٢٠٢٦‏-‏٢٠٢٧ طبق الأصل — مدرسو الخامس والسادس العلمي من الجدول والملاك", fill: h => fill(h, 0) };
+    FXR.f_exa7 = { t: "استمارة الفاحصين والمدققين — الفرع الأدبي", src: "f_exa7", g: "forms", d: "نموذج ٢٠٢٦‏-‏٢٠٢٧ طبق الأصل — كل مدرسي الخامس والسادس من الجدول والملاك", fill: h => fill(h, 1) };
+    delete FXR.f_exs; delete FXR.f_exa;
+    return true;
+  }
+  if (!reg()) { let k = 0; const t = setInterval(() => { if (reg() || ++k > 80) clearInterval(t); }, 250); }
+})();
