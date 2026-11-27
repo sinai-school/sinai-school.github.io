@@ -405,12 +405,29 @@ async function rvNag277_(b) {
   }
   return { ok: 1, n: L.length, sent, next: off + lim < L.length ? off + lim : 0 };
 }
+/* v277e: صور المستمسكات المرفوعة قبل القص التلقائي على البطاقة (بدون علامة |d) تنشال (تنحفظ c277x_old) ويُطلب رفعها من جديد */
+async function rvReup277_(b) {
+  const R = await all("select kind,key,json from prof where kind in ('s','t') and json like '%c277%'"), out = [];
+  for (const r of R) {
+    let j = {}; try { j = JSON.parse(r.json || '{}'); } catch (e) { continue; }
+    const bad = ['f', 'b', 'r'].filter(sd => { const v = String(j['c277' + sd] || ''); return v.split('|')[0] && v.split('|')[2] !== 'd'; });
+    if (!bad.length) continue;
+    out.push(r.kind + ':' + r.key);
+    if (b.dry) continue;
+    for (const sd of bad) { j['c277' + sd + '_old'] = j['c277' + sd]; delete j['c277' + sd]; }
+    await run('update prof set json=?,updated=? where kind=? and key=?', JSON.stringify(j), now(), r.kind, r.key);
+    const nid = 'rr' + String(b.tag || 'x').replace(/[^\w]/g, '').slice(0, 12) + r.kind + r.key;
+    if (!(await one('select id from notes where id=?', nid))) await noteAdd_({ id: nid, scope: 'one', target: r.kind + ':' + r.key, from: 'إدارة المدرسة', title: 'أعد رفع صور بطاقاتك — مهم', body: 'الصور التي رفعتها للبطاقة الموحدة/بطاقة السكن لم تكن مقصوصة على حدود البطاقة.\nافتح البوابة الآن وارفعها من جديد: ضع البطاقة على سطح غامق وصوّرها كاملة وواضحة دون أن تغطيها أصابعك — تُقصّ الصورة تلقائياً على البطاقة.\nتبقى صفحتك مغلقة حتى ترفعها.', date: now(), cat: 'adm', files: '' });
+  }
+  return { ok: 1, n: out.length, dry: b.dry ? 1 : 0 };
+}
 async function card277_(y, b) {
   const sd = String(b.side || ''); if (!C277[sd]) return { err: 'side' };
   const k = 'c277' + sd;
   const p = await one('select * from prof where kind=? and key=?', y.kind, y.key);
   const cur = p && p.json ? JSON.parse(p.json) : {};
   if (b.get) { const id = String(cur[k] || '').split('|')[0]; if (!id) return { err: 'nofile' }; const d = await blobGet('d_card277/' + id); return d ? { ok: 1, d } : { err: 'nofile' }; }
+  if ((+b.cv || 0) < 2774) return { err: 'old' }; /* v277e: الرفع بس من الصفحة الجديدة (القص التلقائي على البطاقة) */
   const qk = 'c277q_' + y.kind + '_' + y.key, q0 = await one('select n,exp from fails where k=?', qk);
   if (q0 && q0.exp > Date.now() && q0.n >= 40) return { err: 'many' };
   const m = String(b.data || '').match(/^data:image\/(jpeg|webp);base64,([A-Za-z0-9+/=]+)$/);
@@ -421,7 +438,7 @@ async function card277_(y, b) {
   const id = 'c' + uid().slice(0, 22);
   await blobPut('d_card277/' + id, String(b.data));
   const old = String(cur[k] || '').split('|')[0];
-  cur[k] = id + '|' + now();
+  cur[k] = id + '|' + now() + '|d';
   const t = now();
   if (p) await run('update prof set json=?,updated=? where kind=? and key=?', JSON.stringify(cur), t, y.kind, y.key);
   else await profPut_({ kind: y.kind, key: y.key, name: y.a.name || '', json: JSON.stringify(cur), photo: '', updated: t, status: '' });
@@ -974,6 +991,7 @@ async function admin_(b) {
   }
   if (b.op === 'card277') { const q = await profGet_(String(b.kind), String(b.key)); const j = q ? JSON.parse(q.json || '{}') : {}; const id = String(j['c277' + String(b.side || '')] || '').split('|')[0]; if (!id) return { err: 'nofile' }; const d = await blobGet('d_card277/' + id); return d ? { ok: 1, d } : { err: 'nofile' }; }
   if (b.op === 'rvnag277') return rvNag277_(b);
+  if (b.op === 'rvreup277') return rvReup277_(b);
   if (b.op === 'rv277') { if (b.get) return { ok: 1, rv: await rv277_() }; if (b.on) { const t = String(b.at || now()); await kvPut('RV277', t); gcDel('rv277'); return { ok: 1, rv: t }; } await kvPut('RV277', ''); gcDel('rv277'); return { ok: 1, rv: '' }; }
   if (b.op === 'wipeProf') { await wipeProf_(String(b.kind), String(b.key)); return { ok: 1 }; }
   if (b.op === 'profStatus') { await run('update prof set status=? where kind=? and key=?', String(b.status), String(b.kind), String(b.key)); return { ok: 1 }; }

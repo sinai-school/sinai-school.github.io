@@ -251,7 +251,7 @@ ${ps.off ? '<div class="banner warn">الإنترنت ضعيف — أكمل ال
         const x2 = D.createElement("canvas"); x2.width = c.width; x2.height = c.height; const g = x2.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(c, 0, 0);
         d = x2.toDataURL("image/jpeg", q); if (d.length <= 420000) break;
       }
-      const r = await api({ a: "card277", side: CT.sd, data: d, kind: ps.kind, key: ps.key, phone: ps.phone });
+      const r = await api({ a: "card277", side: CT.sd, data: d, cv: 2774, kind: ps.kind, key: ps.key, phone: ps.phone });
       if (r && r.ok) {
         const id = String(r.v || "").split("|")[0]; if (id) PREV[id] = d;
         ps.b.profile = ps.b.profile || {}; ps.b.profile["c277" + CT.sd] = r.v; if (r.pu) ps.b.pu = r.pu;
@@ -260,7 +260,7 @@ ${ps.off ? '<div class="banner warn">الإنترنت ضعيف — أكمل ال
         setTimeout(() => { const el = D.getElementById("c277box"); if (el && need().length) el.scrollIntoView({ block: "center" }); }, 60);
         return;
       }
-      T0(r && r.err == "many" ? "محاولات رفع كثيرة — حاول بعد ساعة" : on(() => errTxt(r)) || "تعذّر الرفع", "err");
+      T0(r && r.err == "old" ? "يوجد تحديث للبوابة — أغلق التطبيق وافتحه من جديد ثم ارفع الصورة" : r && r.err == "many" ? "محاولات رفع كثيرة — حاول بعد ساعة" : on(() => errTxt(r)) || "تعذّر الرفع", "err");
     } catch (e) { T0(on(() => errTxt(e)) || "تعذّر الرفع — تأكد من الإنترنت", "err"); }
     btn.disabled = false; btn.innerHTML = t0;
   }
