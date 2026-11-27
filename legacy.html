@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v279b-11272308";
+<script>window.APP_VER = "2k7v279c-11272313";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -49257,7 +49257,8 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       const us = U.filter((u) => u.t == ti && u.secs.some(g56));
       if (!us.length) return;
       const live = STF.filter((x) => x && x.name && sameName(x.name, n));
-      const f = live.find((x) => !/منقول|متقاعد|مستقيل|متوفى/.test(x.status || "")) || live[0] || { name: n };
+      const f = live.find((x) => !/منقول|نقل|متقاعد|مستقيل|متوفى|مفصول/.test(x.status || ""));
+      if (!f) return;
       if (out.some((o) => o.f === f || sameName(o.f.name, f.name))) return;
       const sjAll = [...new Set(us.filter((u) => u.secs.some(g56)).map((u) => u.sj))];
       if (!lit) {
@@ -49289,20 +49290,17 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   };
   const PREV = {
     "مخلد ستار عبد الحسين": 0,
-    "الاء حسن سعيد": 10,
     "سرور مظفر محمد": 0,
     "سيف احمد صالح": 0,
     "هديل هادي كاظم": 0,
     "افين موسى إبراهيم": 0,
     "سيف محمد إبراهيم": 1,
-    "احمد حكمة إسماعيل": 3,
     "صلاح حميد فرحان": 2,
     "منتظر ياسين عميد": 0,
     "احمد عبد الرزاق حسين": 0,
     "علي صباح جاسم": 1,
     "نشوان سلام إسماعيل": 0,
     "مهدي ناجي عباس": 15,
-    "محمد عامر داود": 10,
     "محمد محسن مشحوت": 2,
     "سمير روستم شفيع": 0,
     "رعد كريم حسن": 0,
