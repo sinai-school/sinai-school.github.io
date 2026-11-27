@@ -31,7 +31,7 @@
   const OLDR = { m3: { 1: [1989, 2012], 2: [1990, 2012] }, s6i: { 1: [1997, 2013], 2: [1997, 2013] }, s6a: { 1: [1997, 2013], 2: [1997, 2013] } };
   const oldR = (c, r) => (OLDR[c] || {})[+r] || [1989, 2013];
   const OLDY = (c, r) => { const [a, b] = oldR(c, r), L = []; for (let y = a; y <= b; y++) L.push((y - 1) + "-" + y); return L.reverse(); };
-  const MAXL = 4000, WQ = .9, TH = 360; /* دقة عالية: حتى ٤٠٠٠ بكسل (دقة الصورة الأصلية إن كانت أقل) */
+  const MAXL = 4000, WQ = .9, TH = 560; /* دقة عالية: حتى ٤٠٠٠ بكسل (دقة الصورة الأصلية إن كانت أقل) */
 
   /* ---------------- ICONS ---------------- */
   on(() => Object.assign(ICON, {
@@ -616,7 +616,16 @@
     /* تجهيز السابقة والتالية */
     [S[i - 1], S[i + 1]].filter(Boolean).forEach(p => { const x = page(bk, p); if (x) img(x.v, 0).catch(() => 0); });
   }
-  function tf() { const el = D.getElementById("ar238v"); if (!el) return; el.querySelector(".ar-vi").style.transform = `translate(${VW.x}px,${VW.y}px) scale(${VW.z}) rotate(${VW.r * 90}deg)`; }
+  /* v275: التكبير يغيّر حجم الصورة نفسها (مو scale) حتى المتصفح يرسمها من دقتها الأصلية — scale بسفاري/الآيفون يطلّعها مضبّبة */
+  function tf() {
+    const el = D.getElementById("ar238v"); if (!el) return; const im = el.querySelector(".ar-vi"), st = el.querySelector(".ar-vs");
+    const nw = im.naturalWidth, nh = im.naturalHeight, r = st.getBoundingClientRect();
+    if (!nw || !nh || !r.width) { im.style.width = im.style.height = ""; im.style.maxWidth = im.style.maxHeight = ""; im.style.transform = `translate(${VW.x}px,${VW.y}px) scale(${VW.z}) rotate(${VW.r * 90}deg)`; return; }
+    const odd = VW.r % 2, fw = odd ? nh : nw, fh = odd ? nw : nh, s0 = Math.min(r.width / fw, r.height / fh);
+    const bw = nw * s0, bh = nh * s0, cap = Math.max(1, 1.6 * Math.max(nw, nh) / Math.max(bw, bh)), L = Math.min(VW.z, cap), xs = VW.z / L;
+    im.style.maxWidth = im.style.maxHeight = "none"; im.style.flex = "none"; im.style.width = Math.round(bw * L) + "px"; im.style.height = Math.round(bh * L) + "px";
+    im.style.transform = `translate(${VW.x}px,${VW.y}px)${xs > 1.001 ? ` scale(${xs})` : ""} rotate(${VW.r * 90}deg)`;
+  }
   async function panel() {
     const el = D.getElementById("ar238v"); if (!el) return; const p = el.querySelector(".ar-vp"), { bk, pg } = VW, a = page(bk, pg);
     const N = bk == "q" ? (names().get(pg) || []) : [];
@@ -682,6 +691,7 @@
   };
   function wireViewer(el) {
     const st = el.querySelector(".ar-vs"), im = el.querySelector(".ar-vi");
+    im.addEventListener("load", tf); addEventListener("resize", tf);
     const go = d => { const S = sibs(VW.bk, VW.pg), i = S.indexOf(VW.pg), j = i + d; if (i >= 0 && j >= 0 && j < S.length) { VW.pg = S[j]; VW.z = 1; VW.x = 0; VW.y = 0; showPage(); } };
     el.addEventListener("click", e => {
       const b = e.target.closest("[data-a]"); if (!b) return; const a = b.dataset.a;
@@ -747,7 +757,7 @@
       it.q = det.c == "low" ? [[0, 0], [1, 0], [1, 1], [0, 1]] : det.q; it.c = det.c; it.st = "ready"; await mkPrev(it);
     } catch (e) { it.st = "bad"; it.err = "تعذّرت قراءة الصورة"; }
   }
-  async function mkPrev(it) { const c = await render238(it.bm, it.q, it.rot, 420); if (it.prev) URL.revokeObjectURL(it.prev); it.prev = URL.createObjectURL(await blobOf(c, "image/jpeg", .8)); }
+  async function mkPrev(it) { const c = await render238(it.bm, it.q, it.rot, 900); if (it.prev) URL.revokeObjectURL(it.prev); it.prev = URL.createObjectURL(await blobOf(c, "image/jpeg", .8)); }
   function issues(it) {
     const out = []; if (!UP) return out;
     if (!it.pg) out.push(["err", "اكتب رقم الصفحة"]);
@@ -830,24 +840,34 @@
 
   /* محرر القص: ٤ زوايا قابلة للسحب */
   W.AR238Crop = function (i) {
+    /* v275: تدوير داخل محرر القص (↺ ↻) — الصورة تنعرض مدوّرة والزوايا تنسحب عليها؛ الحفظ: it.q بإطار الصورة الأصلية + it.rot */
     const it = IT(i); if (!it || !it.bm) return;
     const el = D.createElement("div"); el.id = "ar238c";
-    el.innerHTML = `<div class="ar-uh"><b>تعديل القص — اسحب الزوايا الأربع إلى أطراف الورقة</b><span class="sp"></span><button class="btn ghost sm" data-c="auto">تلقائي</button><button class="btn ghost sm" data-c="full">الصورة كاملة</button><button class="btn ghost sm" data-c="x">إلغاء</button><button class="btn sm" data-c="ok">${IC("ok")} اعتماد</button></div><div class="ar-cs"><canvas></canvas><svg></svg></div>`;
+    el.innerHTML = `<div class="ar-uh"><b>تعديل القص — اسحب الزوايا الأربع إلى أطراف الورقة</b><span class="sp"></span><button class="btn ghost sm" data-c="rl" title="تدوير عكس عقارب الساعة">↺ تدوير</button><button class="btn ghost sm" data-c="rr" title="تدوير مع عقارب الساعة">↻ تدوير</button><button class="btn ghost sm" data-c="auto">تلقائي</button><button class="btn ghost sm" data-c="full">الصورة كاملة</button><button class="btn ghost sm" data-c="x">إلغاء</button><button class="btn sm" data-c="ok">${IC("ok")} اعتماد</button></div><div class="ar-cs"><canvas></canvas><svg></svg></div>`;
     D.body.appendChild(el);
     const cv = el.querySelector(".ar-cs>canvas"), sv = el.querySelector(".ar-cs>svg"), box = el.querySelector(".ar-cs");
-    const [w0, h0] = dims(it.bm); let Q = it.q.map(p => p.slice()), W2 = 0, H2 = 0;
-    const lay = () => { const r = box.getBoundingClientRect(), s = Math.min((r.width - 40) / w0, (r.height - 40) / h0); W2 = Math.round(w0 * s); H2 = Math.round(h0 * s); cv.width = W2; cv.height = H2; cv.style.width = W2 + "px"; cv.style.height = H2 + "px"; cv.getContext("2d").drawImage(it.bm, 0, 0, W2, H2); sv.setAttribute("width", W2); sv.setAttribute("height", H2); sv.style.width = W2 + "px"; sv.style.height = H2 + "px"; draw(); };
-    const draw = () => { const P = Q.map(([x, y]) => [x * W2, y * H2]); sv.innerHTML = `<path d="M0 0H${W2}V${H2}H0Z M${P.map(p => p.join(" ")).join(" L")}Z" style="fill:rgba(0,0,0,.5);fill-rule:evenodd;stroke:none"/><polygon points="${P.map(p => p.join(",")).join(" ")}" style="fill:none;stroke:#2bd17e;stroke-width:2"/>${P.map((p, k) => `<circle data-k="${k}" cx="${p[0]}" cy="${p[1]}" r="16" fill="rgba(43,209,126,.35)" stroke="#fff" stroke-width="2"/>`).join("")}`; };
+    const [w0, h0] = dims(it.bm); let R = ((it.rot || 0) % 4 + 4) % 4, Qd = rotQ(it.q, R), W2 = 0, H2 = 0;
+    const lay = () => {
+      const r = box.getBoundingClientRect(), dw = R % 2 ? h0 : w0, dh = R % 2 ? w0 : h0, s = Math.min((r.width - 40) / dw, (r.height - 40) / dh);
+      W2 = Math.round(dw * s); H2 = Math.round(dh * s);
+      /* v275: دقة الشاشة الحقيقية (الآيفون ٣×) حتى الصورة بالمحرر واضحة */
+      const k = Math.max(1, Math.min(3, W.devicePixelRatio || 1, Math.max(dw, dh) / Math.max(W2, H2, 1)));
+      cv.width = Math.round(W2 * k); cv.height = Math.round(H2 * k); cv.style.width = W2 + "px"; cv.style.height = H2 + "px";
+      const x = cv.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.imageSmoothingQuality = "high"; x.clearRect(0, 0, cv.width, cv.height); x.setTransform(k, 0, 0, k, 0, 0); x.translate(W2 / 2, H2 / 2); x.rotate(R * Math.PI / 2); x.drawImage(it.bm, -w0 * s / 2, -h0 * s / 2, w0 * s, h0 * s); x.setTransform(1, 0, 0, 1, 0, 0);
+      sv.setAttribute("width", W2); sv.setAttribute("height", H2); sv.style.width = W2 + "px"; sv.style.height = H2 + "px"; draw();
+    };
+    const draw = () => { const P = Qd.map(([x, y]) => [x * W2, y * H2]); sv.innerHTML = `<path d="M0 0H${W2}V${H2}H0Z M${P.map(p => p.join(" ")).join(" L")}Z" style="fill:rgba(0,0,0,.5);fill-rule:evenodd;stroke:none"/><polygon points="${P.map(p => p.join(",")).join(" ")}" style="fill:none;stroke:#2bd17e;stroke-width:2"/>${P.map((p, k) => `<circle data-k="${k}" cx="${p[0]}" cy="${p[1]}" r="16" fill="rgba(43,209,126,.35)" stroke="#fff" stroke-width="2"/>`).join("")}`; };
     let drag = -1;
-    sv.addEventListener("pointerdown", e => { const r = sv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = 1e9; Q.forEach(([qx, qy], k) => { const d = Math.hypot(qx * W2 - x, qy * H2 - y); if (d < best) { best = d; drag = k; } }); if (best > 60) drag = -1; else sv.setPointerCapture(e.pointerId); });
-    sv.addEventListener("pointermove", e => { if (drag < 0) return; const r = sv.getBoundingClientRect(); Q[drag] = [Math.min(1, Math.max(0, (e.clientX - r.left) / W2)), Math.min(1, Math.max(0, (e.clientY - r.top) / H2))]; draw(); });
+    sv.addEventListener("pointerdown", e => { const r = sv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = 1e9; Qd.forEach(([qx, qy], k) => { const d = Math.hypot(qx * W2 - x, qy * H2 - y); if (d < best) { best = d; drag = k; } }); if (best > 60) drag = -1; else sv.setPointerCapture(e.pointerId); });
+    sv.addEventListener("pointermove", e => { if (drag < 0) return; const r = sv.getBoundingClientRect(); Qd[drag] = [Math.min(1, Math.max(0, (e.clientX - r.left) / W2)), Math.min(1, Math.max(0, (e.clientY - r.top) / H2))]; draw(); });
     sv.addEventListener("pointerup", () => drag = -1);
     el.addEventListener("click", async e => {
       const b = e.target.closest("[data-c]"); if (!b) return; const c = b.dataset.c;
       if (c == "x") el.remove();
-      else if (c == "auto") { const d = detect(it.bm); Q = d.q; draw(); }
-      else if (c == "full") { Q = [[0, 0], [1, 0], [1, 1], [0, 1]]; draw(); }
-      else if (c == "ok") { it.q = Q; it.c = "ok"; it.err = ""; el.remove(); await mkPrev(it); upRow(it); }
+      else if (c == "rr" || c == "rl") { const k = c == "rr" ? 1 : 3; R = (R + k) % 4; Qd = rotQ(Qd, k); lay(); }
+      else if (c == "auto") { const d = detect(it.bm); Qd = rotQ(d.q, R); draw(); }
+      else if (c == "full") { Qd = rotQ([[0, 0], [1, 0], [1, 1], [0, 1]], R); draw(); }
+      else if (c == "ok") { it.q = rotQ(Qd, 4 - R); it.rot = R; it.c = "ok"; it.err = ""; el.remove(); await mkPrev(it); upRow(it); }
     });
     addEventListener("resize", lay, { once: true });
     requestAnimationFrame(lay);
