@@ -197,6 +197,8 @@
     const _s = qSaveChunk;
     qSaveChunk = function () { SAVING++; try { return _s.apply(this, arguments); } finally { SAVING--; } };
   });
+  const FAIL238 = {};
+  const failMsg = id => D.querySelectorAll("#main .box p.muted").forEach(e => { if (/جارٍ تحميل الصورة/.test(e.textContent)) e.innerHTML = `تعذّر تحميل الصورة الآن (ضعف الإنترنت). <button class="btn ghost sm" onclick="this.disabled=1;this.textContent='جارٍ المحاولة…';delete FAIL238['${E(id)}'];qImgGet('${E(id)}').then(()=>render())">إعادة المحاولة</button>`; });
   on(() => {
     if (typeof qImgGet != "function") return;
     const _q = qImgGet;
@@ -204,9 +206,23 @@
       const m = /^ar238:([^:]+):(.+)$/.exec(String(id || ""));
       if (!m) return _q.apply(this, arguments);
       if (QIMG[id]) return QIMG[id];
-      try { QIMG[id] = await img(m[2], 0); } catch (e) { QIMG[id] = null; delete QIMG[id]; }
-      return QIMG[id] || null;
+      if (FAIL238[id] && Date.now() - FAIL238[id] < 60000) { setTimeout(() => failMsg(id), 50); return new Promise(() => { }); /* بدون إعادة رسم (حلقة) */ }
+      /* v275b: المصغّرة أولاً (صغيرة وتنزل بثانية) ثم الصورة الكاملة بالخلفية وتتبدّل بمكانها بدون إعادة رسم.
+         قبل: تنتظر الصورة الكاملة (~٦٠٠ ك.ب) فتبقى «جارٍ تحميل الصورة…» طويلاً على شبكة الموبايل، وإذا فشلت تبقى للأبد. */
+      const v = m[2], full = () => img(v, 0).then(u => {
+        const old = QIMG[id]; QIMG[id] = u;
+        D.querySelectorAll("#main img").forEach(e => { if (old && e.getAttribute("src") == old) e.src = u; });
+        return u;
+      });
+      let t = "";
+      try { t = await Promise.race([img(v, 1), new Promise(r => setTimeout(() => r(""), 12000))]); } catch (e) { t = ""; }
+      if (t) { QIMG[id] = t; full().catch(() => 0); return t; }
+      try { return await full(); } catch (e) {
+        delete QIMG[id]; FAIL238[id] = Date.now(); failMsg(id);
+        return null;
+      }
     };
+    W.FAIL238 = FAIL238;
   });
   on(() => {
     if (typeof qZoom != "function") return;
@@ -840,30 +856,53 @@
 
   /* محرر القص: ٤ زوايا قابلة للسحب */
   W.AR238Crop = function (i) {
-    /* v275: تدوير داخل محرر القص (↺ ↻) — الصورة تنعرض مدوّرة والزوايا تنسحب عليها؛ الحفظ: it.q بإطار الصورة الأصلية + it.rot */
+    /* v275: تدوير (↺ ↻) — الصورة تنعرض مدوّرة والزوايا تنسحب عليها؛ الحفظ: it.q بإطار الصورة الأصلية + it.rot.
+       v275c: تكبير وتصغير بإصبعين/العجلة/الأزرار + سحب الصورة بإصبع واحد بعيداً عن الزوايا، واللوحة تنرسم بدقة التكبير. */
     const it = IT(i); if (!it || !it.bm) return;
     const el = D.createElement("div"); el.id = "ar238c";
-    el.innerHTML = `<div class="ar-uh"><b>تعديل القص — اسحب الزوايا الأربع إلى أطراف الورقة</b><span class="sp"></span><button class="btn ghost sm" data-c="rl" title="تدوير عكس عقارب الساعة">↺ تدوير</button><button class="btn ghost sm" data-c="rr" title="تدوير مع عقارب الساعة">↻ تدوير</button><button class="btn ghost sm" data-c="auto">تلقائي</button><button class="btn ghost sm" data-c="full">الصورة كاملة</button><button class="btn ghost sm" data-c="x">إلغاء</button><button class="btn sm" data-c="ok">${IC("ok")} اعتماد</button></div><div class="ar-cs"><canvas></canvas><svg></svg></div>`;
+    el.innerHTML = `<div class="ar-uh"><b>تعديل القص — اسحب الزوايا الأربع إلى أطراف الورقة</b><span class="sp"></span><button class="btn ghost sm" data-c="rl" title="تدوير عكس عقارب الساعة">↺ تدوير</button><button class="btn ghost sm" data-c="rr" title="تدوير مع عقارب الساعة">↻ تدوير</button><button class="btn ghost sm" data-c="auto">تلقائي</button><button class="btn ghost sm" data-c="full">الصورة كاملة</button><button class="btn ghost sm" data-c="x">إلغاء</button><button class="btn sm" data-c="ok">${IC("ok")} اعتماد</button></div><div class="ar-cs"><div class="ar-ci"><canvas></canvas><svg></svg></div><div class="ar-cz"><button class="btn ghost sm" data-c="zi" title="تكبير">${IC("arzin")}</button><button class="btn ghost sm" data-c="zo" title="تصغير">${IC("arzout")}</button><button class="btn ghost sm" data-c="zf" title="ملء الشاشة">${IC("arfit")}</button></div></div>`;
     D.body.appendChild(el);
-    const cv = el.querySelector(".ar-cs>canvas"), sv = el.querySelector(".ar-cs>svg"), box = el.querySelector(".ar-cs");
-    const [w0, h0] = dims(it.bm); let R = ((it.rot || 0) % 4 + 4) % 4, Qd = rotQ(it.q, R), W2 = 0, H2 = 0;
-    const lay = () => {
-      const r = box.getBoundingClientRect(), dw = R % 2 ? h0 : w0, dh = R % 2 ? w0 : h0, s = Math.min((r.width - 40) / dw, (r.height - 40) / dh);
-      W2 = Math.round(dw * s); H2 = Math.round(dh * s);
-      /* v275: دقة الشاشة الحقيقية (الآيفون ٣×) حتى الصورة بالمحرر واضحة */
-      const k = Math.max(1, Math.min(3, W.devicePixelRatio || 1, Math.max(dw, dh) / Math.max(W2, H2, 1)));
-      cv.width = Math.round(W2 * k); cv.height = Math.round(H2 * k); cv.style.width = W2 + "px"; cv.style.height = H2 + "px";
-      const x = cv.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.imageSmoothingQuality = "high"; x.clearRect(0, 0, cv.width, cv.height); x.setTransform(k, 0, 0, k, 0, 0); x.translate(W2 / 2, H2 / 2); x.rotate(R * Math.PI / 2); x.drawImage(it.bm, -w0 * s / 2, -h0 * s / 2, w0 * s, h0 * s); x.setTransform(1, 0, 0, 1, 0, 0);
-      sv.setAttribute("width", W2); sv.setAttribute("height", H2); sv.style.width = W2 + "px"; sv.style.height = H2 + "px"; draw();
+    const cv = el.querySelector(".ar-ci>canvas"), sv = el.querySelector(".ar-ci>svg"), box = el.querySelector(".ar-cs"), inner = el.querySelector(".ar-ci");
+    const [w0, h0] = dims(it.bm); let R = ((it.rot || 0) % 4 + 4) % 4, Qd = rotQ(it.q, R), W2 = 0, H2 = 0, S0 = 1, Z = 1, TX = 0, TY = 0, PT = 0;
+    const paint = () => {
+      const dw = R % 2 ? h0 : w0, dh = R % 2 ? w0 : h0;
+      /* دقة اللوحة = حجمها على الشاشة × دقة الشاشة × التكبير، بدون ما تتجاوز دقة الصورة الأصلية */
+      const k = Math.max(1, Math.min((W.devicePixelRatio || 1) * Z, Math.max(dw, dh) / Math.max(W2, H2, 1), 4096 / Math.max(W2, H2, 1)));
+      cv.width = Math.round(W2 * k); cv.height = Math.round(H2 * k);
+      const x = cv.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.imageSmoothingQuality = "high"; x.clearRect(0, 0, cv.width, cv.height); x.setTransform(k, 0, 0, k, 0, 0); x.translate(W2 / 2, H2 / 2); x.rotate(R * Math.PI / 2); x.drawImage(it.bm, -w0 * S0 / 2, -h0 * S0 / 2, w0 * S0, h0 * S0); x.setTransform(1, 0, 0, 1, 0, 0);
     };
-    const draw = () => { const P = Qd.map(([x, y]) => [x * W2, y * H2]); sv.innerHTML = `<path d="M0 0H${W2}V${H2}H0Z M${P.map(p => p.join(" ")).join(" L")}Z" style="fill:rgba(0,0,0,.5);fill-rule:evenodd;stroke:none"/><polygon points="${P.map(p => p.join(",")).join(" ")}" style="fill:none;stroke:#2bd17e;stroke-width:2"/>${P.map((p, k) => `<circle data-k="${k}" cx="${p[0]}" cy="${p[1]}" r="16" fill="rgba(43,209,126,.35)" stroke="#fff" stroke-width="2"/>`).join("")}`; };
-    let drag = -1;
-    sv.addEventListener("pointerdown", e => { const r = sv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = 1e9; Qd.forEach(([qx, qy], k) => { const d = Math.hypot(qx * W2 - x, qy * H2 - y); if (d < best) { best = d; drag = k; } }); if (best > 60) drag = -1; else sv.setPointerCapture(e.pointerId); });
-    sv.addEventListener("pointermove", e => { if (drag < 0) return; const r = sv.getBoundingClientRect(); Qd[drag] = [Math.min(1, Math.max(0, (e.clientX - r.left) / W2)), Math.min(1, Math.max(0, (e.clientY - r.top) / H2))]; draw(); });
-    sv.addEventListener("pointerup", () => drag = -1);
+    const lay = () => {
+      const r = box.getBoundingClientRect(), dw = R % 2 ? h0 : w0, dh = R % 2 ? w0 : h0; S0 = Math.min((r.width - 40) / dw, (r.height - 40) / dh);
+      W2 = Math.round(dw * S0); H2 = Math.round(dh * S0); Z = 1; TX = TY = 0;
+      inner.style.width = W2 + "px"; inner.style.height = H2 + "px"; cv.style.width = W2 + "px"; cv.style.height = H2 + "px";
+      sv.setAttribute("width", W2); sv.setAttribute("height", H2); sv.style.width = W2 + "px"; sv.style.height = H2 + "px"; paint(); tfm(); draw();
+    };
+    const tfm = () => { inner.style.transform = `translate(${TX}px,${TY}px) scale(${Z})`; clearTimeout(PT); PT = setTimeout(() => { paint(); draw(); }, 220); };
+    const draw = () => { const P = Qd.map(([x, y]) => [x * W2, y * H2]), rr = 16 / Z, sw = 2 / Z; sv.innerHTML = `<path d="M0 0H${W2}V${H2}H0Z M${P.map(p => p.join(" ")).join(" L")}Z" style="fill:rgba(0,0,0,.5);fill-rule:evenodd;stroke:none"/><polygon points="${P.map(p => p.join(",")).join(" ")}" style="fill:none;stroke:#2bd17e;stroke-width:${sw}"/>${P.map((p, k) => `<circle data-k="${k}" cx="${p[0]}" cy="${p[1]}" r="${rr}" fill="rgba(43,209,126,.35)" stroke="#fff" stroke-width="${sw}"/>`).join("")}`; };
+    const zoomAt = (z2, cx, cy) => { z2 = Math.min(10, Math.max(1, z2)); const r = box.getBoundingClientRect(), px = cx - r.left - r.width / 2, py = cy - r.top - r.height / 2; TX = px - (px - TX) * z2 / Z; TY = py - (py - TY) * z2 / Z; Z = z2; if (Z == 1) TX = TY = 0; tfm(); draw(); };
+    const PP = new Map(); let drag = -1, pan = null, pin = null;
+    const near = (cx, cy) => { const r = sv.getBoundingClientRect(); let best = 1e9, k0 = -1; Qd.forEach(([qx, qy], k) => { const d = Math.hypot(r.left + qx * r.width - cx, r.top + qy * r.height - cy); if (d < best) { best = d; k0 = k; } }); return best <= 44 ? k0 : -1; };
+    box.addEventListener("pointerdown", e => {
+      if (e.target.closest(".ar-cz")) return;
+      PP.set(e.pointerId, [e.clientX, e.clientY]); try { box.setPointerCapture(e.pointerId); } catch (x) { }
+      if (PP.size == 1) { drag = near(e.clientX, e.clientY); pan = drag < 0 ? { x: TX, y: TY, cx: e.clientX, cy: e.clientY } : null; }
+      else if (PP.size == 2) { drag = -1; pan = null; const [a, b] = [...PP.values()]; pin = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, z: Z }; }
+    });
+    box.addEventListener("pointermove", e => {
+      if (!PP.has(e.pointerId)) return; PP.set(e.pointerId, [e.clientX, e.clientY]);
+      if (PP.size >= 2 && pin) { const [a, b] = [...PP.values()]; zoomAt(pin.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pin.d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); return; }
+      if (drag >= 0) { const r = sv.getBoundingClientRect(); Qd[drag] = [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]; draw(); }
+      else if (pan && Z > 1) { TX = pan.x + e.clientX - pan.cx; TY = pan.y + e.clientY - pan.cy; inner.style.transform = `translate(${TX}px,${TY}px) scale(${Z})`; }
+    });
+    const up = e => { PP.delete(e.pointerId); if (PP.size < 2) pin = null; if (!PP.size) { drag = -1; pan = null; } };
+    box.addEventListener("pointerup", up); box.addEventListener("pointercancel", up);
+    box.addEventListener("wheel", e => { e.preventDefault(); zoomAt(Z * (e.deltaY < 0 ? 1.2 : 1 / 1.2), e.clientX, e.clientY); }, { passive: false });
+    box.addEventListener("dblclick", e => { if (near(e.clientX, e.clientY) >= 0) return; zoomAt(Z > 1.5 ? 1 : 2.5, e.clientX, e.clientY); });
     el.addEventListener("click", async e => {
-      const b = e.target.closest("[data-c]"); if (!b) return; const c = b.dataset.c;
+      const b = e.target.closest("[data-c]"); if (!b) return; const c = b.dataset.c, r = box.getBoundingClientRect();
       if (c == "x") el.remove();
+      else if (c == "zi" || c == "zo") zoomAt(Z * (c == "zi" ? 1.5 : 1 / 1.5), r.left + r.width / 2, r.top + r.height / 2);
+      else if (c == "zf") { Z = 1; TX = TY = 0; tfm(); draw(); }
       else if (c == "rr" || c == "rl") { const k = c == "rr" ? 1 : 3; R = (R + k) % 4; Qd = rotQ(Qd, k); lay(); }
       else if (c == "auto") { const d = detect(it.bm); Qd = rotQ(d.q, R); draw(); }
       else if (c == "full") { Qd = rotQ([[0, 0], [1, 0], [1, 1], [0, 1]], R); draw(); }
@@ -995,7 +1034,7 @@
 .ar-uc .tools{margin:4px 0 0;gap:4px;flex-wrap:wrap}
 .ar-uf{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card,#fff);border-top:1px solid var(--line,#dde2e6)}
 .ar-cs{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;min-height:0}
-.ar-cs canvas{display:block}.ar-cs>svg{position:absolute;touch-action:none;cursor:crosshair}
+.ar-cs canvas{display:block}.ar-cs{touch-action:none}.ar-ci{position:relative;flex:none;transform-origin:center}.ar-ci>svg{position:absolute;left:0;top:0}.ar-cz{position:absolute;bottom:12px;left:12px;display:flex;gap:6px;z-index:2}#ar238c .ar-cz .btn{background:#1e2125;color:#eee;border-color:#555}.ar-cs>svg{position:absolute;touch-action:none;cursor:crosshair}
 #ar238u svg.ic,#ar238c svg.ic,#ar238v svg.ic{width:18px;height:18px;flex:none}
 #ar238c .ar-uh .btn{color:#eee;border-color:#555;background:transparent}#ar238c .ar-uh .btn[data-c=ok]{background:#1f7a5a;border-color:#1f7a5a;color:#fff}
 .ar-nt textarea{min-height:0;height:62px;resize:vertical}
