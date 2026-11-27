@@ -49,6 +49,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        registerBack();
         Window w = getWindow();
         w.setStatusBarColor(Color.parseColor("#0c362f"));
         web = new WebView(this);
@@ -374,7 +375,17 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    public void onBackPressed() {
+    public void onBackPressed() { handleBack(); }
+
+    // أندرويد ١٦ (targetSdk 36 بنسخة المتجر): زر الرجوع ما ينادي onBackPressed — نفس السلوك عبر OnBackInvokedCallback
+    private void registerBack() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
+        }
+    }
+
+    private void handleBack() {
         if (web.canGoBack()) web.goBack();
         else new AlertDialog.Builder(this)
             .setMessage("هل تريد الخروج من التطبيق؟")
