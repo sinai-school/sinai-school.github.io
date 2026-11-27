@@ -66,40 +66,60 @@ def page(body, m='14,12,8,12,0,0'):
 
 
 B = 'border:.9pt solid #000;vertical-align:middle;padding:1pt 2pt'
-CSS = '''<style>
-.dxw .ex7h{position:relative;width:100%;}
-.dxw .ex7h .bx{position:absolute}
-.dxw .ex7h .bx .in{position:absolute;inset:0;padding:7pt 22pt 6pt 14pt;display:flex;flex-direction:column;justify-content:center;gap:1pt}
-.dxw .ex7h .bx .in .p{text-align:right;font-size:10.5pt;font-weight:700;line-height:1.3;white-space:nowrap;min-height:0}
-.dxw .ex7h .bx .in .p.w{white-space:normal}
-.dxw .ex7h .bx .p b{font-weight:700}
+BH = 'border:.9pt solid #000;vertical-align:middle;padding:0'
+CSS = """<style>
+.dxw .ex7h{display:flex;align-items:flex-start;justify-content:space-between;width:812pt;margin-inline:auto}
+.dxw .ex7h .bx{position:relative;flex:0 0 auto}
+.dxw .ex7h .in{position:absolute;inset:0;padding:7pt 22pt 6pt 14pt;display:flex;flex-direction:column;justify-content:center;gap:2pt;overflow:hidden}
+.dxw .ex7h .in .p{text-align:right;font-size:10.5pt;font-weight:700;line-height:1.3;white-space:nowrap;min-height:0}
+.dxw .ex7h .in .p.w{white-space:normal}
+.dxw .ex7h .md{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;padding:0 4pt}
+.dxw .ex7h .ln7{width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.dxw .ex7h .ln7 .p{text-align:center;font-weight:700;white-space:nowrap;min-height:0;line-height:1.2}
 .dxw .ex7 td .p{min-height:0}
+.dxw .ex7 .c7{display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;width:100%;padding:1pt 1.5pt}
+.dxw .ex7 .c7 .p{white-space:normal;line-height:1.15}
+.dxw .ex7 .c7 .vtu{height:100%;max-height:none;margin:0 auto}
 .dxw .ex7 tr.d td .p{text-align:center;font-size:10.5pt;line-height:1.1;font-weight:700}
 .dxw .ex7 tr.d td.nm .p{text-align:right;font-size:11pt;padding-inline-start:2pt}
 .dxw .ex7n .p{min-height:0}
-</style>'''
+</style>"""
+
+
+def C(inner, h):
+    """محتوى خانة رأس الجدول بارتفاع محدد (حتى يلتف النص ويصغر داخلها — data-fit)."""
+    return f'<div class="c7" data-fit="1" style="height:{h}pt">{inner}</div>'
+
+
+def box(w, h, flip, inner, pad=None, gap=None, mt=0):
+    st = (f'padding:{pad};' if pad else '') + (f'gap:{gap};' if gap else '')
+    return (f'<div class="bx" style="width:{w}pt;height:{h}pt;margin-top:{mt}pt">' + scroll(w, h, flip)
+            + f'<div class="in" data-fit="1"{(" style=\"%s\"" % st) if st else ""}>{inner}</div></div>')
+
+
+def line(txt, fs, h, mt=0):
+    return f'<div class="ln7" data-fit="1" style="height:{h}pt;margin-top:{mt}pt"><div class="p" dir="rtl" style="font-size:{fs}pt"><span>{txt}</span></div></div>'
 
 
 def header_s():
-    # العلمي: صندوق يمين، شريط العنوان بالوسط، صندوق يسار
-    h = '<div class="ex7h" style="height:80pt">'
-    # يمين
-    h += '<div class="bx" style="right:0;top:2pt;width:284pt;height:62pt">' + scroll(284, 62) + '<div class="in">'
-    h += '<div class="p" dir="rtl">المديرية العامة للتربية في محافظة بغداد: <span data-f="dir"></span></div>'
-    h += '<div class="p" dir="rtl">اسم المدرسة: <span data-f="sch"></span></div>'
-    h += '<div class="p" dir="rtl">رمز المدرسة: <span data-f="code"></span></div></div></div>'
-    # يسار
-    h += '<div class="bx" style="left:0;top:4pt;width:190pt;height:60pt">' + scroll(190, 60, True) + '<div class="in" style="padding:7pt 20pt 6pt 22pt;gap:3pt">'
-    h += '<div class="p w" dir="rtl">موقع المدرسة : <span data-f="loc"></span></div>'
-    h += '<div class="p" dir="rtl">موبايل مدير المدرسة : <span data-f="mob"></span></div></div></div>'
-    # الوسط
-    bw, bh, tl = 262, 26, 34
-    W = bw + 2 * tl
-    h += f'<div class="bx" style="left:{190 + (812 - 190 - 284 - W) / 2}pt;top:0;width:{W}pt;height:40pt">' + banner(bw, bh, tl)
-    h += f'<div style="position:absolute;left:{tl}pt;width:{bw}pt;top:3pt;height:{bh}pt;display:flex;align-items:center;justify-content:center">'
-    h += '<div class="p" dir="rtl" style="text-align:center;font-size:15pt;font-weight:700;white-space:nowrap">استمارة الفاحصين والمدققين للدراسة الإعدادية</div></div></div>'
-    h += '<div class="bx" style="left:190pt;right:284pt;top:41pt;text-align:center"><div class="p" dir="rtl" style="text-align:center;font-size:12pt;font-weight:700">للعام الدراسي ٢٠٢٦‏/‏٢٠٢٧</div></div>'
-    h += '<div class="bx" style="left:190pt;right:284pt;top:57pt;text-align:center"><div class="p" dir="rtl" style="text-align:center;font-size:17pt;font-weight:700">الفرع العلمي</div></div>'
+    RW, LW = 268, 188
+    MW = 812 - RW - LW            # عرض الوسط
+    h = '<div class="ex7h" style="height:84pt">'
+    h += box(RW, 62, False,
+             '<div class="p" dir="rtl">المديرية العامة للتربية في محافظة بغداد: <span data-f="dir"></span></div>'
+             '<div class="p" dir="rtl">اسم المدرسة: <span data-f="sch"></span></div>'
+             '<div class="p" dir="rtl">رمز المدرسة: <span data-f="code"></span></div>', mt=2)
+    # الوسط: شريط العنوان ثم العام ثم الفرع
+    tl = 28; bw = MW - 2 * tl - 10; bh = 27
+    h += '<div class="md">'
+    h += f'<div style="position:relative;width:{bw + 2 * tl}pt;height:{bh + 13}pt">' + banner(bw, bh, tl)
+    h += f'<div class="ln7" data-fit="1" style="position:absolute;left:{tl + 5}pt;width:{bw - 10}pt;top:4pt;height:{bh - 2}pt"><div class="p" dir="rtl" style="font-size:15pt"><span>استمارة الفاحصين والمدققين للدراسة الإعدادية</span></div></div></div>'
+    h += line('للعام الدراسي ٢٠٢٦‏/‏٢٠٢٧', 12, 17)
+    h += line('الفرع العلمي', 17, 26)
+    h += '</div>'
+    h += box(LW, 60, True,
+             '<div class="p w" dir="rtl">موقع المدرسة : <span data-f="loc"></span></div>'
+             '<div class="p" dir="rtl">موبايل مدير المدرسة : <span data-f="mob"></span></div>', pad='7pt 20pt 6pt 22pt', gap='3pt', mt=4)
     h += '</div>'
     return h
 
@@ -109,28 +129,30 @@ def table_s(rows=10):
     cw = [146, 43, 58, 43, 43, 28, 28, 66, 50, 51, 58, 45, 50, 55, 50]
     k = 812 / sum(cw); cw = [round(x * k, 1) for x in cw]
     cg = '<colgroup>' + ''.join(f'<col style="width:{x}pt">' for x in cw) + '</colgroup>'
+    R = [38, 18, 58]; T = sum(R); r12 = R[0] + R[1]
     r1 = ''.join([
-        td(H('اسم المدرس الثلاثي', 13) + H('يسجل جميع مدرسي الصف', 11, False) + H('السادس والخامس', 11, False), B, rs=3),
-        td(H('الجنس', 11), B, rs=3),
-        td(H('الاختصاص', 11) + H('الدقيق', 11), B, rs=3),
-        td(H('المواليد', 11), B, rs=3),
-        td(V('عدد سنوات الخدمة يكتب العدد', 10), B, rs=3),
-        td(H('نوع', 11) + H('التعيين', 11), B, rs=2, cs=2),
-        td(H('عنوان', 11) + H('السكن', 11) + H('اسم المنطقة', 10.5, False) + H('أو الحي', 10.5, False), B, rs=3),
-        td(V('المواد التي يدرسها في الصف الخامس', 10), B, rs=3),
-        td(V('المواد التي يدرسها في الصف السادس', 10), B, rs=3),
-        td(V('كم مرة شارك بفحص الإعدادي يكتب عدد المرات', 10), B, rs=3),
-        td(H('توقيع', 11) + H('المدرس', 11), B, rs=3),
-        td(H('رأي مدير', 10.5) + H('المدرسة', 10.5), B),
-        td(H('رأي', 10) + H('الاختصاصي', 10) + H('التربوي', 10), B),
-        td(f'<div class="vtu">{P("الملاحظات", "text-align:center;font-size:14pt;font-weight:700")}</div>', B, rs=3),
+        td(C(H('اسم المدرس الثلاثي', 13) + H('يسجل جميع مدرسي الصف', 11, False) + H('السادس والخامس', 11, False), T), BH, rs=3),
+        td(C(H('الجنس', 11), T), BH, rs=3),
+        td(C(H('الاختصاص', 11) + H('الدقيق', 11), T), BH, rs=3),
+        td(C(H('المواليد', 11), T), BH, rs=3),
+        td(C(V('عدد سنوات الخدمة يكتب العدد', 10), T), BH, rs=3),
+        td(C(H('نوع', 11) + H('التعيين', 11), r12), BH, rs=2, cs=2),
+        td(C(H('عنوان', 11) + H('السكن', 11) + H('اسم المنطقة', 10.5, False) + H('أو الحي', 10.5, False), T), BH, rs=3),
+        td(C(V('المواد التي يدرسها في الصف الخامس', 10), T), BH, rs=3),
+        td(C(V('المواد التي يدرسها في الصف السادس', 10), T), BH, rs=3),
+        td(C(V('كم مرة شارك بفحص الإعدادي يكتب عدد المرات', 10), T), BH, rs=3),
+        td(C(H('توقيع', 11) + H('المدرس', 11), T), BH, rs=3),
+        td(C(H('رأي مدير', 10.5) + H('المدرسة', 10.5), R[0]), BH),
+        td(C(H('رأي', 10) + H('الاختصاصي', 10) + H('التربوي', 10), R[0]), BH),
+        td(C(f'<div class="vtu">{P("الملاحظات", "text-align:center;font-size:14pt;font-weight:700")}</div>', T), BH, rs=3),
     ])
-    r2 = td(H('هل يصلح', 10.5, False) + H('أن يكون', 10.5, False) + H('فاحصا', 10.5, False), B, rs=2) + td(H('هل يصلح', 10.5, False) + H('أن يكون', 10.5, False) + H('فاحصا', 10.5, False), B, rs=2)
-    r3 = td(V('دائم', 12), B) + td(V('عقد', 12), B)
+    q = H('هل يصلح', 10.5, False) + H('أن يكون', 10.5, False) + H('فاحصا', 10.5, False)
+    r2 = td(C(q, R[1] + R[2]), BH, rs=2) + td(C(q, R[1] + R[2]), BH, rs=2)
+    r3 = td(C(V('دائم', 12), R[2]), BH) + td(C(V('عقد', 12), R[2]), BH)
     t = f'<table class="t ex7" dir="rtl" style="border-collapse:collapse;table-layout:fixed;width:812pt;margin-inline:auto;border:1.4pt solid #000">{cg}'
-    t += f'<tr class="th" style="height:36pt" data-h="36">{r1}</tr><tr class="th" style="height:16pt" data-h="16">{r2}</tr><tr class="th" style="height:56pt" data-h="56">{r3}</tr>'
+    t += ''.join(f'<tr class="th" style="height:{h}pt" data-h="{h}">{r}</tr>' for h, r in zip(R, (r1, r2, r3)))
     row = ''.join(td(P(''), B, cls='nm' if i == 0 else '') for i in range(15))
-    t += ''.join(f'<tr class="d" style="height:25.5pt" data-h="25.5">{row}</tr>' for _ in range(rows))
+    t += ''.join(f'<tr class="d" style="height:25pt" data-h="25">{row}</tr>' for _ in range(rows))
     return t + '</table>'
 
 
@@ -151,15 +173,18 @@ def notes_s():
 
 
 def header_a():
-    h = '<div class="ex7h" style="height:62pt">'
-    h += '<div class="bx" style="right:0;top:0;width:290pt;height:58pt">' + scroll(290, 58) + '<div class="in" style="gap:9pt">'
-    h += '<div class="p" dir="rtl">المديرية العامة للتربية في محافظة : <span data-f="dir"></span></div>'
-    h += '<div class="p" dir="rtl" style="display:flex;justify-content:space-between"><span>اسم المدرسة : <span data-f="sch"></span></span><span style="padding-inline-start:8pt">رمز المدرسة: <span data-f="code"></span></span></div></div></div>'
-    h += '<div class="bx" style="left:0;top:0;width:192pt;height:56pt">' + scroll(192, 56, True) + '<div class="in" style="padding:6pt 20pt 6pt 20pt;gap:2pt">'
-    h += '<div class="p w" dir="rtl">موقع المدرسة : <span data-f="loc"></span></div>'
-    h += '<div class="p" dir="rtl">موبايل مدير المدرسة : <span data-f="mob"></span></div></div></div>'
-    h += '<div class="bx" style="left:196pt;right:294pt;top:6pt"><div class="p" dir="rtl" style="text-align:center;font-size:13.5pt;font-weight:700;white-space:nowrap">استمارة الفاحصين والمدققين للدراسة الإعدادية / الفرع الادبي</div></div>'
-    h += '<div class="bx" style="left:196pt;right:294pt;top:32pt"><div class="p" dir="rtl" style="text-align:center;font-size:15pt;font-weight:700">للعام الدراسي ٢٠٢٦‏/‏٢٠٢٧</div></div>'
+    RW, LW = 276, 188
+    h = '<div class="ex7h" style="height:64pt">'
+    h += box(RW, 58, False,
+             '<div class="p" dir="rtl">المديرية العامة للتربية في محافظة : <span data-f="dir"></span></div>'
+             '<div class="p" dir="rtl" style="display:flex;justify-content:space-between"><span>اسم المدرسة : <span data-f="sch"></span></span><span style="padding-inline-start:8pt">رمز المدرسة: <span data-f="code"></span></span></div>', gap='9pt')
+    h += '<div class="md">'
+    h += line('استمارة الفاحصين والمدققين للدراسة الإعدادية / الفرع الادبي', 13.5, 24, mt=4)
+    h += line('للعام الدراسي ٢٠٢٦‏/‏٢٠٢٧', 15, 26, mt=2)
+    h += '</div>'
+    h += box(LW, 56, True,
+             '<div class="p w" dir="rtl">موقع المدرسة : <span data-f="loc"></span></div>'
+             '<div class="p" dir="rtl">موبايل مدير المدرسة : <span data-f="mob"></span></div>', pad='6pt 20pt 6pt 20pt', gap='2pt')
     h += '</div>'
     return h
 
@@ -172,27 +197,28 @@ def table_a(rows=12):
     cw = [250, 93, 68, 67, 80, 70, 67, 70, 71, 69, 70, 87, 83, 88]
     k = 812 / sum(cw); cw = [round(x * k, 1) for x in cw]
     cg = '<colgroup>' + ''.join(f'<col style="width:{x}pt">' for x in cw) + '</colgroup>'
-    b = B + f';background:{BL}'
+    b = BH + f';background:{BL}'
+    R = [30, 20, 48]; T = sum(R)
     r1 = ''.join([
-        td(H('اسم المدرس الثلاثي', 11.5, False), b, rs=3),
-        td(H('الاختصاص', 11, False) + H('الدقيق', 11, False), b, rs=3),
-        td(H('المواليد', 11, False), b, rs=3),
-        td(V('عدد سنوات الخدمة يكتب العدد', 10), b, rs=3),
-        td(H('عنوان', 10.5, False) + H('السكن', 10.5, False), b),
-        td(V('المواد التي يدرسها في الخامس العلمي', 9.5), b, rs=3),
-        td(V('المواد التي يدرسها في الخامس الأدبي', 9.5), b, rs=3),
-        td(V('المواد التي يدرسها في السادس العلمي', 9.5), b, rs=3),
-        td(V('المواد التي يدرسها في السادس الأدبي', 9.5), b, rs=3),
-        td(V('كم مرة شارك بالفحص يكتب عدد المرات', 9.5), b, rs=3),
-        td(H('هل', 10, False) + H('يرغب', 10, False) + H('بالفحص', 10, False) + H('والتدقيق', 10, False) + H('تكتب', 10, False) + H('كلمة نعم', 10, False) + H('او كلا', 10, False), b, rs=3),
-        td(H('توقيع', 11, False) + H('المدرس', 11, False), b, rs=3),
-        td(H('رأي مدير', 11, False) + H('المدرسة', 11, False), b, rs=2),
-        td(H('ملاك دائم ام', 10.5, False) + H('عقد', 10.5, False), b, rs=3),
+        td(C(H('اسم المدرس الثلاثي', 11.5, False), T), b, rs=3),
+        td(C(H('الاختصاص', 11, False) + H('الدقيق', 11, False), T), b, rs=3),
+        td(C(H('المواليد', 11, False), T), b, rs=3),
+        td(C(V('عدد سنوات الخدمة يكتب العدد', 10), T), b, rs=3),
+        td(C(H('عنوان', 10.5, False) + H('السكن', 10.5, False), R[0]), b),
+        td(C(V('المواد التي يدرسها في الخامس العلمي', 9.5), T), b, rs=3),
+        td(C(V('المواد التي يدرسها في الخامس الأدبي', 9.5), T), b, rs=3),
+        td(C(V('المواد التي يدرسها في السادس العلمي', 9.5), T), b, rs=3),
+        td(C(V('المواد التي يدرسها في السادس الأدبي', 9.5), T), b, rs=3),
+        td(C(V('كم مرة شارك بالفحص يكتب عدد المرات', 9.5), T), b, rs=3),
+        td(C(H('هل', 10, False) + H('يرغب', 10, False) + H('بالفحص', 10, False) + H('والتدقيق', 10, False) + H('تكتب', 10, False) + H('كلمة نعم', 10, False) + H('او كلا', 10, False), T), b, rs=3),
+        td(C(H('توقيع', 11, False) + H('المدرس', 11, False), T), b, rs=3),
+        td(C(H('رأي مدير', 11, False) + H('المدرسة', 11, False), R[0] + R[1]), b, rs=2),
+        td(C(H('ملاك دائم ام', 10.5, False) + H('عقد', 10.5, False), T), b, rs=3),
     ])
-    r2 = td(H('اسم', 10.5, False) + H('المنطقة', 10.5, False) + H('أو الحي', 10.5, False), b, rs=2)
-    r3 = td(H('هل يصلح', 10.5, False) + H('أن يكون', 10.5, False) + H('فاحصا', 10.5, False), b)
+    r2 = td(C(H('اسم', 10.5, False) + H('المنطقة', 10.5, False) + H('أو الحي', 10.5, False), R[1] + R[2]), b, rs=2)
+    r3 = td(C(H('هل يصلح', 10.5, False) + H('أن يكون', 10.5, False) + H('فاحصا', 10.5, False), R[2]), b)
     t = f'<table class="t ex7" dir="rtl" style="border-collapse:collapse;table-layout:fixed;width:812pt;margin-inline:auto;border:1.2pt solid #000">{cg}'
-    t += f'<tr class="th" style="height:28pt" data-h="28">{r1}</tr><tr class="th" style="height:20pt" data-h="20">{r2}</tr><tr class="th" style="height:46pt" data-h="46">{r3}</tr>'
+    t += ''.join(f'<tr class="th" style="height:{h}pt" data-h="{h}">{r}</tr>' for h, r in zip(R, (r1, r2, r3)))
     row = ''.join(td(P(''), B + (f';background:{YL}' if i == 0 else ''), cls='nm' if i == 0 else '') for i in range(14))
     t += ''.join(f'<tr class="d" style="height:25pt" data-h="25">{row}</tr>' for _ in range(rows))
     return t + '</table>'

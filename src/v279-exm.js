@@ -94,10 +94,34 @@
     });
   }
 
+  /* v279g: كل خانة رأس/صندوق بارتفاع وعرض محددين (data-fit): يصغر خطها لحد ما يدخل النص كله — مهما كان خط الجهاز */
+  function over(el) {
+    const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+    if (!r.width || !r.height) return false;
+    const L = r.left + parseFloat(cs.paddingLeft) - .8, Rr = r.right - parseFloat(cs.paddingRight) + .8,
+      T = r.top + parseFloat(cs.paddingTop) - .8, Bb = r.bottom - parseFloat(cs.paddingBottom) + .8;
+    for (const e of el.querySelectorAll("span,.vtu")) {
+      if (!e.textContent.trim()) continue;
+      for (const q of e.getClientRects()) if (q.width && (q.left < L || q.right > Rr || q.top < T || q.bottom > Bb)) return true;
+    }
+    return false;
+  }
+  function fit7(host) {
+    host.querySelectorAll("[data-fit]").forEach(el => {
+      for (let j = 0; j < 22 && over(el); j++)
+        el.querySelectorAll(".p").forEach(p => { const f = parseFloat(getComputedStyle(p).fontSize); p.style.fontSize = (f * .95) + "px"; });
+    });
+  }
+  async function fillA(host, lit) {
+    fill(host, lit);
+    if (document.fonts) { try { await document.fonts.ready; } catch (e) { } }
+    try { fit7(host); } catch (e) { }
+  }
+
   function reg() {
     if (typeof FXR == "undefined" || typeof DXF == "undefined" || typeof FSD == "undefined") return false;
-    FXR.f_exs7 = { t: "استمارة الفاحصين والمدققين — الفرع العلمي", src: "f_exs7", g: "forms", d: "نموذج ٢٠٢٦‏-‏٢٠٢٧ طبق الأصل — مدرسو مواد الوزاري بالخامس والسادس العلمي", fill: h => fill(h, 0) };
-    FXR.f_exa7 = { t: "استمارة الفاحصين والمدققين — الفرع الأدبي", src: "f_exa7", g: "forms", d: "نموذج ٢٠٢٦‏-‏٢٠٢٧ طبق الأصل — كل مدرسي الخامس والسادس من الجدول والملاك", fill: h => fill(h, 1) };
+    FXR.f_exs7 = { t: "استمارة الفاحصين والمدققين — الفرع العلمي", src: "f_exs7", g: "forms", d: "نموذج ٢٠٢٦‏-‏٢٠٢٧ طبق الأصل — مدرسو مواد الوزاري بالخامس والسادس العلمي", fill: h => fillA(h, 0) };
+    FXR.f_exa7 = { t: "استمارة الفاحصين والمدققين — الفرع الأدبي", src: "f_exa7", g: "forms", d: "نموذج ٢٠٢٦‏-‏٢٠٢٧ طبق الأصل — كل مدرسي الخامس والسادس من الجدول والملاك", fill: h => fillA(h, 1) };
     delete FXR.f_exs; delete FXR.f_exa;
     return true;
   }
