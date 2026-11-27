@@ -14,23 +14,31 @@
   const rk = sj => { const s = String(sj || ""); const i = ORD.findIndex(r => r.test(s)); return i < 0 ? 50 : i; };
   const SHARED = /اسلام|إسلام|قرآن|عربي|العربية|انكليز|إنكليز|انجليز|إنجليز/;
   const g56 = si => /الخامس|السادس/.test(FSD.gOf(si));
+  /* v279d (طلب المستخدم): مواد الوزاري فقط — العلمي: إسلامية، عربي، إنكليزي، رياضيات، فيزياء، كيمياء، أحياء؛
+     الأدبي: إسلامية، عربي، إنكليزي، رياضيات، تاريخ، جغرافية، اقتصاد. الفنية والرياضة والكردية والفلسفة وعلم النفس والحاسوب… ما تنذكر،
+     والمدرس اللي ما عنده مادة وزارية بالخامس/السادس ما ينكتب. */
+  const MSCI = /اسلام|إسلام|قرآن|عربي|العربية|انكليز|إنكليز|انجليز|إنجليز|رياضيات|فيزي|كيمي|احياء|أحياء/;
+  const MLIT = /اسلام|إسلام|قرآن|عربي|العربية|انكليز|إنكليز|انجليز|إنجليز|رياضيات|تاريخ|جغراف|اقتصاد/;
+  const sjT = sj => String(sj) + " " + FSD.sjName(sj);
+  const isMin = (sj, b) => !/كردي|كوردي|فني|رياضة|رياضية|بدني|حاسوب|حاسب|فلسف|علم النفس|اجتماع|وطنية|سلوك/.test(sjT(sj)) && (/علمي/.test(b) ? MSCI : MLIT).test(sjT(sj));
+  const minU = u => u.secs.some(si => g56(si) && isMin(u.sj, FSD.bOf(si)));
 
   function list(lit) {
     const out = [];
     (typeof T != "undefined" ? T : []).forEach((n, ti) => {
       if (!n) return;
-      const us = U.filter(u => u.t == ti && u.secs.some(g56));
+      const us = U.filter(u => u.t == ti && minU(u));
       if (!us.length) return;
       /* v279c (طلب المستخدم): بس المدرسون الموجودون حالياً بسجل الملاك — المنقول/المتقاعد/المستقيل/المتوفى/المفصول وغير الموجود بالملاك ما ينكتب */
       const live = STF.filter(x => x && x.name && sameName(x.name, n));
       const f = live.find(x => !/منقول|نقل|متقاعد|مستقيل|متوفى|مفصول/.test(x.status || ""));
       if (!f) return;
       if (out.some(o => o.f === f || sameName(o.f.name, f.name))) return;
-      const sjAll = [...new Set(us.filter(u => u.secs.some(g56)).map(u => u.sj))];
+      const sjAll = [...new Set(us.map(u => u.sj))];
       if (!lit) {
-        const sci = [...new Set(us.filter(u => u.secs.some(si => g56(si) && /علمي/.test(FSD.bOf(si)))).map(u => u.sj))];
+        const sci = [...new Set(us.filter(u => u.secs.some(si => g56(si) && /علمي/.test(FSD.bOf(si)) && isMin(u.sj, FSD.bOf(si)))).map(u => u.sj))];
         if (!sci.length) return;
-        if (sci.every(sj => SHARED.test(String(sj) + " " + FSD.sjName(sj)))) return;
+        if (sci.every(sj => SHARED.test(sjT(sj)))) return;
       }
       const ord = Math.min(...sjAll.map(sj => rk(String(sj) + " " + FSD.sjName(sj))));
       out.push({ f, ord, o2: +f.ord || 999 });
@@ -39,7 +47,7 @@
   }
   W.ex279List = list;
 
-  const take = (f, g, b) => FSD.subjIn(f, g, b).map(FSD.sjName).join(" + ");
+  const take = (f, g, b) => FSD.subjIn(f, g, b).filter(sj => isMin(sj, b)).map(FSD.sjName).join(" + ");
   const area = f => { const a = String(f.address || "").split(/[–\-،,\/]/).map(x => x.trim()).filter(Boolean); return a[2] || a[1] || a[0] || ""; };
   const isC = f => /عقد/.test(f.type || "");
   const known = f => !!(f.appoint || f.type || f.birth);
