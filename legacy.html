@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v279d-11280013";
+<script>window.APP_VER = "2k7v279e-11280018";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -23012,8 +23012,6 @@ function fxExaminers(host, o, lit) {
   DXF.rep(host, /07703982020/g, FSD.prinPhone());
   DXF.rep(host, /(تاريخ مل[ئء]ي? الاستمارة\s*)[\d\s\/]+/, "$1" + dxToday());
 }
-FXR.f_exa = { t: "استمارة الفاحصين والمدققين — الأدبي", src: "f_exa", g: "forms", d: "كل مدرسي الخامس والسادس حسب النموذج بالضبط", fill: (h, o) => fxExaminers(h, o, 1) };
-FXR.f_exs = { t: "استمارة الفاحصين والمدققين — العلمي", src: "f_exs", g: "forms", d: "كل مدرسي الخامس والسادس حسب النموذج بالضبط", fill: (h, o) => fxExaminers(h, o, 0) };
 FXR.f_mrk = {
   t: "استمارة المعلومات الخاصة بالمراكز الامتحانية",
   src: "f_mrk",
@@ -25027,7 +25025,7 @@ function fxView(id, icon) {
 }
 function fxHubs() {
   const K = (id) => FXR[id] ? fxView(id) : null;
-  const forms = ["f_reg", "f_info", "f_med", "f_muh", "f_mrk", "f_books", "f_pr12", "f_prf", "f_prm", "f_exa", "f_exs"].map(K).filter(Boolean);
+  const forms = ["f_reg", "f_info", "f_med", "f_muh", "f_mrk", "f_books", "f_pr12", "f_prf", "f_prm"].map(K).filter(Boolean);
   const recs = ["r_info", "r_ctl", "r_ord", "r_hr", "r_grd", "r_att", "r_eval"].map(K).filter(Boolean);
   const jard = ["j_malak", "j_qw"].map(K).filter(Boolean);
   ["n_dir", "o_dir"].map(K);
