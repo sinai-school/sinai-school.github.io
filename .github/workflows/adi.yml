@@ -1,0 +1,65 @@
+name: إثبات ملكية اسم الحزمة (جوجل بلاي)
+# يشتغل لما يتغيّر ops/adi.txt (الرمز اللي تنطيه Play Console). يبني التطبيق ويه assets/adi-registration.properties
+# ويوقّعه نسختين: بالمفتاح القديم وحده (d27008c3…) وبالجديد وحده (8282ccf4…) — للتحقق فقط، ما تنوزّع.
+on:
+  push:
+    branches: [main]
+    paths: ['ops/adi.txt']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: '20' }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Build APK with snippet
+        working-directory: android
+        env: { APP_VERSION_CODE: '1' }
+        run: |
+          set -e
+          test -s ../ops/adi.txt
+          mkdir -p app/src/main/assets
+          tr -d '\r' < ../ops/adi.txt | sed -e 's/[[:space:]]*$//' > app/src/main/assets/adi-registration.properties
+          cat app/src/main/assets/adi-registration.properties
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          gradle assembleDirectRelease --no-daemon
+      - name: Sign two copies
+        run: |
+          set -e
+          CLOUDFLARE_API_TOKEN=$(printf %s "$CLOUDFLARE_API_TOKEN" | python3 cf/tok.py)
+          CLOUDFLARE_ACCOUNT_ID=$(printf %s "$CLOUDFLARE_ACCOUNT_ID" | tr -d '[:space:]"')
+          export CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID
+          mkdir -p /tmp/rk; cd cf
+          DBID=$(npx -y wrangler@3 d1 list --json 2>/dev/null | python3 -c 'import sys,json;print([d["uuid"] for d in json.load(sys.stdin) if d["name"]=="sinai"][0])')
+          DB2=$(npx -y wrangler@3 d1 list --json 2>/dev/null | python3 -c 'import sys,json;print(([d["uuid"] for d in json.load(sys.stdin) if d["name"]=="sinai_files2"] or [""])[0])')
+          printf 'name = "sinai"\nmain = "worker.js"\ncompatibility_date = "2024-09-23"\n[[d1_databases]]\nbinding = "DB"\ndatabase_name = "sinai"\ndatabase_id = "%s"\n' "$DBID" > wrangler.toml
+          [ -n "$DB2" ] && printf '[[d1_databases]]\nbinding = "FDB2"\ndatabase_name = "sinai_files2"\ndatabase_id = "%s"\n' "$DB2" >> wrangler.toml
+          cd ..
+          python3 ops/andkey.py /tmp/rk
+          echo "::add-mask::$(cat /tmp/rk/new.pass)"
+          NP=$(cat /tmp/rk/new.pass)
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          IN=android/app/build/outputs/apk/direct/release/app-direct-release.apk
+          "$BT/apksigner" sign --ks android/sinai.keystore --ks-key-alias sinai --ks-pass pass:sinai-school --key-pass pass:sinai-school \
+            --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --min-sdk-version 21 --out adi-old-d27008c3.apk "$IN"
+          "$BT/apksigner" sign --ks /tmp/rk/new.jks --ks-key-alias sinai2 --ks-pass "pass:$NP" --key-pass "pass:$NP" \
+            --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --min-sdk-version 21 --out adi-new-8282ccf4.apk "$IN"
+          rm -f /tmp/rk/new.jks /tmp/rk/new.pass cf/wrangler.toml
+          for f in adi-old-d27008c3.apk adi-new-8282ccf4.apk; do "$BT/apksigner" verify --print-certs "$f" | grep SHA-256; unzip -p "$f" assets/adi-registration.properties; echo; done > adi-check.txt
+          cat adi-check.txt
+      - name: Publish
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release delete adi -y --cleanup-tag 2>/dev/null || true
+          gh release create adi adi-old-d27008c3.apk adi-new-8282ccf4.apk adi-check.txt --title "إثبات ملكية iq.sinai.school (جوجل بلاي) — للتحقق فقط" --notes "ملفات للرفع بصفحة Android developer verification فقط. لا تنصّبها." --latest=false
