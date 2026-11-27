@@ -234,37 +234,40 @@ ${ps.off ? '<div class="banner warn">الإنترنت ضعيف — أكمل ال
   }
   W.rv277n = () => { if (RV == null) return null; if (!RV) return { c: "متوقفة" }; const o = stats(); return { c: AD(o.fullN) + " من " + AD(o.n) + " أكملوا", hot: false }; };
   const secOrd = s => { const L = (typeof SN != "undefined" && Array.isArray(SN)) ? SN : []; const i = L.indexOf(s); return i < 0 ? (s == "المدرسون والموظفون" ? 9998 : 999) : i; };
-  let FIL = "ed";
+  let FIL = "part";
   const OPEN = new Set(), SHUT = new Set();
-  const DS = { ed: "عدّلوا معلوماتهم: من راجع معلوماته وغيّر فيها شيئاً، ويظهر جنب كل اسم ما غيّره وتاريخه.", nc: "راجعوا بدون تعديل: من راجع معلوماته وضغط «حفظ المعلومات» دون أن يغيّر شيئاً.", nw: "أكملوا معلوماتهم لأول مرة: من لم تكن معلوماته مكتملة سابقاً وأكملها الآن.", miss: "لم يكملوا بعد: من بقي عليه شيء، ويظهر جنب كل اسم ما ينقصه (المراجعة، الصورة، المستمسكات).", full: "أكملوا كل شيء: من راجع معلوماته ورفع صورته الشخصية وصور المستمسكات الثلاث." };
+  const DS0 = { ed: "عدّلوا معلوماتهم: من راجع معلوماته وغيّر فيها شيئاً، ويظهر جنب كل اسم ما غيّره وتاريخه.", nc: "راجعوا بدون تعديل: من راجع معلوماته وضغط «حفظ المعلومات» دون أن يغيّر شيئاً.", nw: "أكملوا معلوماتهم لأول مرة: من لم تكن معلوماته مكتملة سابقاً وأكملها الآن.", miss: "لم يكملوا بعد: من بقي عليه شيء، ويظهر جنب كل اسم ما ينقصه (المراجعة، الصورة، المستمسكات).", full: "أكملوا كل شيء: من راجع معلوماته ورفع صورته الشخصية وصور المستمسكات الثلاث." };
   W.rv277t = el => { const k = el.getAttribute("data-s"); if (el.open) { OPEN.add(k); SHUT.delete(k); } else { OPEN.delete(k); SHUT.add(k); } };
   const keepScroll = f => { const sc = D.getElementById("scr"), t = sc ? sc.scrollTop : (W.scrollY || 0); f(); const back = () => { if (sc) { if (Math.abs(sc.scrollTop - t) > 2) sc.scrollTop = t; } else if (Math.abs((W.scrollY || 0) - t) > 2) W.scrollTo(0, t); }; back(); requestAnimationFrame(back); setTimeout(back, 120); };
+  /* v277c: تبسيط (طلب المستخدم: «هوسة ما جاي افهم») — ثلاث مجاميع بس: أكملوا / بدأوا وما أكملوا / ما بدأوا */
+  const GRP = {
+    full: ["✅", "أكملوا — صفحتهم مفتوحة", r => r.full, "راجعوا معلوماتهم وحفظوها ورفعوا الصور. التبويبات مفتوحة لهم."],
+    part: ["⏳", "بدأوا وما أكملوا", r => !r.full && (r.rv || r.cards.length), "رفعوا قسماً من الصور أو لم يضغطوا «حفظ المعلومات» بعد. يظهر جنب كل اسم ما ينقصه."],
+    none: ["⛔", "ما بدأوا بعد", r => !r.full && !r.rv && !r.cards.length, "لم يرفعوا أي صورة ولم يراجعوا معلوماتهم. صفحتهم مغلقة."],
+    ed: ["✏️", "من غيّر معلوماته", r => r.rv && !r.nw && r.ch.length, "من أكمل وغيّر شيئاً في معلوماته، ويظهر جنب كل اسم ما غيّره."]
+  };
+  const missTxt = r => [!r.ph ? "الصورة الشخصية" : "", ...SIDES.filter(([sd]) => !r.cards.includes(sd)).map(([sd]) => "صورة " + SL[sd]), !r.rv ? "الضغط على «حفظ المعلومات»" : ""].filter(Boolean).join("، ");
   function html() {
     if (RV == null) return `<div class="box">${RVE ? `تعذّر التحميل — <button class="btn ghost" onclick="rv277r()">إعادة المحاولة</button>` : "جارٍ التحميل…"}</div>`;
     const o = stats(), LB = labels();
-    const top = Object.entries(o.fld).sort((a, b) => b[1] - a[1]).slice(0, 10);
-    const ctl = RV ? `<div class="banner good277">الحملة شغّالة منذ ${fmt(RV)} — الحسابات غير المكتملة مغلقة التبويبات. <button class="btn ghost sm" onclick="rv277on(0)">إيقاف الحملة وفتح التبويبات للجميع</button></div>`
-      : `<div class="banner warn">الحملة متوقفة — لا شيء مغلق الآن. <button class="btn sm" onclick="rv277on(1)">تشغيل الحملة الآن</button></div>`;
-    const F = { ed: ["عدّلوا معلوماتهم", r => r.rv && !r.nw && r.ch.length], nc: ["راجعوا بدون تعديل", r => r.rv && !r.nw && !r.ch.length], nw: ["أكملوا معلوماتهم لأول مرة", r => r.rv && r.nw], miss: ["لم يكملوا بعد", r => !r.full], full: ["أكملوا كل شيء", r => r.full] };
-    const L = o.rows.filter(F[FIL][1]).sort((a, b) => secOrd(a.s) - secOrd(b.s) || String(a.n).localeCompare(String(b.n), "ar"));
-    const missTxt = r => [!r.rv ? "المراجعة" : "", !r.ph ? "الصورة الشخصية" : "", ...SIDES.filter(([sd]) => !r.cards.includes(sd)).map(([sd]) => SL[sd])].filter(Boolean).join("، ");
+    if (!GRP[FIL]) FIL = "part";
+    const ctl = RV ? `<div class="sub" style="margin:0 2px 8px">بدأت المراجعة ${fmt(RV)}. <a href="#" onclick="rv277on(0);return false">إيقافها وفتح الصفحات للجميع</a></div>`
+      : `<div class="banner warn">المراجعة متوقفة — لا شيء مغلق الآن. <button class="btn sm" onclick="rv277on(1)">تشغيل المراجعة الآن</button></div>`;
+    const cnt = k => o.rows.filter(GRP[k][2]).length;
+    const pc = o.n ? Math.round(o.fullN / o.n * 100) : 0;
+    const L = o.rows.filter(GRP[FIL][2]).sort((a, b) => secOrd(a.s) - secOrd(b.s) || String(a.n).localeCompare(String(b.n), "ar"));
     const groups = {}; L.forEach(r => (groups[r.s] = groups[r.s] || []).push(r));
+    const info = r => FIL == "part" ? "ينقصه: " + missTxt(r) : FIL == "ed" ? "غيّر: " + r.ch.map(k => LB[k] || k).join("، ") : FIL == "full" && r.at ? "أكمل " + fmt(r.at) : "";
     return `<div class="d277">${ctl}
-<div class="g274">
-<div class="c274"><i>👥</i><b>${AD(o.n)}</b><span>حساب مسجّل</span></div>
-<div class="c274"><i>✅</i><b>${AD(o.fullN)}</b><span>أكملوا كل شيء</span></div>
-<div class="c274"><i>📝</i><b>${AD(o.rvN)}</b><span>راجعوا وحفظوا</span></div>
-<div class="c274"><i>✏️</i><b>${AD(o.edN)}</b><span>عدّلوا معلوماتهم</span></div>
-<div class="c274"><i>🪪</i><b>${AD(o.cardN)}</b><span>رفعوا المستمسكات الثلاثة</span></div>
-<div class="c274"><i>⏳</i><b>${AD(o.n - o.fullN)}</b><span>لم يكملوا بعد</span></div>
+<div class="box s277"><div class="big277"><b>${AD(o.fullN)}</b> أكملوا من أصل <b>${AD(o.n)}</b> حساباً</div><div class="pb277"><span style="width:${pc}%"></span></div></div>
+<div class="k277">${["full", "part", "none"].map(k => `<button class="${FIL == k ? "on" : ""}" onclick="rv277f('${k}')"><i>${GRP[k][0]}</i><b>${AD(cnt(k))}</b><span>${GRP[k][1]}</span></button>`).join("")}</div>
+<div class="box"><div class="h277"><h3>${GRP[FIL][0]} ${GRP[FIL][1]} (${AD(L.length)})</h3><button class="btn ghost sm" onclick="rv277p()">طباعة</button></div>
+<p class="hint" style="margin:0 0 8px">${GRP[FIL][3]}</p>
+${Object.keys(groups).length ? Object.keys(groups).sort((a, b) => secOrd(a) - secOrd(b)).map(sc => `<details class="m274" data-s="${E(sc)}" ontoggle="rv277t(this)"${OPEN.has(sc) || (Object.keys(groups).length <= 3 && !SHUT.has(sc)) ? " open" : ""}><summary>${E(sc)} — ${AD(groups[sc].length)}</summary><div class="tw"><table><tr><th>ت</th><th class="l">الاسم</th></tr>${groups[sc].map((r, i) => `<tr><td>${AD(i + 1)}</td><td class="l">${E(r.n)}${info(r) ? `<div class="sub i277">${E(info(r))}</div>` : ""}${r.cards.length ? `<button class="btn ghost sm" style="margin-top:4px" onclick="rv277v('${r.kind}','${E(r.key)}')">عرض الصور</button>` : ""}</td></tr>`).join("")}</table></div></details>`).join("") : `<p class="muted">لا يوجد أحد في هذه القائمة.</p>`}
+<div class="tools" style="margin-top:10px"><button class="btn ghost sm" onclick="rv277f('ed')">${GRP.ed[0]} ${GRP.ed[1]} (${AD(cnt("ed"))})</button></div>
 </div>
-${o.unreg ? `<div class="sub" style="margin:0 2px 10px">طلاب غير مسجّلين بالبوابة أصلاً: ${AD(o.unreg)} (يظهر لهم التنبيه أول ما يسجّلون).</div>` : ""}
-${top.length ? `<div class="box"><h3>أكثر الحقول تعديلاً</h3>${top.map(([k, n]) => `<div class="r274"><span class="l">${E(LB[k] || k)}</span><div class="bk274"><span style="width:${Math.round(n / top[0][1] * 100)}%"></span></div><span class="n">${AD(n)}</span></div>`).join("")}</div>` : ""}
-<div class="box"><h3 style="margin:0 0 4px">القوائم</h3><p class="hint" style="margin:0 0 8px">اضغط على أحد الأزرار لعرض قائمته في الأسفل مقسّمة حسب الشعبة:</p><div class="daytabs">${Object.entries(F).map(([k, [l, f]]) => `<button class="${FIL == k ? "on" : ""}" onclick="rv277f('${k}')">${l} (${AD(o.rows.filter(f).length)})</button>`).join("")}</div>
-<div class="banner" style="margin:10px 0 6px">${E(DS[FIL])}</div>
-<div class="tools"><button class="btn ghost sm" onclick="rv277p()">طباعة القائمة</button><button class="btn ghost sm" onclick="rv277r()">تحديث</button></div>
-${Object.keys(groups).length ? Object.keys(groups).sort((a, b) => secOrd(a) - secOrd(b)).map(s => `<details class="m274" data-s="${E(s)}" ontoggle="rv277t(this)"${OPEN.has(s) || (Object.keys(groups).length <= 3 && !SHUT.has(s)) ? " open" : ""}><summary>${E(s)} — ${AD(groups[s].length)}</summary><div class="tw"><table><tr><th>ت</th><th class="l">الاسم</th><th class="l">${FIL == "miss" ? "الناقص" : FIL == "ed" ? "ما عدّله" : "التاريخ"}</th><th></th></tr>${groups[s].map((r, i) => `<tr><td>${AD(i + 1)}</td><td class="l">${E(r.n)}</td><td class="l sub">${FIL == "miss" ? E(missTxt(r)) : FIL == "ed" ? E(r.ch.map(k => LB[k] || k).join("، ")) + (r.at ? " — " + fmt(r.at) : "") : r.at ? fmt(r.at) : ""}</td><td>${r.cards.length ? `<button class="btn ghost sm" onclick="rv277v('${r.kind}','${E(r.key)}')">المستمسكات (${AD(r.cards.length)})</button>` : ""}</td></tr>`).join("")}</table></div></details>`).join("") : `<p class="muted">لا يوجد أحد في هذه القائمة.</p>`}
-</div></div>`;
+${o.unreg ? `<div class="sub" style="margin:0 2px">${AD(o.unreg)} طلاب غير مسجّلين بالبوابة أصلاً — تظهر لهم المراجعة أول ما يسجّلون.</div>` : ""}
+</div>`;
   }
   function box() { keepScroll(box0); }
   function box0() {
@@ -290,15 +293,15 @@ ${Object.keys(groups).length ? Object.keys(groups).sort((a, b) => secOrd(a) - se
     }
   };
   W.rv277p = async () => {
-    const o = stats(), LB = labels();
-    const F = { ed: r => r.rv && !r.nw && r.ch.length, nc: r => r.rv && !r.nw && !r.ch.length, nw: r => r.rv && r.nw, miss: r => !r.full, full: r => r.full };
-    const TT = { ed: "الذين عدّلوا معلوماتهم", nc: "الذين راجعوا معلوماتهم بدون تعديل", nw: "الذين أكملوا معلوماتهم لأول مرة", miss: "الذين لم يكملوا معلوماتهم ومستمسكاتهم", full: "الذين أكملوا معلوماتهم ومستمسكاتهم" };
-    const L = o.rows.filter(F[FIL]).sort((a, b) => secOrd(a.s) - secOrd(b.s) || String(a.n).localeCompare(String(b.n), "ar"));
+    const o = stats(), LB = labels(), G = GRP[FIL] || GRP.part;
+    const L = o.rows.filter(G[2]).sort((a, b) => secOrd(a.s) - secOrd(b.s) || String(a.n).localeCompare(String(b.n), "ar"));
     if (!L.length) return T0("القائمة فارغة");
-    const col = FIL == "miss" ? "الناقص" : FIL == "ed" ? "الحقول المعدّلة" : "التاريخ";
-    const rows = L.map((r, i) => [AD(i + 1), r.n, r.s, FIL == "miss" ? [!r.rv ? "المراجعة" : "", !r.ph ? "الصورة" : "", ...SIDES.filter(([sd]) => !r.cards.includes(sd)).map(([sd]) => SL[sd])].filter(Boolean).join("، ") : FIL == "ed" ? r.ch.map(k => LB[k] || k).join("، ") : (r.at ? fmt(r.at) : "")].map(v => ({ v })));
-    try { const m = sheet137(TT[FIL], ["ت", "الاسم", "الصف والشعبة", col], rows, [0.5, 2.6, 1.5, 3], [6, 40, 24, 50], 0); if (typeof W.v202Exp == "function") await W.v202Exp("html", "مراجعة المعلومات", [m]); else await exportSheets("pdf", "مراجعة المعلومات", [m]); } catch (e) { console.error(e); T0("تعذّر تجهيز الطباعة", "err"); }
+    const col = FIL == "part" ? "الناقص" : FIL == "ed" ? "ما غيّره" : FIL == "full" ? "تاريخ الإكمال" : "";
+    const rows = L.map((r, i) => [AD(i + 1), r.n, r.s].concat(col ? [FIL == "part" ? missTxt(r) : FIL == "ed" ? r.ch.map(k => LB[k] || k).join("، ") : (r.at ? fmt(r.at) : "")] : []).map(v => ({ v })));
+    const hd = ["ت", "الاسم", "الصف والشعبة"].concat(col ? [col] : []);
+    try { const m = sheet137("مراجعة المعلومات — " + G[1], hd, rows, col ? [0.5, 2.6, 1.5, 3] : [0.5, 3, 1.6], col ? [6, 40, 24, 50] : [6, 45, 26], 0); if (typeof W.v202Exp == "function") await W.v202Exp("html", "مراجعة المعلومات", [m]); else await exportSheets("pdf", "مراجعة المعلومات", [m]); } catch (e) { console.error(e); T0("تعذّر تجهيز الطباعة", "err"); }
   };
+
   on(() => {
     if (typeof render !== "function") return;
     const _r = render;
@@ -345,6 +348,14 @@ ${Object.keys(groups).length ? Object.keys(groups).sort((a, b) => secOrd(a) - se
 .cd277 .cw{display:grid;place-items:center;width:100%}.cd277 .cv{display:block;border-radius:8px;background:#222}
 .cd277 .pvw{display:flex;align-items:center;gap:8px;justify-content:center;font-size:13px;color:#5b6b65}.cd277 .pv{max-width:56%;max-height:120px;border:1px solid #dfe6e2;border-radius:6px;background:#fff}
 .cd277 .tools{justify-content:center}
+.d277w,.d277{min-width:0;max-width:100%}.d277 .box{min-width:0;max-width:100%;grid-template-columns:minmax(0,1fr)}.d277 .tw{max-width:100%;overflow-x:auto}.d277 .i277{white-space:normal;font-size:12.5px;margin-top:2px}
+.s277 .big277{font-size:17px;margin-bottom:8px}.s277 .big277 b{font-size:22px;color:#1e6b43}
+.pb277{height:12px;border-radius:99px;background:#e8efeb;overflow:hidden}.pb277 span{display:block;height:100%;background:#2e8b57;border-radius:99px}
+.k277{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.k277 button{border:1.5px solid #dfe6e2;background:#fff;border-radius:14px;padding:10px 6px;display:grid;justify-items:center;gap:2px;cursor:pointer;font:inherit;color:inherit}
+.k277 button i{font-style:normal;font-size:20px}.k277 button b{font-size:22px}.k277 button span{font-size:12.5px;line-height:1.35;color:#4a5a54;text-align:center}
+.k277 button.on{border-color:#1e6b43;background:#eef7f1;box-shadow:0 0 0 2px #1e6b4333}
+.h277{display:flex;align-items:center;justify-content:space-between;gap:8px}.h277 h3{margin:0}
 .vv277{display:grid;gap:12px}.vv277 figure{margin:0;display:grid;gap:4px}.vv277 figcaption{font-weight:700;font-size:14px}.vv277 img{width:100%;border-radius:8px;border:1px solid #dfe6e2;cursor:zoom-in}.vv277 .ld{padding:20px;text-align:center;color:#5b6b65;background:#f4f7f5;border-radius:8px}
 `;
   D.head.appendChild(css);
