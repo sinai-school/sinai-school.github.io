@@ -235,6 +235,10 @@ ${ps.off ? '<div class="banner warn">الإنترنت ضعيف — أكمل ال
   W.rv277n = () => { if (RV == null) return null; if (!RV) return { c: "متوقفة" }; const o = stats(); return { c: AD(o.fullN) + " من " + AD(o.n) + " أكملوا", hot: false }; };
   const secOrd = s => { const L = (typeof SN != "undefined" && Array.isArray(SN)) ? SN : []; const i = L.indexOf(s); return i < 0 ? (s == "المدرسون والموظفون" ? 9998 : 999) : i; };
   let FIL = "ed";
+  const OPEN = new Set(), SHUT = new Set();
+  const DS = { ed: "عدّلوا معلوماتهم: من راجع معلوماته وغيّر فيها شيئاً، ويظهر جنب كل اسم ما غيّره وتاريخه.", nc: "راجعوا بدون تعديل: من راجع معلوماته وضغط «حفظ المعلومات» دون أن يغيّر شيئاً.", nw: "أكملوا معلوماتهم لأول مرة: من لم تكن معلوماته مكتملة سابقاً وأكملها الآن.", miss: "لم يكملوا بعد: من بقي عليه شيء، ويظهر جنب كل اسم ما ينقصه (المراجعة، الصورة، المستمسكات).", full: "أكملوا كل شيء: من راجع معلوماته ورفع صورته الشخصية وصور المستمسكات الثلاث." };
+  W.rv277t = el => { const k = el.getAttribute("data-s"); if (el.open) { OPEN.add(k); SHUT.delete(k); } else { OPEN.delete(k); SHUT.add(k); } };
+  const keepScroll = f => { const sc = D.getElementById("scr"), t = sc ? sc.scrollTop : (W.scrollY || 0); f(); const back = () => { if (sc) { if (Math.abs(sc.scrollTop - t) > 2) sc.scrollTop = t; } else if (Math.abs((W.scrollY || 0) - t) > 2) W.scrollTo(0, t); }; back(); requestAnimationFrame(back); setTimeout(back, 120); };
   function html() {
     if (RV == null) return `<div class="box">${RVE ? `تعذّر التحميل — <button class="btn ghost" onclick="rv277r()">إعادة المحاولة</button>` : "جارٍ التحميل…"}</div>`;
     const o = stats(), LB = labels();
@@ -256,12 +260,14 @@ ${ps.off ? '<div class="banner warn">الإنترنت ضعيف — أكمل ال
 </div>
 ${o.unreg ? `<div class="sub" style="margin:0 2px 10px">طلاب غير مسجّلين بالبوابة أصلاً: ${AD(o.unreg)} (يظهر لهم التنبيه أول ما يسجّلون).</div>` : ""}
 ${top.length ? `<div class="box"><h3>أكثر الحقول تعديلاً</h3>${top.map(([k, n]) => `<div class="r274"><span class="l">${E(LB[k] || k)}</span><div class="bk274"><span style="width:${Math.round(n / top[0][1] * 100)}%"></span></div><span class="n">${AD(n)}</span></div>`).join("")}</div>` : ""}
-<div class="box"><div class="daytabs">${Object.entries(F).map(([k, [l, f]]) => `<button class="${FIL == k ? "on" : ""}" onclick="rv277f('${k}')">${l} (${AD(o.rows.filter(f).length)})</button>`).join("")}</div>
+<div class="box"><h3 style="margin:0 0 4px">القوائم</h3><p class="hint" style="margin:0 0 8px">اضغط على أحد الأزرار لعرض قائمته في الأسفل مقسّمة حسب الشعبة:</p><div class="daytabs">${Object.entries(F).map(([k, [l, f]]) => `<button class="${FIL == k ? "on" : ""}" onclick="rv277f('${k}')">${l} (${AD(o.rows.filter(f).length)})</button>`).join("")}</div>
+<div class="banner" style="margin:10px 0 6px">${E(DS[FIL])}</div>
 <div class="tools"><button class="btn ghost sm" onclick="rv277p()">طباعة القائمة</button><button class="btn ghost sm" onclick="rv277r()">تحديث</button></div>
-${Object.keys(groups).length ? Object.keys(groups).sort((a, b) => secOrd(a) - secOrd(b)).map(s => `<details class="m274"${Object.keys(groups).length <= 3 ? " open" : ""}><summary>${E(s)} — ${AD(groups[s].length)}</summary><div class="tw"><table><tr><th>ت</th><th class="l">الاسم</th><th class="l">${FIL == "miss" ? "الناقص" : FIL == "ed" ? "ما عدّله" : "التاريخ"}</th><th></th></tr>${groups[s].map((r, i) => `<tr><td>${AD(i + 1)}</td><td class="l">${E(r.n)}</td><td class="l sub">${FIL == "miss" ? E(missTxt(r)) : FIL == "ed" ? E(r.ch.map(k => LB[k] || k).join("، ")) + (r.at ? " — " + fmt(r.at) : "") : r.at ? fmt(r.at) : ""}</td><td>${r.cards.length ? `<button class="btn ghost sm" onclick="rv277v('${r.kind}','${E(r.key)}')">المستمسكات (${AD(r.cards.length)})</button>` : ""}</td></tr>`).join("")}</table></div></details>`).join("") : `<p class="muted">لا يوجد أحد في هذه القائمة.</p>`}
+${Object.keys(groups).length ? Object.keys(groups).sort((a, b) => secOrd(a) - secOrd(b)).map(s => `<details class="m274" data-s="${E(s)}" ontoggle="rv277t(this)"${OPEN.has(s) || (Object.keys(groups).length <= 3 && !SHUT.has(s)) ? " open" : ""}><summary>${E(s)} — ${AD(groups[s].length)}</summary><div class="tw"><table><tr><th>ت</th><th class="l">الاسم</th><th class="l">${FIL == "miss" ? "الناقص" : FIL == "ed" ? "ما عدّله" : "التاريخ"}</th><th></th></tr>${groups[s].map((r, i) => `<tr><td>${AD(i + 1)}</td><td class="l">${E(r.n)}</td><td class="l sub">${FIL == "miss" ? E(missTxt(r)) : FIL == "ed" ? E(r.ch.map(k => LB[k] || k).join("، ")) + (r.at ? " — " + fmt(r.at) : "") : r.at ? fmt(r.at) : ""}</td><td>${r.cards.length ? `<button class="btn ghost sm" onclick="rv277v('${r.kind}','${E(r.key)}')">المستمسكات (${AD(r.cards.length)})</button>` : ""}</td></tr>`).join("")}</table></div></details>`).join("") : `<p class="muted">لا يوجد أحد في هذه القائمة.</p>`}
 </div></div>`;
   }
-  function box() {
+  function box() { keepScroll(box0); }
+  function box0() {
     const m = D.getElementById("main"); if (!m) return;
     let el = m.querySelector(".d277w");
     if (!el) { el = D.createElement("div"); el.className = "d277w"; const bb = m.querySelector(".b273"); if (bb) bb.after(el); else m.appendChild(el); }
@@ -296,15 +302,19 @@ ${Object.keys(groups).length ? Object.keys(groups).sort((a, b) => secOrd(a) - se
   on(() => {
     if (typeof render !== "function") return;
     const _r = render;
+    let LK = "";
     W.render = render = function () {
+      const sc = D.getElementById("scr"), st = sc ? sc.scrollTop : 0, k0 = cur + "|" + (W.PPX273 || "") + "|" + (W.PPH273 ? 1 : 0);
       const r = _r.apply(this, arguments);
+      /* v277b: إعادة الرسم التلقائية (تحديث البيانات كل كم ثانية) ما ترجّع الصفحة للبداية — نفس القسم يبقى بمكانه */
+      try { const k1 = cur + "|" + (W.PPX273 || "") + "|" + (W.PPH273 ? 1 : 0); if (sc && cur === "pp" && k0 === k1 && k0 === LK && st > 0) { const back = () => { if (Math.abs(sc.scrollTop - st) > 2) sc.scrollTop = st; }; back(); requestAnimationFrame(back); setTimeout(back, 150); } LK = k1; } catch (e) { }
       try {
         if (cur === "pp" && W.GXOWN) {
           const m = D.getElementById("main");
           if (W.PPX273 === "rv" && m && m.querySelector(".b273")) {
             const vh = [...m.children].find(e => e.classList && e.classList.contains("vh"));
             [...m.children].forEach(e => { if (e.tagName !== "NAV" && e !== vh && !e.classList.contains("b273")) e.remove(); });
-            box(); if (RV == null) loadRv();
+            box0(); if (RV == null) loadRv();
           } else if (m && W.PPH273) {
             if (RV == null) loadRv();
             const t = m.querySelector(".t273[data-k='rv'] .c"), x = W.rv277n(); if (t && x) t.textContent = x.c;
