@@ -21,7 +21,7 @@ android {
     flavorDimensions "dist"
     productFlavors {
         direct { dimension "dist"; buildConfigField "boolean", "SELF_UPDATE", "true" }
-        play { dimension "dist"; buildConfigField "boolean", "SELF_UPDATE", "false" }
+        play { dimension "dist"; minSdk 24; buildConfigField "boolean", "SELF_UPDATE", "false" }
     }
     buildTypes {
         release { minifyEnabled false; signingConfig signingConfigs.rel }
