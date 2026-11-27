@@ -32,6 +32,9 @@ async function fresh(){
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!='GET')return;const u=new URL(r.url),same=u.origin==location.origin;
  if(!same&&/(^|\.)script\.google(usercontent)?\.com$|(^|\.)api\.github\.com$/.test(u.hostname))return;
  if(same&&/version\.json$/.test(u.pathname)){e.respondWith(fetch(r,{cache:'no-store'}).catch(()=>new Response('{}',{headers:{'Content-Type':'application/json'}})));return}
+ /* صفحات html الثانية (play.html، privacy.html، legacy.html…) تنفتح من الشبكة مو صفحة النظام */
+ const other=same&&/\.html?$/i.test(u.pathname)&&!/\/index\.html$/i.test(u.pathname);
+ if(other&&r.mode=='navigate'){e.respondWith(fetch(r).then(res=>res&&res.ok?put(V,r,res):res).catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||Response.error())));return}
  const root=same&&(r.mode=='navigate'||u.pathname=='/'||/\/index\.html$/.test(u.pathname));
  if(root){
   if(r.headers.get('x-fresh')){e.respondWith(fetch('index.html',{cache:'no-cache'}).then(res=>res&&res.ok?put(V,'index.html',res):res).catch(()=>page().then(m=>m||Response.error())));return}
