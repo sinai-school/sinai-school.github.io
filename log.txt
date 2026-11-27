@@ -1,0 +1,21 @@
+backup copy: ok
+new key: loaded | alias sinai2 | jks bytes 3859
+Owner: CN=Sinai Preparatory School for Boys, O=Sinai School, C=IQ
+	 SHA256: 82:82:CC:F4:87:33:02:41:E8:16:6B:B5:3C:7E:52:A4:EE:5F:B7:CB:26:C5:FD:83:F9:8B:F7:4C:EF:91:40:1D
+Signature algorithm name: SHA384withRSA
+Subject Public Key Algorithm: 4096-bit RSA key
+--- AAB signer:
+Owner: CN=Sinai Preparatory School for Boys, O=Sinai School, C=IQ
+	 SHA256: 82:82:CC:F4:87:33:02:41:E8:16:6B:B5:3C:7E:52:A4:EE:5F:B7:CB:26:C5:FD:83:F9:8B:F7:4C:EF:91:40:1D
+aab ok, versionCode=101
+aaccc0774b240aa5304bdad2a49865e92f229ca73209ecb6eaafe75dc858e24e  /tmp/pepk.jar
+--- pepk exit 0
+Enter 
+Enter 
+
+total 1900
+drwxr-xr-x  2 runner runner    4096 Nov 27 14:37 .
+drwxr-xr-x 15 runner runner    4096 Nov 27 14:37 ..
+-rw-r--r--  1 runner runner     648 Nov 27 14:37 log.txt
+-rw-r--r--  1 runner runner    4479 Nov 27 14:37 sinai-key-encrypted.zip
+-rw-r--r--  1 runner runner 1923339 Nov 27 14:37 sinai-play.aab
