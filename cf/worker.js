@@ -378,6 +378,32 @@ function rv277Mark_(cur, before, info, rv) {
   for (const k of Object.keys(info)) { if (skip.test(k)) continue; if (String(before[k] == null ? '' : before[k]).trim() !== String(cur[k] == null ? '' : cur[k]).trim()) ch.add(k); }
   cur.rv277at = now(); cur.rv277k = [...ch].slice(0, 60).join(',');
 }
+/* v277d: تنبيه شخصي (scope one + إشعار) لكل حساب ما أكمل المراجعة/الصور — بدفعات (off/lim)، dry يرجع العدد بس */
+async function rvNag277_(b) {
+  const rv = await rv277_(); if (!rv) return { err: 'off' };
+  const P = await private_(), tag = String(b.tag || 'x').replace(/[^\w]/g, '').slice(0, 12);
+  const A = await all('select kind,key from acc where kind in (\'s\',\'t\') order by kind,key');
+  const F = {}; for (const r of await all('select kind,key,json,photo from prof where kind in (\'s\',\'t\')')) F[r.kind + ':' + r.key] = r;
+  const L = [];
+  for (const a of A) {
+    if (/^tst-/.test(a.key)) continue; if (a.kind === 's' && !(P.s || {})[a.key]) continue;
+    const r = F[a.kind + ':' + a.key] || {}; let j = {}; try { j = JSON.parse(r.json || '{}'); } catch (e) { }
+    const M = [];
+    if (!r.photo) M.push('الصورة الشخصية');
+    if (!String(j.c277f || '').split('|')[0]) M.push('صورة البطاقة الموحدة (الوجه)');
+    if (!String(j.c277b || '').split('|')[0]) M.push('صورة البطاقة الموحدة (الظهر)');
+    if (!String(j.c277r || '').split('|')[0]) M.push('صورة بطاقة السكن (الوجه)');
+    if (!(j.rv277at && String(j.rv277at) >= rv && j.v3 === '1')) M.push('مراجعة معلوماتك ثم الضغط على «حفظ المعلومات»');
+    if (M.length) L.push({ a, M });
+  }
+  if (b.dry) return { ok: 1, n: L.length, s: L.filter(x => x.a.kind === 's').length, t: L.filter(x => x.a.kind === 't').length };
+  const off = +b.off || 0, lim = Math.min(120, +b.lim || 80); let sent = 0;
+  for (const { a, M } of L.slice(off, off + lim)) {
+    await noteAdd_({ id: 'rn' + tag + a.kind + a.key, scope: 'one', target: a.kind + ':' + a.key, from: 'إدارة المدرسة', title: 'تنبيه مهم جداً: أكمل معلوماتك وصورك الآن', body: 'صفحتك في البوابة مغلقة (الدرجات والجداول والتبليغات وغيرها) لأنه بقي عليك:\n' + M.map(x => '• ' + x).join('\n') + '\n\nافتح البوابة الآن وأكمل كل ما سبق، ثم اضغط «حفظ المعلومات». تُفتح صفحتك تلقائياً فور الإكمال. إكمال المعلومات والصور إلزامي للجميع.', date: now(), cat: 'adm', files: '' });
+    sent++;
+  }
+  return { ok: 1, n: L.length, sent, next: off + lim < L.length ? off + lim : 0 };
+}
 async function card277_(y, b) {
   const sd = String(b.side || ''); if (!C277[sd]) return { err: 'side' };
   const k = 'c277' + sd;
@@ -946,6 +972,7 @@ async function admin_(b) {
     return { ok: 1, nid: nd };
   }
   if (b.op === 'card277') { const q = await profGet_(String(b.kind), String(b.key)); const j = q ? JSON.parse(q.json || '{}') : {}; const id = String(j['c277' + String(b.side || '')] || '').split('|')[0]; if (!id) return { err: 'nofile' }; const d = await blobGet('d_card277/' + id); return d ? { ok: 1, d } : { err: 'nofile' }; }
+  if (b.op === 'rvnag277') return rvNag277_(b);
   if (b.op === 'rv277') { if (b.get) return { ok: 1, rv: await rv277_() }; if (b.on) { const t = String(b.at || now()); await kvPut('RV277', t); gcDel('rv277'); return { ok: 1, rv: t }; } await kvPut('RV277', ''); gcDel('rv277'); return { ok: 1, rv: '' }; }
   if (b.op === 'wipeProf') { await wipeProf_(String(b.kind), String(b.key)); return { ok: 1 }; }
   if (b.op === 'profStatus') { await run('update prof set status=? where kind=? and key=?', String(b.status), String(b.kind), String(b.key)); return { ok: 1 }; }

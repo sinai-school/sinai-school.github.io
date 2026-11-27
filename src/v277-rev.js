@@ -48,7 +48,7 @@
 <label class="btn ${id ? "ghost" : ""} sm">${IC("upload")} ${id ? "تغيير الصورة" : "تصوير أو اختيار صورة"}<input type="file" accept="image/*" hidden onchange="card277Pick(this,'${sd}')"></label></div>`;
     }).join("");
     return `<div class="box" id="c277box"><h3>${IC("shield")} صور المستمسكات <b class="red">*</b></h3>
-<p class="hint" style="margin:0 0 10px">صوّر البطاقة على سطح غامق أو ملوّن، كاملة وواضحة وبدون انعكاس ضوء. تُقصّ الصورة تلقائياً على حدود البطاقة، ويمكنك تعديل الزوايا قبل الرفع. هذه الصور لا تظهر إلا لإدارة المدرسة.</p>
+<p class="hint" style="margin:0 0 10px">ضع البطاقة على سطح غامق (طاولة أو قماش)، وصوّرها كاملة وواضحة بدون انعكاس ضوء، ولا تغطِّ أي جزء منها بأصابعك. تُقصّ الصورة تلقائياً على حدود البطاقة، ويمكنك تعديل الزوايا قبل الرفع. هذه الصور لا تظهر إلا لإدارة المدرسة.</p>
 <div class="g277">${cells}</div></div>`;
   }
   async function loadOwn(sd, id) {
@@ -116,6 +116,62 @@ ${ps.off ? '<div class="banner warn">الإنترنت ضعيف — أكمل ال
   });
 
   /* ---------- صورة المستمسك: قص تلقائي + تعديل الزوايا + رفع ---------- */
+  /* كشف البطاقة (ID-1) بالصورة: منطقة فاتحة قليلة التشبّع، شكلها مستطيل بنسبة ~١٫٥٨ */
+  window.cardDetect277 = function (bm, w0, h0) {
+    const S = Math.min(1, 480 / Math.max(w0, h0)), w = Math.max(8, Math.round(w0 * S)), h = Math.max(8, Math.round(h0 * S));
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(bm, 0, 0, w, h);
+    const D = x.getImageData(0, 0, w, h).data, N = w * h;
+    const V = new Uint8Array(N), Sat = new Float32Array(N), BR = new Int16Array(N);
+    for (let i = 0, j = 0; i < N; i++, j += 4) { const r = D[j], g = D[j + 1], b = D[j + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b); V[i] = mx; Sat[i] = mx ? (mx - mn) / mx : 0; BR[i] = b - r; }
+    const hist = new Uint32Array(256); for (let i = 0; i < N; i++) hist[V[i]]++;
+    const pct = p => { let a = 0; for (let v = 0; v < 256; v++) { a += hist[v]; if (a >= N * p) return v; } return 255; };
+    const lab = new Int32Array(N), stk = new Int32Array(N);
+    let best = null;
+    const hullOf = P => { P.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); const lo = [], up = []; for (const p of P) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); } for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); } up.pop(); lo.pop(); return lo.concat(up); };
+    const polyA = H => { let a = 0; for (let i = 0; i < H.length; i++) { const p = H[i], q = H[(i + 1) % H.length]; a += p[0] * q[1] - q[0] * p[1]; } return Math.abs(a) / 2; };
+    const minRect = H => { let bst = null; for (let i = 0; i < H.length; i++) { const p = H[i], q = H[(i + 1) % H.length]; let ex = q[0] - p[0], ey = q[1] - p[1]; const L = Math.hypot(ex, ey); if (L < 1e-6) continue; ex /= L; ey /= L; let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (const r of H) { const u = r[0] * ex + r[1] * ey, v = -r[0] * ey + r[1] * ex; if (u < a0) a0 = u; if (u > a1) a1 = u; if (v < b0) b0 = v; if (v > b1) b1 = v; } const ar = (a1 - a0) * (b1 - b0); if (!bst || ar < bst.ar) bst = { ar, ex, ey, a0, a1, b0, b1 }; } if (!bst) return null; const { ex, ey, a0, a1, b0, b1 } = bst; const pt = (u, v) => [u * ex - v * ey, u * ey + v * ex]; return { ar: bst.ar, w: a1 - a0, h: b1 - b0, q: [pt(a0, b0), pt(a1, b0), pt(a1, b1), pt(a0, b1)] }; };
+    const M = new Uint8Array(N), T = new Uint8Array(N);
+    const close = r => { /* إغلاق: تمدد ثم تآكل بمربع نصف قطره r */
+      const pass = (src, dst, dil, horiz) => { for (let y = 0; y < h; y++) for (let x0 = 0; x0 < w; x0++) { let v = dil ? 0 : 1; for (let d = -r; d <= r; d++) { const xx = horiz ? x0 + d : x0, yy = horiz ? y : y + d; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue; const m = src[yy * w + xx]; if (dil ? m : !m) { v = dil ? 1 : 0; break; } } dst[y * w + x0] = v; } };
+      pass(M, T, 1, 1); pass(T, M, 1, 0); pass(M, T, 0, 1); pass(T, M, 0, 0); };
+    const vts = [...new Set([.3, .4, .5, .6, .7].map(p => Math.max(110, pct(p))))];
+    const tests = [];
+    for (const vt of vts) { for (const st of [.16, .22, .28, .36, .45]) tests.push([vt, i => Sat[i] <= st, "s" + st]); for (const bt of [-12, -28]) tests.push([vt, i => BR[i] >= bt && Sat[i] <= .45, "b" + bt]); }
+    for (const [vt, f, nm] of tests) for (const cr of [0, 2]) {
+      for (let i = 0; i < N; i++) M[i] = V[i] >= vt && f(i) ? 1 : 0;
+      if (cr) close(cr);
+      lab.fill(0); let L = 0;
+      for (let s0 = 0; s0 < N; s0++) {
+        if (lab[s0] || !M[s0]) continue;
+        L++; let sp = 0, area = 0; stk[sp++] = s0; lab[s0] = L; const B = []; let touch = 0; const sd = [0, 0, 0, 0];
+        while (sp) { const i = stk[--sp]; area++; const px = i % w, py = (i / w) | 0; let edge = false;
+          const nb = [px > 0 ? i - 1 : -1, px < w - 1 ? i + 1 : -1, py > 0 ? i - w : -1, py < h - 1 ? i + w : -1];
+          for (const k of nb) { if (k < 0 || !M[k]) { edge = true; continue; } if (!lab[k]) { lab[k] = L; stk[sp++] = k; } }
+          if (edge) { B.push([px, py]); if (px == 0 || py == 0 || px == w - 1 || py == h - 1) touch++; if (px == 0) sd[0]++; if (px == w - 1) sd[1]++; if (py == 0) sd[2]++; if (py == h - 1) sd[3]++; } }
+        if (area < N * .06 || B.length < 20) continue;
+        const H = hullOf(B); if (H.length < 4) continue;
+        const ha = polyA(H), R = minRect(H); if (!R || R.ar < 1) continue;
+        const rectness = ha / R.ar, fill = area / ha, asp = Math.max(R.w, R.h) / Math.max(1, Math.min(R.w, R.h));
+        if (rectness < .8 || fill < .45 || R.ar > N * .985) continue;
+        const aspP = Math.exp(-Math.pow((asp - 1.585) / .25, 2));
+        const nS = (sd[0] > h * .15) + (sd[1] > h * .15) + (sd[2] > w * .15) + (sd[3] > w * .15);
+        const tP = (1 - Math.min(.6, touch / Math.max(1, B.length) * 3)) * (nS >= 3 ? .15 : nS == 2 ? .7 : 1);
+        const sc = (R.ar / N) * Math.pow(rectness, 8) * aspP * tP * Math.min(1, fill / .7);
+        if (!best || sc > best.sc) best = { sc, R, rectness, asp, fill, vt, st: nm + "/" + cr };
+      }
+    }
+    const ia = Math.max(w, h) / Math.min(w, h);
+    if (ia >= 1.45 && ia <= 1.72 && (!best || best.R.ar > N * .6)) return { q: [[0, 0], [1, 0], [1, 1], [0, 1]], c: "ok", info: { sc: 1, rectness: 1, asp: ia, fill: 1, vt: 0, st: "full" } };
+    if (!best || best.sc < .02) return null;
+    /* ترتيب الزوايا: أعلى-يسار، أعلى-يمين، أسفل-يمين، أسفل-يسار */
+    let q = best.R.q.map(p => [Math.min(1, Math.max(0, p[0] / w)), Math.min(1, Math.max(0, p[1] / h))]);
+    const cx = q.reduce((a, p) => a + p[0], 0) / 4, cy = q.reduce((a, p) => a + p[1], 0) / 4;
+    q.sort((a, b) => Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx));
+    let k0 = 0, m = 9; q.forEach((p, i) => { const s = p[0] + p[1]; if (s < m) { m = s; k0 = i; } });
+    q = q.slice(k0).concat(q.slice(0, k0));
+    return { q, c: "ok", info: best };
+  };
   const CT = { sd: "", bm: null, q: null, rot: 0, auto: "" };
   W.card277Pick = async function (inp, sd) {
     const f = inp.files && inp.files[0]; inp.value = ""; if (!f) return;
@@ -125,11 +181,14 @@ ${ps.off ? '<div class="banner warn">الإنترنت ضعيف — أكمل ال
       if (T) bm = await T.decode(f);
       else { const u = URL.createObjectURL(f); bm = new Image(); bm.src = u; await bm.decode(); }
       CT.sd = sd; CT.bm = bm; CT.rot = 0;
-      let q = [[0, 0], [1, 0], [1, 1], [0, 1]], c = "full";
-      if (T) { const r = T.detect(bm); q = r.q; c = r.c; if (c == "low" && q.every((p, i) => Math.abs(p[0] - [0, 1, 1, 0][i]) < .02 && Math.abs(p[1] - [0, 0, 1, 1][i]) < .02)) c = "full"; }
+      const [w0, h0] = T ? T.dims(bm) : [bm.naturalWidth, bm.naturalHeight];
+      /* v277d: كشف البطاقة نفسها (منطقة فاتحة مستطيلة بنسبة البطاقة) ← وإلا كشف الورقة (v238) ← وإلا إطار بحجم البطاقة بالوسط يسحبه الطالب */
+      let q = null, c = "full";
+      try { const r = W.cardDetect277(bm, w0, h0); if (r) { const cx = r.q.reduce((t, p) => t + p[0], 0) / 4, cy = r.q.reduce((t, p) => t + p[1], 0) / 4; q = r.q.map(([x, y]) => [Math.min(1, Math.max(0, cx + (x - cx) * 1.03)), Math.min(1, Math.max(0, cy + (y - cy) * 1.03))]); c = "ok"; } } catch (e) { console.warn(e); }
+      if (!q && T) { try { const r = T.detect(bm); if (r && r.c == "ok") { q = r.q; c = "ok"; } } catch (e) { } }
+      if (!q) { const L = Math.max(w0, h0), Sh = Math.min(w0, h0); let cw = .86 * L, ch = cw / 1.585; if (ch > .86 * Sh) { ch = .86 * Sh; cw = ch * 1.585; } const W2 = w0 >= h0 ? cw : ch, H2 = w0 >= h0 ? ch : cw, x0 = (w0 - W2) / 2 / w0, y0 = (h0 - H2) / 2 / h0, x1 = 1 - x0, y1 = 1 - y0; q = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; }
       CT.q = q; CT.auto = c;
       /* البطاقة بالعرض: إذا القص طلع طولي ندوّره */
-      const [w0, h0] = T ? T.dims(bm) : [bm.naturalWidth, bm.naturalHeight];
       const P = q.map(([x, y]) => [x * w0, y * h0]), dd = (a, b2) => Math.hypot(a[0] - b2[0], a[1] - b2[1]);
       if (Math.max(dd(P[0], P[3]), dd(P[1], P[2])) > 1.15 * Math.max(dd(P[0], P[1]), dd(P[3], P[2]))) CT.rot = 3;
       openEd();
@@ -140,7 +199,7 @@ ${ps.off ? '<div class="banner warn">الإنترنت ضعيف — أكمل ال
     const w = D.createElement("div"); w.id = "cd277"; w.className = "cd277";
     const l = (SIDES.find(x => x[0] == CT.sd) || [])[1] || "";
     w.innerHTML = `<div class="cb" role="dialog" aria-modal="true"><h3>${E(l)}</h3>
-<p class="msg">${CT.auto != "full" ? "قُصّت الصورة تلقائياً على حدود البطاقة. تأكّد أن الدوائر الأربع على زوايا البطاقة تماماً، وإن لم تكن فاسحبها إليها." : "لم تتضح حدود البطاقة تلقائياً — اسحب الدوائر الأربع إلى زوايا البطاقة."}</p>
+<p class="msg">${CT.auto != "full" ? "قُصّت الصورة تلقائياً على حدود البطاقة. تأكّد أن الدوائر الأربع على زوايا البطاقة تماماً، وإن لم تكن فاسحبها إليها." : "لم تتضح حدود البطاقة تلقائياً — اسحب الدوائر الأربع إلى زوايا البطاقة الأربع بالضبط، أو أعد التصوير على سطح غامق."}</p>
 <div class="cw"><canvas class="cv"></canvas></div>
 <div class="pvw"><span>النتيجة:</span><canvas class="pv"></canvas></div>
 <div class="tools"><button class="btn" data-ok>${IC("ok")} اعتماد ورفع</button><button class="btn ghost" data-rot>↻ تدوير</button><button class="btn ghost" data-full>الصورة كاملة</button><button class="btn ghost" data-x>إلغاء</button></div></div>`;
