@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v279g-11280250";
+<script>window.APP_VER = "2k7v279h-11280310";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -38531,7 +38531,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   }
   fixPC();
   setInterval(fixPC, 3e3);
-  var TPL = ["f_books", "f_exa7", "f_exs7", "f_info", "f_med", "f_mrk", "f_muh", "f_pr12", "f_prf", "f_prm", "f_reg", "j_malak", "j_qw", "n_dir", "o_dir", "r_att", "r_ctl", "r_eval", "r_grd", "r_hr", "r_info", "r_ord"];
+  var TPL = ["f_books", "f_exa7g", "f_exs7g", "f_info", "f_med", "f_mrk", "f_muh", "f_pr12", "f_prf", "f_prm", "f_reg", "j_malak", "j_qw", "n_dir", "o_dir", "r_att", "r_ctl", "r_eval", "r_grd", "r_hr", "r_info", "r_ord"];
   var DXC = "sinai-dx", dxKey = function(id, v) {
     return location.origin + "/__dxt/" + id + "?v=" + encodeURIComponent(v);
   };
@@ -38564,7 +38564,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         } catch (e) {
         }
         var t = "", err = null;
-        var U = ["tpl/" + id + ".html?v=" + ver, "./tpl/" + id + ".html", "https://sinai-school.github.io/tpl/" + id + ".html?v=" + ver];
+        var U = ["tpl/" + id + ".html?v=" + ver + "-" + (W.APP_VER || ""), "./tpl/" + id + ".html", "https://sinai-school.github.io/tpl/" + id + ".html?v=" + ver + "-" + (W.APP_VER || "")];
         if (navigator.onLine !== false) for (var i = 0; i < U.length; i++) {
           try {
             var r = await fetch(U[i], { cache: "no-cache" });
@@ -49404,8 +49404,8 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   }
   function reg() {
     if (typeof FXR == "undefined" || typeof DXF == "undefined" || typeof FSD == "undefined") return false;
-    FXR.f_exs7 = { t: "استمارة الفاحصين والمدققين — الفرع العلمي", src: "f_exs7", g: "forms", d: "نموذج ٢٠٢٦‏-‏٢٠٢٧ طبق الأصل — مدرسو مواد الوزاري بالخامس والسادس العلمي", fill: (h) => fillA(h, 0) };
-    FXR.f_exa7 = { t: "استمارة الفاحصين والمدققين — الفرع الأدبي", src: "f_exa7", g: "forms", d: "نموذج ٢٠٢٦‏-‏٢٠٢٧ طبق الأصل — كل مدرسي الخامس والسادس من الجدول والملاك", fill: (h) => fillA(h, 1) };
+    FXR.f_exs7 = { t: "استمارة الفاحصين والمدققين — الفرع العلمي", src: "f_exs7g", g: "forms", d: "نموذج ٢٠٢٦‏-‏٢٠٢٧ طبق الأصل — مدرسو مواد الوزاري بالخامس والسادس العلمي", fill: (h) => fillA(h, 0) };
+    FXR.f_exa7 = { t: "استمارة الفاحصين والمدققين — الفرع الأدبي", src: "f_exa7g", g: "forms", d: "نموذج ٢٠٢٦‏-‏٢٠٢٧ طبق الأصل — كل مدرسي الخامس والسادس من الجدول والملاك", fill: (h) => fillA(h, 1) };
     delete FXR.f_exs;
     delete FXR.f_exa;
     return true;
