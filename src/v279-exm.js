@@ -120,8 +120,8 @@
 
   function reg() {
     if (typeof FXR == "undefined" || typeof DXF == "undefined" || typeof FSD == "undefined") return false;
-    FXR.f_exs7 = { t: "استمارة الفاحصين والمدققين — الفرع العلمي", src: "f_exs7", g: "forms", d: "نموذج ٢٠٢٦‏-‏٢٠٢٧ طبق الأصل — مدرسو مواد الوزاري بالخامس والسادس العلمي", fill: h => fillA(h, 0) };
-    FXR.f_exa7 = { t: "استمارة الفاحصين والمدققين — الفرع الأدبي", src: "f_exa7", g: "forms", d: "نموذج ٢٠٢٦‏-‏٢٠٢٧ طبق الأصل — كل مدرسي الخامس والسادس من الجدول والملاك", fill: h => fillA(h, 1) };
+    FXR.f_exs7 = { t: "استمارة الفاحصين والمدققين — الفرع العلمي", src: "f_exs7g", g: "forms", d: "نموذج ٢٠٢٦‏-‏٢٠٢٧ طبق الأصل — مدرسو مواد الوزاري بالخامس والسادس العلمي", fill: h => fillA(h, 0) };
+    FXR.f_exa7 = { t: "استمارة الفاحصين والمدققين — الفرع الأدبي", src: "f_exa7g", g: "forms", d: "نموذج ٢٠٢٦‏-‏٢٠٢٧ طبق الأصل — كل مدرسي الخامس والسادس من الجدول والملاك", fill: h => fillA(h, 1) };
     delete FXR.f_exs; delete FXR.f_exa;
     return true;
   }

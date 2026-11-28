@@ -9,7 +9,7 @@
   function fixPC() { try { if (typeof PC != "undefined" && PC && !PC.api) PC.api = API0; } catch (e) { } }
   fixPC(); setInterval(fixPC, 3000);
 
-  var TPL = ["f_books", "f_exa7", "f_exs7", "f_info", "f_med", "f_mrk", "f_muh", "f_pr12", "f_prf", "f_prm", "f_reg", "j_malak", "j_qw", "n_dir", "o_dir", "r_att", "r_ctl", "r_eval", "r_grd", "r_hr", "r_info", "r_ord"];
+  var TPL = ["f_books", "f_exa7g", "f_exs7g", "f_info", "f_med", "f_mrk", "f_muh", "f_pr12", "f_prf", "f_prm", "f_reg", "j_malak", "j_qw", "n_dir", "o_dir", "r_att", "r_ctl", "r_eval", "r_grd", "r_hr", "r_info", "r_ord"];
   /* الحفظ القديم للقوالب ما چان يشتغل (مفتاح «dxt:» مرفوض بذاكرة المتصفح) — هسه المفتاح رابط عادي */
   var DXC = "sinai-dx", dxKey = function (id, v) { return location.origin + "/__dxt/" + id + "?v=" + encodeURIComponent(v); };
   function dxOld(id) {
@@ -28,7 +28,7 @@
       DX.pend[id] = (async function () {
         try { var c = await caches.open(DXC), m = await c.match(key); if (m) { var t0 = await m.text(); if (t0) return (DX.mem[id] = t0); } } catch (e) { }
         var t = "", err = null;
-        var U = ["tpl/" + id + ".html?v=" + ver, "./tpl/" + id + ".html", "https://sinai-school.github.io/tpl/" + id + ".html?v=" + ver];
+        var U = ["tpl/" + id + ".html?v=" + ver + "-" + (W.APP_VER || ""), "./tpl/" + id + ".html", "https://sinai-school.github.io/tpl/" + id + ".html?v=" + ver + "-" + (W.APP_VER || "")];
         if (navigator.onLine !== false) for (var i = 0; i < U.length; i++) {
           try { var r = await fetch(U[i], { cache: "no-cache" }); if (r.ok) { t = await r.text(); if (/class="dxs"/.test(t)) break; t = ""; } } catch (e) { err = e; }
         }

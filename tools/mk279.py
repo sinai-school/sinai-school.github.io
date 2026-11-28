@@ -243,6 +243,6 @@ def foot_a():
 if __name__ == '__main__':
     S = CSS + page(header_s() + table_s() + notes_s()) + '<script type="application/json" class="dximg">{}</script>'
     A = CSS + page(header_a() + table_a() + foot_a(), m='16,12,8,12,0,0') + '<script type="application/json" class="dximg">{}</script>'
-    open('tpl/f_exs7.html', 'w', encoding='utf-8').write(S)
-    open('tpl/f_exa7.html', 'w', encoding='utf-8').write(A)
+    open('tpl/f_exs7g.html', 'w', encoding='utf-8').write(S)
+    open('tpl/f_exa7g.html', 'w', encoding='utf-8').write(A)
     print('ok', len(S), len(A))
