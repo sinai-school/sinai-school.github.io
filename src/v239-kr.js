@@ -98,7 +98,12 @@
       "s.gdir": "بغداد الرصافة الأولى", "s.qadha": ov1("القضاء", sch.qadha || ""), "s.nahiya": ov1("الناحية", sch.hay || ""),
       "s.hay": ov1("الحي", sch.hay || ""), "s.mahalla": AD(ov1("المحلة", sch.mahalla || "")), "s.zuqaq": AD(ov1("الزقاق", sch.zuqaq || "")),
       "s.bld": AD(ov1("رقم المبنى", sch.bld || "")), "s.founded": AD(ov1("سنة التأسيس", sch.founded || "")), "s.phone": AD(ov1("رقم الهاتف", sch.phone || "")),
-      "s.email": ov1("البريد الإلكتروني", "")
+      "s.email": ov1("البريد الإلكتروني", ""),
+      /* v281: مديرية التربية + الموقع الجغرافي (موقع المدرسة بخرائط كوكل 33.3427553, 44.4060778 — النهضة/باب الشيخ) */
+      "s.dir": ov1("مديرية التربية", "بغداد الرصافة الأولى"),
+      /* درجة | دقيقة | ثانية | عُشر الثانية — N ‏33° 20′ 33.9″، E ‏44° 24′ 21.9″ */
+      "s.n1": ov1("N درجة", AD(33)), "s.n2": ov1("N دقيقة", AD(20)), "s.n3": ov1("N ثانية", AD(33)), "s.n4": ov1("N جزء", AD(9)),
+      "s.e1": ov1("E درجة", AD(44)), "s.e2": ov1("E دقيقة", AD(24)), "s.e3": ov1("E ثانية", AD(21)), "s.e4": ov1("E جزء", AD(9))
     });
     ["x:own.gov", "x:sex.m", "x:new.n", "x:cls.prep", "x:cls.p.sci", "x:cls.p.lit", "x:env.urb", "x:sh.am", "x:ind.org", "x:dbl.oth", "x:lng.ar", "x:lng.ku"].forEach(k => set(k, "✓"));
     /* ---- الطلبة ---- */
@@ -290,6 +295,7 @@
   <div class="tools kr-t">
     <button type="button" class="btn" onclick="kr239Do('print')">${I("print")} طباعة</button>
     <button type="button" class="btn ghost" onclick="kr239Do('pdf')">${I("download")} PDF / مشاركة</button>
+    <button type="button" class="btn ghost" onclick="kr239Prev()">🔍 معاينة وتكبير</button>
     <button type="button" class="btn ghost" onclick="kr239Do('img')">${I("doc")} حفظ صورة</button>
     <button type="button" class="btn ghost ${ADDM ? "on" : ""}" onclick="kr239Add()" aria-pressed="${ADDM ? "true" : "false"}">${I("edit")} ${ADDM ? "اضغط على مكان النص في الصفحة…" : "إضافة نص حر"}</button>
     <span class="kr-zm" role="group" aria-label="حجم العرض"><button type="button" class="btn ghost sm" onclick="kr239Z(-1)" aria-label="تصغير">−</button><b>${AD(Math.round(Z * 100))}٪</b><button type="button" class="btn ghost sm" onclick="kr239Z(1)" aria-label="تكبير">+</button></span>
@@ -496,7 +502,14 @@
         const out = [];
         for (const i of pages) { const cv = await drawPage(i, sts); out.push({ i, cv }); }
         const nm = NM.replace(/[‏]/g, "");
-        if (what == "print") {
+        const ios281 = /iPhone|iPad|iPod|SinaiIOS/.test(navigator.userAgent || "") || (navigator.platform == "MacIntel" && navigator.maxTouchPoints > 1);
+        if (what == "print" && ios281) {
+          /* v281: طباعة الآيفون كانت تقص نص الصفحة (الطباعة بالآيفون ما تلتزم بالورقة العرضية) — نجهّز PDF
+             ونفتحه بنافذة الآيفون: معاينة بالتكبير بإصبعين + «طباعة» تطبع الصفحة كاملة */
+          const L = []; for (const o of out) { const b = await toJpg(o.cv); L.push({ jpg: new Uint8Array(await b.arrayBuffer()), w: o.cv.width, h: o.cv.height }); }
+          await saveFile(nm + ".pdf", pdfJpegs(L, 842, 595));
+          T0("اختر «طباعة» من النافذة — الصفحة تُطبع كاملة");
+        } else if (what == "print") {
           const L = []; for (const o of out) { const b = await toJpg(o.cv); L.push({ w: 297, h: 210, html: `<div class="pg221 %SZ%"><img src="${URL.createObjectURL(b)}" alt=""></div>` }); }
           if (typeof W.printHere221 == "function") await W.printHere221(L, nm); else T0("الطباعة غير متاحة هنا — استخدم PDF", "err");
         } else if (what == "pdf") {
@@ -510,6 +523,18 @@
       BUSY = 0;
     };
     if (typeof stAsk120 == "function") stAsk120(go, lbl); else go();
+  };
+  /* v281: معاينة الصفحة الحالية كما تُطبع (القالب + المعلومات) بعارض يكبّر بإصبعين/ضغطتين/أزرار */
+  W.kr239Prev = async () => {
+    if (BUSY || !MAP || !C) return;
+    BUSY = 1; T0("جارٍ تجهيز المعاينة…");
+    try {
+      const i = curPage(), cv = await drawPage(i, []);
+      const u = URL.createObjectURL(await toJpg(cv));
+      if (typeof W.qz214 == "function") { const w = W.qz214(u, "الكراس الإحصائي — صفحة " + AD(i + 1) + " " + (PN[i] || "")); const im = w && w.querySelector && w.querySelector("img"); if (im && !im.getAttribute("src")) im.src = u; }
+      else W.open(u, "_blank");
+    } catch (e) { console.error(e); T0("تعذّر تجهيز المعاينة", "err"); }
+    BUSY = 0;
   };
   W.kr239Add = () => { ADDM = ADDM ? 0 : 1; const b = D0.querySelector(".kr-t button[aria-pressed]"); if (b) { b.classList.toggle("on", !!ADDM); b.setAttribute("aria-pressed", ADDM ? "true" : "false"); b.innerHTML = I("edit") + (ADDM ? " اضغط على مكان النص في الصفحة…" : " إضافة نص حر"); } if (ADDM) T0("اضغط على المكان الذي تريد الكتابة فيه داخل الصفحة"); };
   W.kr239Z = d => { const L = [1, 1.25, 1.5, 2, 2.5, 3]; let i = L.indexOf(Z); if (i < 0) i = 0; i = Math.max(0, Math.min(L.length - 1, i + d)); Z = L[i]; on(() => localStorage.setItem("kr239z", String(Z))); const b = D0.querySelector(".kr-zm b"); if (b) b.textContent = AD(Math.round(Z * 100)) + "٪"; const cp = curPage(); layout(); W.kr239Go(cp, 1); };
