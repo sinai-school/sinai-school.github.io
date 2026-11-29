@@ -45,7 +45,7 @@
 <div class="th">${src ? `<img src="${src}" alt="">` : id ? `<span class="ld">✓</span>` : `<span class="ph">${IC("upload")}</span>`}</div>
 <b>${E(l)} <span class="red">*</span></b>
 <span class="st">${id ? "✓ مرفوعة" + (at ? " — " + fmt(at) : "") : "لم تُرفع بعد"}</span>
-<label class="btn ${id ? "ghost" : ""} sm">${IC("upload")} ${id ? "تغيير الصورة" : "تصوير أو اختيار صورة"}<input type="file" accept="image/*" hidden onchange="card277Pick(this,'${sd}')"></label></div>`;
+<div class="c277b">${id ? `<span class="c277bl">تغيير الصورة:</span>` : ""}<label class="btn ${id ? "ghost" : ""} sm">📷 تصوير مباشر<input type="file" accept="image/*" capture="environment" hidden onchange="card277Pick(this,'${sd}')"></label><label class="btn ghost sm">🖼️ من الصور<input type="file" accept="image/*" hidden onchange="card277Pick(this,'${sd}')"></label><label class="btn ghost sm">📄 رفع ملف<input type="file" accept="image/*,application/pdf,.pdf,.jpg,.jpeg,.png,.webp,.heic,.heif" hidden onchange="card277Pick(this,'${sd}')"></label></div></div>`;
     }).join("");
     return `<div class="box" id="c277box"><h3>${IC("shield")} صور المستمسكات <b class="red">*</b></h3>
 <p class="hint" style="margin:0 0 10px">ضع البطاقة على سطح غامق (طاولة أو قماش)، وصوّرها كاملة وواضحة بدون انعكاس ضوء، ولا تغطِّ أي جزء منها بأصابعك. تُقصّ الصورة تلقائياً على حدود البطاقة، ويمكنك تعديل الزوايا قبل الرفع. هذه الصور لا تظهر إلا لإدارة المدرسة.</p>
@@ -173,13 +173,35 @@ ${ps.off ? '<div class="banner warn">الإنترنت ضعيف — أكمل ال
     return { q, c: "ok", info: best };
   };
   const CT = { sd: "", bm: null, q: null, rot: 0, auto: "" };
+  /* v281: أول صفحة من PDF ← صورة JPEG (لرفع المستمسك كملف) */
+  let PJ281 = null;
+  const pdfLib281 = () => PJ281 || (PJ281 = new Promise((ok, no) => { if (W.pdfjsLib) return ok(W.pdfjsLib); const sc = D.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"; sc.onload = () => { try { W.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"; } catch (e) { } ok(W.pdfjsLib); }; sc.onerror = e => { PJ281 = null; no(e); }; D.head.appendChild(sc); }));
+  async function pdf281(f) {
+    const L = await pdfLib281(), doc = await L.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise, pg = await doc.getPage(1);
+    const v0 = pg.getViewport({ scale: 1 }), sc = Math.min(4, 2400 / Math.max(v0.width, v0.height)), vp = pg.getViewport({ scale: sc });
+    const c = D.createElement("canvas"); c.width = Math.round(vp.width); c.height = Math.round(vp.height); const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+    await pg.render({ canvasContext: x, viewport: vp }).promise;
+    return await new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no("pdf"), "image/jpeg", .92));
+  }
+  /* v281: صور HEIC/HEIF (كاميرات سامسونج وغيرها) ما يفكّها متصفح أندرويد ← نحوّلها JPEG بـ heic2any */
+  let HA281 = null;
+  const heicLib281 = () => HA281 || (HA281 = new Promise((ok, no) => { if (W.heic2any) return ok(W.heic2any); const sc = D.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/heic2any/0.0.4/heic2any.min.js"; sc.onload = () => W.heic2any ? ok(W.heic2any) : no("heic"); sc.onerror = e => { HA281 = null; no(e); }; D.head.appendChild(sc); }));
+  async function isHeic281(b) { try { const h = new Uint8Array(await b.slice(0, 16).arrayBuffer()), t = String.fromCharCode(...h.slice(4, 12)); return /^ftyp(hei|hev|mif1|msf1|avif)/.test(t) || /hei[cf]/i.test(b.type || "") || /\.hei[cf]$/i.test(b.name || ""); } catch (e) { return false; } }
+  async function dec281(src, T) {
+    try { return await T.decode(src); } catch (e) { }
+    if (await isHeic281(src)) { T0("جارٍ تحويل صيغة الصورة…"); const lib = await heicLib281(); let j = await lib({ blob: src, toType: "image/jpeg", quality: .92 }); if (Array.isArray(j)) j = j[0]; return await T.decode(j); }
+    throw new Error("decode");
+  }
   W.card277Pick = async function (inp, sd) {
     const f = inp.files && inp.files[0]; inp.value = ""; if (!f) return;
     const T = W.IMG238; T0("جارٍ تجهيز الصورة…");
     try {
-      let bm;
-      if (T) bm = await T.decode(f);
-      else { const u = URL.createObjectURL(f); bm = new Image(); bm.src = u; await bm.decode(); }
+      let bm, src = f;
+      /* v281: ملف PDF ← أول صفحة كصورة (pdf.js) */
+      if (/pdf/i.test(f.type) || /\.pdf$/i.test(f.name || "")) src = await pdf281(f);
+      if (!src || !src.size) { T0("الملف فارغ أو لم يُقرأ — جرّب «تصوير مباشر» أو «رفع ملف»", "err"); return; }
+      if (T) bm = await dec281(src, T);
+      else { const u = URL.createObjectURL(src); bm = new Image(); bm.src = u; await bm.decode(); }
       CT.sd = sd; CT.bm = bm; CT.rot = 0;
       const [w0, h0] = T ? T.dims(bm) : [bm.naturalWidth, bm.naturalHeight];
       /* v277d: كشف البطاقة نفسها (منطقة فاتحة مستطيلة بنسبة البطاقة) ← وإلا كشف الورقة (v238) ← وإلا إطار بحجم البطاقة بالوسط يسحبه الطالب */
@@ -192,7 +214,7 @@ ${ps.off ? '<div class="banner warn">الإنترنت ضعيف — أكمل ال
       const P = q.map(([x, y]) => [x * w0, y * h0]), dd = (a, b2) => Math.hypot(a[0] - b2[0], a[1] - b2[1]);
       if (Math.max(dd(P[0], P[3]), dd(P[1], P[2])) > 1.15 * Math.max(dd(P[0], P[1]), dd(P[3], P[2]))) CT.rot = 3;
       openEd();
-    } catch (e) { console.warn(e); T0("تعذّرت قراءة الصورة — جرّب صورة أخرى", "err"); }
+    } catch (e) { console.warn(e); T0("تعذّرت قراءة الملف — جرّب «تصوير مباشر» أو صورة أخرى", "err"); }
   };
   function openEd() {
     closeEd();
@@ -395,6 +417,7 @@ ${o.unreg ? `<div class="sub" style="margin:0 2px">${AD(o.unreg)} طلاب غي�
 .c277 .th{width:100%;aspect-ratio:1.586;max-height:130px;border-radius:10px;background:#eef2f0;display:grid;place-items:center;overflow:hidden}
 .c277 .th img{width:100%;height:100%;object-fit:contain;background:#fff}
 .c277 .th .ph .ic{width:34px;height:34px;color:#b7791f}.c277 .th .ld{font-size:28px;color:#2e8b57}
+.c277b{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:100%}.c277b .btn{flex:1 1 auto;min-width:0;white-space:nowrap;padding:7px 9px;font-size:12.5px}.c277bl{width:100%;font-size:12px;color:#5b6b65}
 .c277 b{font-size:14px}.c277 .st{font-size:12.5px;color:#5b6b65}.c277.ok .st{color:#2e8b57;font-weight:700}
 .l277{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .l277 li{background:#fdf3e1;color:#7a4b0c;border-radius:99px;padding:5px 11px;font-size:13px;font-weight:600}

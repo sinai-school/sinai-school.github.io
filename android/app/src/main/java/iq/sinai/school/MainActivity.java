@@ -44,6 +44,7 @@ public class MainActivity extends Activity {
     private static final int FILE_REQ = 7;
     private WebView web;
     private ValueCallback<Uri[]> fileCb;
+    private Uri camUri;
     private boolean mainErr = false;
 
     @Override
@@ -140,10 +141,38 @@ public class MainActivity extends Activity {
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (fileCb != null) fileCb.onReceiveValue(null);
                 fileCb = cb;
+                camUri = null;
+                /* v281: الكاميرا مباشرة (capture) أو قائمة فيها الكاميرا + الصور + الملفات — قبل: الصور بس */
+                String acc = "";
+                for (String a : p.getAcceptTypes()) if (a != null) acc += a.toLowerCase() + ",";
+                boolean img = acc.replace(",", "").isEmpty() || acc.contains("image");
+                Intent cam = null;
+                if (img) {
+                    try {
+                        File dir = new File(getCacheDir(), "cam"); dir.mkdirs();
+                        File f = new File(dir, "c" + System.currentTimeMillis() + ".jpg");
+                        camUri = FileProvider.getUriForFile(MainActivity.this, "iq.sinai.school.files", f);
+                        cam = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+                        cam.putExtra(MediaStore.EXTRA_OUTPUT, camUri);
+                        cam.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    } catch (Exception e) { cam = null; camUri = null; }
+                }
                 try {
-                    startActivityForResult(p.createIntent(), FILE_REQ);
+                    if (cam != null && p.isCaptureEnabled()) {
+                        try { startActivityForResult(cam, FILE_REQ); return true; } catch (Exception e) { camUri = null; }
+                    }
+                    Intent pick = p.createIntent();
+                    if (acc.contains("pdf")) {
+                        pick = new Intent(Intent.ACTION_GET_CONTENT);
+                        pick.addCategory(Intent.CATEGORY_OPENABLE);
+                        pick.setType("*/*");
+                        pick.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "application/pdf"});
+                    }
+                    Intent ch = Intent.createChooser(pick, "اختر");
+                    if (cam != null) ch.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{cam});
+                    startActivityForResult(ch, FILE_REQ);
                 } catch (Exception e) {
-                    fileCb = null;
+                    fileCb = null; camUri = null;
                     return false;
                 }
                 return true;
@@ -327,8 +356,18 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         if (req == FILE_REQ && fileCb != null) {
-            fileCb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data));
-            fileCb = null;
+            Uri[] r = null;
+            boolean picked = data != null && (data.getData() != null || data.getClipData() != null);
+            if (res == RESULT_OK && !picked && camUri != null) {
+                /* v281: صورة الكاميرا (EXTRA_OUTPUT) — data فارغ */
+                try {
+                    File f = new File(new File(getCacheDir(), "cam"), camUri.getLastPathSegment());
+                    if (f.exists() && f.length() > 0) r = new Uri[]{camUri};
+                } catch (Exception e) { }
+            }
+            if (r == null) r = WebChromeClient.FileChooserParams.parseResult(res, data);
+            fileCb.onReceiveValue(r);
+            fileCb = null; camUri = null;
             return;
         }
         super.onActivityResult(req, res, data);

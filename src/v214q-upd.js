@@ -46,13 +46,18 @@
     b1.onclick = () => reloadNow(); b2.onclick = () => { bar.style.display = "none"; };
     D.body.appendChild(bar);
   };
+  /* v281 (طلب المستخدم: «حتى لو عنده نسخة قديمة محفوظة، التحديث إجباري بدون ما يتدخل»):
+     (١) أول ٤٥ ثانية من فتح الصفحة (فتح النسخة المحفوظة القديمة) ← التحديث فوراً ما دام ما يكتب؛
+     (٢) version.json بيه force:1 ← التحديث أول ما يوقف عن اللمس ٥ ثوانٍ؛ (٣) غير ذلك دقيقتان بدون لمس.
+     المكان والمكتوب يرجعون وحدهم بعد التحديث (keep264 + مسودات v262/v278). */
+  const T0 = Date.now(); let FORCE = 0;
   const tryReload = () => {
     clearTimeout(waitT);
     if (!ready) return;
     if (D.hidden) return reloadNow();
-    if (!busyUI() && Date.now() - lastAct > 600000) return reloadNow();
+    if (!busyUI() && (Date.now() - T0 < 45000 || (FORCE && Date.now() - lastAct > 5000) || Date.now() - lastAct > 120000)) return reloadNow();
     showBar();
-    waitT = setTimeout(tryReload, 15000);
+    waitT = setTimeout(tryReload, FORCE ? 3000 : 15000);
   };
 
   async function chk(nat) {
@@ -63,6 +68,7 @@
       if (!r.ok) return;
       const j = await r.json();
       if (!j || !j.v || same(j.v, CUR)) return;
+      if (j.force) FORCE = 1;
       if (app()) {
         /* التطبيق الجديد: هو ينزّل الصفحة ويخزنها داخله، وبعدين ينادي __siteReady */
         try { if (W.SinaiApp.siteUpdate) { if (asked != j.v) { asked = j.v; W.SinaiApp.siteUpdate(); } return; } } catch (e) { }
