@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v280-11281900";
+<script>window.APP_VER = "2k7v281-11300150";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -39097,13 +39097,15 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     };
     D.body.appendChild(bar);
   };
+  const T0 = Date.now();
+  let FORCE = 0;
   const tryReload = () => {
     clearTimeout(waitT);
     if (!ready) return;
     if (D.hidden) return reloadNow();
-    if (!busyUI() && Date.now() - lastAct > 6e5) return reloadNow();
+    if (!busyUI() && (Date.now() - T0 < 45e3 || FORCE && Date.now() - lastAct > 5e3 || Date.now() - lastAct > 12e4)) return reloadNow();
     showBar();
-    waitT = setTimeout(tryReload, 15e3);
+    waitT = setTimeout(tryReload, FORCE ? 3e3 : 15e3);
   };
   async function chk(nat) {
     if (busy || W.__rl214 || navigator.onLine === false) return;
@@ -39113,6 +39115,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       if (!r.ok) return;
       const j = await r.json();
       if (!j || !j.v || same(j.v, CUR)) return;
+      if (j.force) FORCE = 1;
       if (app()) {
         try {
           if (W.SinaiApp.siteUpdate) {
@@ -48337,7 +48340,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       const v = String(prof()["c277" + sd] || ""), id = v.split("|")[0], at = v.split("|")[1];
       const src = id && PREV[id];
       if (id && !src && !LOADP[id]) loadOwn(sd, id);
-      return '<div class="c277'.concat(id ? " ok" : "", '" data-sd="').concat(sd, '">\n<div class="th">').concat(src ? '<img src="'.concat(src, '" alt="">') : id ? '<span class="ld">✓</span>' : '<span class="ph">'.concat(IC("upload"), "</span>"), "</div>\n<b>").concat(E(l), ' <span class="red">*</span></b>\n<span class="st">').concat(id ? "✓ مرفوعة" + (at ? " — " + fmt(at) : "") : "لم تُرفع بعد", '</span>\n<label class="btn ').concat(id ? "ghost" : "", ' sm">').concat(IC("upload"), " ").concat(id ? "تغيير الصورة" : "تصوير أو اختيار صورة", '<input type="file" accept="image/*" hidden onchange="card277Pick(this,\'').concat(sd, "')\"></label></div>");
+      return '<div class="c277'.concat(id ? " ok" : "", '" data-sd="').concat(sd, '">\n<div class="th">').concat(src ? '<img src="'.concat(src, '" alt="">') : id ? '<span class="ld">✓</span>' : '<span class="ph">'.concat(IC("upload"), "</span>"), "</div>\n<b>").concat(E(l), ' <span class="red">*</span></b>\n<span class="st">').concat(id ? "✓ مرفوعة" + (at ? " — " + fmt(at) : "") : "لم تُرفع بعد", '</span>\n<div class="c277b">').concat(id ? '<span class="c277bl">تغيير الصورة:</span>' : "", '<label class="btn ').concat(id ? "ghost" : "", ' sm">📷 تصوير مباشر<input type="file" accept="image/*" capture="environment" hidden onchange="card277Pick(this,\'').concat(sd, '\')"></label><label class="btn ghost sm">🖼️ من الصور<input type="file" accept="image/*" hidden onchange="card277Pick(this,\'').concat(sd, '\')"></label><label class="btn ghost sm">📄 رفع ملف<input type="file" accept="image/*,application/pdf,.pdf,.jpg,.jpeg,.png,.webp,.heic,.heif" hidden onchange="card277Pick(this,\'').concat(sd, "')\"></label></div></div>");
     }).join("");
     return '<div class="box" id="c277box"><h3>'.concat(IC("shield"), ' صور المستمسكات <b class="red">*</b></h3>\n<p class="hint" style="margin:0 0 10px">ضع البطاقة على سطح غامق (طاولة أو قماش)، وصوّرها كاملة وواضحة بدون انعكاس ضوء، ولا تغطِّ أي جزء منها بأصابعك. تُقصّ الصورة تلقائياً على حدود البطاقة، ويمكنك تعديل الزوايا قبل الرفع. هذه الصور لا تظهر إلا لإدارة المدرسة.</p>\n<div class="g277">').concat(cells, "</div></div>");
   }
@@ -48619,6 +48622,70 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     return { q, c: "ok", info: best };
   };
   const CT = { sd: "", bm: null, q: null, rot: 0, auto: "" };
+  let PJ281 = null;
+  const pdfLib281 = () => PJ281 || (PJ281 = new Promise((ok, no) => {
+    if (W.pdfjsLib) return ok(W.pdfjsLib);
+    const sc = D.createElement("script");
+    sc.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+    sc.onload = () => {
+      try {
+        W.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      } catch (e) {
+      }
+      ok(W.pdfjsLib);
+    };
+    sc.onerror = (e) => {
+      PJ281 = null;
+      no(e);
+    };
+    D.head.appendChild(sc);
+  }));
+  async function pdf281(f) {
+    const L = await pdfLib281(), doc = await L.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise, pg = await doc.getPage(1);
+    const v0 = pg.getViewport({ scale: 1 }), sc = Math.min(4, 2400 / Math.max(v0.width, v0.height)), vp = pg.getViewport({ scale: sc });
+    const c = D.createElement("canvas");
+    c.width = Math.round(vp.width);
+    c.height = Math.round(vp.height);
+    const x = c.getContext("2d");
+    x.fillStyle = "#fff";
+    x.fillRect(0, 0, c.width, c.height);
+    await pg.render({ canvasContext: x, viewport: vp }).promise;
+    return await new Promise((ok, no) => c.toBlob((b) => b ? ok(b) : no("pdf"), "image/jpeg", 0.92));
+  }
+  let HA281 = null;
+  const heicLib281 = () => HA281 || (HA281 = new Promise((ok, no) => {
+    if (W.heic2any) return ok(W.heic2any);
+    const sc = D.createElement("script");
+    sc.src = "https://cdnjs.cloudflare.com/ajax/libs/heic2any/0.0.4/heic2any.min.js";
+    sc.onload = () => W.heic2any ? ok(W.heic2any) : no("heic");
+    sc.onerror = (e) => {
+      HA281 = null;
+      no(e);
+    };
+    D.head.appendChild(sc);
+  }));
+  async function isHeic281(b) {
+    try {
+      const h = new Uint8Array(await b.slice(0, 16).arrayBuffer()), t = String.fromCharCode(...h.slice(4, 12));
+      return /^ftyp(hei|hev|mif1|msf1|avif)/.test(t) || /hei[cf]/i.test(b.type || "") || /\.hei[cf]$/i.test(b.name || "");
+    } catch (e) {
+      return false;
+    }
+  }
+  async function dec281(src, T) {
+    try {
+      return await T.decode(src);
+    } catch (e) {
+    }
+    if (await isHeic281(src)) {
+      T0("جارٍ تحويل صيغة الصورة…");
+      const lib = await heicLib281();
+      let j = await lib({ blob: src, toType: "image/jpeg", quality: 0.92 });
+      if (Array.isArray(j)) j = j[0];
+      return await T.decode(j);
+    }
+    throw new Error("decode");
+  }
   W.card277Pick = async function(inp, sd) {
     const f = inp.files && inp.files[0];
     inp.value = "";
@@ -48626,10 +48693,15 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     const T = W.IMG238;
     T0("جارٍ تجهيز الصورة…");
     try {
-      let bm;
-      if (T) bm = await T.decode(f);
+      let bm, src = f;
+      if (/pdf/i.test(f.type) || /\.pdf$/i.test(f.name || "")) src = await pdf281(f);
+      if (!src || !src.size) {
+        T0("الملف فارغ أو لم يُقرأ — جرّب «تصوير مباشر» أو «رفع ملف»", "err");
+        return;
+      }
+      if (T) bm = await dec281(src, T);
       else {
-        const u = URL.createObjectURL(f);
+        const u = URL.createObjectURL(src);
         bm = new Image();
         bm.src = u;
         await bm.decode();
@@ -48676,7 +48748,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       openEd();
     } catch (e) {
       console.warn(e);
-      T0("تعذّرت قراءة الصورة — جرّب صورة أخرى", "err");
+      T0("تعذّرت قراءة الملف — جرّب «تصوير مباشر» أو صورة أخرى", "err");
     }
   };
   function openEd() {
@@ -49101,7 +49173,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   });
   const css = D.createElement("style");
   css.id = "css277";
-  css.textContent = "\n.g277{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}\n.c277{border:1.5px dashed #d9a441;border-radius:14px;padding:10px;display:grid;gap:6px;justify-items:center;text-align:center;background:#fffaf0}\n.c277.ok{border:1.5px solid #2e8b57;background:#f2fbf5}\n.c277 .th{width:100%;aspect-ratio:1.586;max-height:130px;border-radius:10px;background:#eef2f0;display:grid;place-items:center;overflow:hidden}\n.c277 .th img{width:100%;height:100%;object-fit:contain;background:#fff}\n.c277 .th .ph .ic{width:34px;height:34px;color:#b7791f}.c277 .th .ld{font-size:28px;color:#2e8b57}\n.c277 b{font-size:14px}.c277 .st{font-size:12.5px;color:#5b6b65}.c277.ok .st{color:#2e8b57;font-weight:700}\n.l277{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}\n.l277 li{background:#fdf3e1;color:#7a4b0c;border-radius:99px;padding:5px 11px;font-size:13px;font-weight:600}\n.l277 li.d{background:#e7f6ec;color:#1e6b43}\n.banner.bad277{background:#fdecec;color:#8a1f1f;border-color:#f3c4c4}\n.banner.good277{background:#e7f6ec;color:#1e6b43}\n.cd277{position:fixed;inset:0;z-index:99995;background:rgba(10,30,24,.6);display:grid;place-items:center;padding:12px;overflow:auto}\n.cd277 .cb{background:#fff;border-radius:18px;padding:14px;width:min(680px,100%);max-height:96vh;overflow:auto;display:grid;gap:10px}\n.cd277 h3{margin:0;font:700 17px/1.4 var(--f-display)}.cd277 .msg{margin:0;font-size:13.5px;color:#4a5a54}\n.cd277 .cw{display:grid;place-items:center;width:100%}.cd277 .cv{display:block;border-radius:8px;background:#222}\n.cd277 .pvw{display:flex;align-items:center;gap:8px;justify-content:center;font-size:13px;color:#5b6b65}.cd277 .pv{max-width:56%;max-height:120px;border:1px solid #dfe6e2;border-radius:6px;background:#fff}\n.cd277 .tools{justify-content:center}\n.d277w,.d277{min-width:0;max-width:100%}.d277 .box{min-width:0;max-width:100%;grid-template-columns:minmax(0,1fr)}.d277 .tw{max-width:100%;overflow-x:auto}.d277 .i277{white-space:normal;font-size:12.5px;margin-top:2px}\n.s277 .big277{font-size:17px;margin-bottom:8px}.s277 .big277 b{font-size:22px;color:#1e6b43}\n.pb277{height:12px;border-radius:99px;background:#e8efeb;overflow:hidden}.pb277 span{display:block;height:100%;background:#2e8b57;border-radius:99px}\n.k277{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}\n.k277 button{border:1.5px solid #dfe6e2;background:#fff;border-radius:14px;padding:10px 6px;display:grid;justify-items:center;gap:2px;cursor:pointer;font:inherit;color:inherit}\n.k277 button i{font-style:normal;font-size:20px}.k277 button b{font-size:22px}.k277 button span{font-size:12.5px;line-height:1.35;color:#4a5a54;text-align:center}\n.k277 button.on{border-color:#1e6b43;background:#eef7f1;box-shadow:0 0 0 2px #1e6b4333}\n.h277{display:flex;align-items:center;justify-content:space-between;gap:8px}.h277 h3{margin:0}\n.vv277{display:grid;gap:12px}.vv277 figure{margin:0;display:grid;gap:4px}.vv277 figcaption{font-weight:700;font-size:14px}.vv277 img{width:100%;border-radius:8px;border:1px solid #dfe6e2;cursor:zoom-in}.vv277 .ld{padding:20px;text-align:center;color:#5b6b65;background:#f4f7f5;border-radius:8px}\n";
+  css.textContent = "\n.g277{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}\n.c277{border:1.5px dashed #d9a441;border-radius:14px;padding:10px;display:grid;gap:6px;justify-items:center;text-align:center;background:#fffaf0}\n.c277.ok{border:1.5px solid #2e8b57;background:#f2fbf5}\n.c277 .th{width:100%;aspect-ratio:1.586;max-height:130px;border-radius:10px;background:#eef2f0;display:grid;place-items:center;overflow:hidden}\n.c277 .th img{width:100%;height:100%;object-fit:contain;background:#fff}\n.c277 .th .ph .ic{width:34px;height:34px;color:#b7791f}.c277 .th .ld{font-size:28px;color:#2e8b57}\n.c277b{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:100%}.c277b .btn{flex:1 1 auto;min-width:0;white-space:nowrap;padding:7px 9px;font-size:12.5px}.c277bl{width:100%;font-size:12px;color:#5b6b65}\n.c277 b{font-size:14px}.c277 .st{font-size:12.5px;color:#5b6b65}.c277.ok .st{color:#2e8b57;font-weight:700}\n.l277{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}\n.l277 li{background:#fdf3e1;color:#7a4b0c;border-radius:99px;padding:5px 11px;font-size:13px;font-weight:600}\n.l277 li.d{background:#e7f6ec;color:#1e6b43}\n.banner.bad277{background:#fdecec;color:#8a1f1f;border-color:#f3c4c4}\n.banner.good277{background:#e7f6ec;color:#1e6b43}\n.cd277{position:fixed;inset:0;z-index:99995;background:rgba(10,30,24,.6);display:grid;place-items:center;padding:12px;overflow:auto}\n.cd277 .cb{background:#fff;border-radius:18px;padding:14px;width:min(680px,100%);max-height:96vh;overflow:auto;display:grid;gap:10px}\n.cd277 h3{margin:0;font:700 17px/1.4 var(--f-display)}.cd277 .msg{margin:0;font-size:13.5px;color:#4a5a54}\n.cd277 .cw{display:grid;place-items:center;width:100%}.cd277 .cv{display:block;border-radius:8px;background:#222}\n.cd277 .pvw{display:flex;align-items:center;gap:8px;justify-content:center;font-size:13px;color:#5b6b65}.cd277 .pv{max-width:56%;max-height:120px;border:1px solid #dfe6e2;border-radius:6px;background:#fff}\n.cd277 .tools{justify-content:center}\n.d277w,.d277{min-width:0;max-width:100%}.d277 .box{min-width:0;max-width:100%;grid-template-columns:minmax(0,1fr)}.d277 .tw{max-width:100%;overflow-x:auto}.d277 .i277{white-space:normal;font-size:12.5px;margin-top:2px}\n.s277 .big277{font-size:17px;margin-bottom:8px}.s277 .big277 b{font-size:22px;color:#1e6b43}\n.pb277{height:12px;border-radius:99px;background:#e8efeb;overflow:hidden}.pb277 span{display:block;height:100%;background:#2e8b57;border-radius:99px}\n.k277{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}\n.k277 button{border:1.5px solid #dfe6e2;background:#fff;border-radius:14px;padding:10px 6px;display:grid;justify-items:center;gap:2px;cursor:pointer;font:inherit;color:inherit}\n.k277 button i{font-style:normal;font-size:20px}.k277 button b{font-size:22px}.k277 button span{font-size:12.5px;line-height:1.35;color:#4a5a54;text-align:center}\n.k277 button.on{border-color:#1e6b43;background:#eef7f1;box-shadow:0 0 0 2px #1e6b4333}\n.h277{display:flex;align-items:center;justify-content:space-between;gap:8px}.h277 h3{margin:0}\n.vv277{display:grid;gap:12px}.vv277 figure{margin:0;display:grid;gap:4px}.vv277 figcaption{font-weight:700;font-size:14px}.vv277 img{width:100%;border-radius:8px;border:1px solid #dfe6e2;cursor:zoom-in}.vv277 .ld{padding:20px;text-align:center;color:#5b6b65;background:#f4f7f5;border-radius:8px}\n";
   D.head.appendChild(css);
 })();
 </script>
