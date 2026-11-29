@@ -527,14 +527,37 @@
   /* v281: معاينة الصفحة الحالية كما تُطبع (القالب + المعلومات) بعارض يكبّر بإصبعين/ضغطتين/أزرار */
   W.kr239Prev = async () => {
     if (BUSY || !MAP || !C) return;
-    BUSY = 1; T0("جارٍ تجهيز المعاينة…");
-    try {
-      const i = curPage(), cv = await drawPage(i, []);
-      const u = URL.createObjectURL(await toJpg(cv));
-      if (typeof W.qz214 == "function") { const w = W.qz214(u, "الكراس الإحصائي — صفحة " + AD(i + 1) + " " + (PN[i] || "")); const im = w && w.querySelector && w.querySelector("img"); if (im && !im.getAttribute("src")) im.src = u; }
-      else W.open(u, "_blank");
-    } catch (e) { console.error(e); T0("تعذّر تجهيز المعاينة", "err"); }
-    BUSY = 0;
+    /* v281c: المعاينة لكل الصفحات — أزرار «السابقة/التالية» داخل العارض، وكل صفحة تنرسم وقت تُطلب (ومحفوظة بالذاكرة) */
+    const N = 16, U = {}; let i = Math.max(0, Math.min(N - 1, curPage())), w = null, busy = 0;
+    const get = async k => U[k] || (U[k] = URL.createObjectURL(await toJpg(await drawPage(k, []))));
+    const ttl = k => "الكراس الإحصائي — صفحة " + AD(k + 1) + " من " + AD(N) + " — " + (PN[k] || "");
+    const show = async k => {
+      if (busy) return; busy = 1;
+      try {
+        const u = await get(k); i = k;
+        if (!w || !w.isConnected) {
+          w = typeof W.qz214 == "function" ? W.qz214(u, ttl(k)) : null;
+          if (!w) { W.open(u, "_blank"); return; }
+          const bar = w.querySelector(".qzb"), x = bar && bar.querySelector('[data-z="x"]');
+          if (bar) {
+            const mk = (t, d, lb) => { const b = D0.createElement("button"); b.type = "button"; b.textContent = t; b.setAttribute("aria-label", lb); b.onclick = e => { e.stopPropagation(); const n = i + d; if (n >= 0 && n < N) show(n); }; return b; };
+            const nx = mk("التالية ‹", 1, "الصفحة التالية"), pv = mk("› السابقة", -1, "الصفحة السابقة");
+            bar.insertBefore(pv, x || null); bar.insertBefore(nx, x || null);
+          }
+        } else {
+          const im = w.querySelector("img"); if (im) im.src = u;
+          const t = w.querySelector(".qzb b"); if (t) t.textContent = ttl(k);
+          const f = w.querySelector('[data-z="fit"]'); if (f) f.click();
+        }
+        const im = w.querySelector("img"); if (im && !im.getAttribute("src")) im.src = u;
+        const m = w.querySelector(".qzm"); if (m) m.textContent = "";
+        /* تجهيز الصفحة التالية بالخلفية حتى تنفتح فوراً */
+        if (k + 1 < N && !U[k + 1]) setTimeout(() => get(k + 1).catch(() => 0), 300);
+      } catch (e) { console.error(e); T0("تعذّر تجهيز المعاينة", "err"); }
+      finally { busy = 0; }
+    };
+    T0("جارٍ تجهيز المعاينة…");
+    await show(i);
   };
   W.kr239Add = () => { ADDM = ADDM ? 0 : 1; const b = D0.querySelector(".kr-t button[aria-pressed]"); if (b) { b.classList.toggle("on", !!ADDM); b.setAttribute("aria-pressed", ADDM ? "true" : "false"); b.innerHTML = I("edit") + (ADDM ? " اضغط على مكان النص في الصفحة…" : " إضافة نص حر"); } if (ADDM) T0("اضغط على المكان الذي تريد الكتابة فيه داخل الصفحة"); };
   W.kr239Z = d => { const L = [1, 1.25, 1.5, 2, 2.5, 3]; let i = L.indexOf(Z); if (i < 0) i = 0; i = Math.max(0, Math.min(L.length - 1, i + d)); Z = L[i]; on(() => localStorage.setItem("kr239z", String(Z))); const b = D0.querySelector(".kr-zm b"); if (b) b.textContent = AD(Math.round(Z * 100)) + "٪"; const cp = curPage(); layout(); W.kr239Go(cp, 1); };
