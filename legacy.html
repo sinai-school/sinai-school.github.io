@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v281-11300150";
+<script>window.APP_VER = "2k7v281b-11300210";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -45069,7 +45069,18 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       "s.bld": AD(ov1("رقم المبنى", sch.bld || "")),
       "s.founded": AD(ov1("سنة التأسيس", sch.founded || "")),
       "s.phone": AD(ov1("رقم الهاتف", sch.phone || "")),
-      "s.email": ov1("البريد الإلكتروني", "")
+      "s.email": ov1("البريد الإلكتروني", ""),
+      /* v281: مديرية التربية + الموقع الجغرافي (موقع المدرسة بخرائط كوكل 33.3427553, 44.4060778 — النهضة/باب الشيخ) */
+      "s.dir": ov1("مديرية التربية", "بغداد الرصافة الأولى"),
+      /* درجة | دقيقة | ثانية | عُشر الثانية — N ‏33° 20′ 33.9″، E ‏44° 24′ 21.9″ */
+      "s.n1": ov1("N درجة", AD(33)),
+      "s.n2": ov1("N دقيقة", AD(20)),
+      "s.n3": ov1("N ثانية", AD(33)),
+      "s.n4": ov1("N جزء", AD(9)),
+      "s.e1": ov1("E درجة", AD(44)),
+      "s.e2": ov1("E دقيقة", AD(24)),
+      "s.e3": ov1("E ثانية", AD(21)),
+      "s.e4": ov1("E جزء", AD(9))
     });
     ["x:own.gov", "x:sex.m", "x:new.n", "x:cls.prep", "x:cls.p.sci", "x:cls.p.lit", "x:env.urb", "x:sh.am", "x:ind.org", "x:dbl.oth", "x:lng.ar", "x:lng.ku"].forEach((k) => set(k, "✓"));
     const L = on(() => STA(), []) || [];
@@ -45399,7 +45410,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     st();
     setTimeout(show, 0);
     const d = doc();
-    return '<div class="vh"><h2>'.concat(E(NM), '</h2><span class="sub">مجموعة الاستمارات الإحصائية للتعليم الثانوي — طبق الأصل، تُملأ تلقائياً من النظام</span></div>\n  <div class="tools kr-t">\n    <button type="button" class="btn" onclick="kr239Do(\'print\')">').concat(I("print"), ' طباعة</button>\n    <button type="button" class="btn ghost" onclick="kr239Do(\'pdf\')">').concat(I("download"), ' PDF / مشاركة</button>\n    <button type="button" class="btn ghost" onclick="kr239Do(\'img\')">').concat(I("doc"), ' حفظ صورة</button>\n    <button type="button" class="btn ghost ').concat(ADDM ? "on" : "", '" onclick="kr239Add()" aria-pressed="').concat(ADDM ? "true" : "false", '">').concat(I("edit"), " ").concat(ADDM ? "اضغط على مكان النص في الصفحة…" : "إضافة نص حر", '</button>\n    <span class="kr-zm" role="group" aria-label="حجم العرض"><button type="button" class="btn ghost sm" onclick="kr239Z(-1)" aria-label="تصغير">−</button><b>').concat(AD(Math.round(Z * 100)), '٪</b><button type="button" class="btn ghost sm" onclick="kr239Z(1)" aria-label="تكبير">+</button></span>\n    ').concat(Object.keys(OV).length || ADD.length ? '<button type="button" class="btn ghost sm" onclick="ask(this,kr239Reset)">'.concat(I("undo"), " إرجاع الكل للتعبئة التلقائية</button>") : "", "\n    ").concat(d.bak && !Object.keys(OV).length && !ADD.length ? '<button type="button" class="btn ghost sm" onclick="kr239Bak()">'.concat(I("undo"), " استرجاع تعديلاتي</button>") : "", '\n  </div>\n  <div class="kr-nav" style="overflow-x:auto" role="navigation" aria-label="صفحات الكراس">').concat(PN.map((n, i) => '<button type="button" onclick="kr239Go('.concat(i, ')">').concat(AD(i + 1), "<small>").concat(E(n), "</small></button>")).join(""), '</div>\n  <p class="muted kr-h">اضغط على أي خانة واكتب مباشرة — يُحفظ تلقائياً، والمجاميع تُحسب وحدها. خانات (✓) تتبدل بضغطة. الخانة المعدّلة يدوياً تظهر مظللة على الشاشة فقط.</p>\n  <div id="krnotes"></div>\n  <div id="krv" class="krv" style="overflow-x:auto;min-height:').concat(KRH || 0, 'px">').concat(KRD ? "" : '<div class="empty"><b>جارٍ تجهيز الكراس…</b>القالب طبق الأصل مع بيانات النظام</div>', '</div>\n  <div id="krbar" class="kr-bar" hidden><span id="krbk"></span><button type="button" class="btn ghost sm" data-a="auto">').concat(I("undo"), ' تلقائي</button><button type="button" class="btn ghost sm" data-a="clr">مسح الخانة</button></div>');
+    return '<div class="vh"><h2>'.concat(E(NM), '</h2><span class="sub">مجموعة الاستمارات الإحصائية للتعليم الثانوي — طبق الأصل، تُملأ تلقائياً من النظام</span></div>\n  <div class="tools kr-t">\n    <button type="button" class="btn" onclick="kr239Do(\'print\')">').concat(I("print"), ' طباعة</button>\n    <button type="button" class="btn ghost" onclick="kr239Do(\'pdf\')">').concat(I("download"), ' PDF / مشاركة</button>\n    <button type="button" class="btn ghost" onclick="kr239Prev()">🔍 معاينة وتكبير</button>\n    <button type="button" class="btn ghost" onclick="kr239Do(\'img\')">').concat(I("doc"), ' حفظ صورة</button>\n    <button type="button" class="btn ghost ').concat(ADDM ? "on" : "", '" onclick="kr239Add()" aria-pressed="').concat(ADDM ? "true" : "false", '">').concat(I("edit"), " ").concat(ADDM ? "اضغط على مكان النص في الصفحة…" : "إضافة نص حر", '</button>\n    <span class="kr-zm" role="group" aria-label="حجم العرض"><button type="button" class="btn ghost sm" onclick="kr239Z(-1)" aria-label="تصغير">−</button><b>').concat(AD(Math.round(Z * 100)), '٪</b><button type="button" class="btn ghost sm" onclick="kr239Z(1)" aria-label="تكبير">+</button></span>\n    ').concat(Object.keys(OV).length || ADD.length ? '<button type="button" class="btn ghost sm" onclick="ask(this,kr239Reset)">'.concat(I("undo"), " إرجاع الكل للتعبئة التلقائية</button>") : "", "\n    ").concat(d.bak && !Object.keys(OV).length && !ADD.length ? '<button type="button" class="btn ghost sm" onclick="kr239Bak()">'.concat(I("undo"), " استرجاع تعديلاتي</button>") : "", '\n  </div>\n  <div class="kr-nav" style="overflow-x:auto" role="navigation" aria-label="صفحات الكراس">').concat(PN.map((n, i) => '<button type="button" onclick="kr239Go('.concat(i, ')">').concat(AD(i + 1), "<small>").concat(E(n), "</small></button>")).join(""), '</div>\n  <p class="muted kr-h">اضغط على أي خانة واكتب مباشرة — يُحفظ تلقائياً، والمجاميع تُحسب وحدها. خانات (✓) تتبدل بضغطة. الخانة المعدّلة يدوياً تظهر مظللة على الشاشة فقط.</p>\n  <div id="krnotes"></div>\n  <div id="krv" class="krv" style="overflow-x:auto;min-height:').concat(KRH || 0, 'px">').concat(KRD ? "" : '<div class="empty"><b>جارٍ تجهيز الكراس…</b>القالب طبق الأصل مع بيانات النظام</div>', '</div>\n  <div id="krbar" class="kr-bar" hidden><span id="krbk"></span><button type="button" class="btn ghost sm" data-a="auto">').concat(I("undo"), ' تلقائي</button><button type="button" class="btn ghost sm" data-a="clr">مسح الخانة</button></div>');
   };
   async function show() {
     const v = D0.getElementById("krv");
@@ -45791,7 +45802,16 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
           out.push({ i, cv });
         }
         const nm = NM.replace(/[‏]/g, "");
-        if (what == "print") {
+        const ios281 = /iPhone|iPad|iPod|SinaiIOS/.test(navigator.userAgent || "") || navigator.platform == "MacIntel" && navigator.maxTouchPoints > 1;
+        if (what == "print" && ios281) {
+          const L = [];
+          for (const o of out) {
+            const b = await toJpg(o.cv);
+            L.push({ jpg: new Uint8Array(await b.arrayBuffer()), w: o.cv.width, h: o.cv.height });
+          }
+          await saveFile(nm + ".pdf", pdfJpegs(L, 842, 595));
+          T0("اختر «طباعة» من النافذة — الصفحة تُطبع كاملة");
+        } else if (what == "print") {
           const L = [];
           for (const o of out) {
             const b = await toJpg(o.cv);
@@ -45821,6 +45841,24 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     };
     if (typeof stAsk120 == "function") stAsk120(go, lbl);
     else go();
+  };
+  W.kr239Prev = async () => {
+    if (BUSY || !MAP || !C) return;
+    BUSY = 1;
+    T0("جارٍ تجهيز المعاينة…");
+    try {
+      const i = curPage(), cv = await drawPage(i, []);
+      const u = URL.createObjectURL(await toJpg(cv));
+      if (typeof W.qz214 == "function") {
+        const w = W.qz214(u, "الكراس الإحصائي — صفحة " + AD(i + 1) + " " + (PN[i] || ""));
+        const im = w && w.querySelector && w.querySelector("img");
+        if (im && !im.getAttribute("src")) im.src = u;
+      } else W.open(u, "_blank");
+    } catch (e) {
+      console.error(e);
+      T0("تعذّر تجهيز المعاينة", "err");
+    }
+    BUSY = 0;
   };
   W.kr239Add = () => {
     ADDM = ADDM ? 0 : 1;
