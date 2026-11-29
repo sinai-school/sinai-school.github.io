@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v281c-11292301";
+<script>window.APP_VER = "2k7v281d-11300212";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -45007,7 +45007,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   const isTS = (f) => /مدير|معاون|مدرس|مرشد|معلم/.test(f.job || "");
   const qual = (f) => {
     const e = on(() => eduK(f.edu), "") || "";
-    if (e == "بكالوريوس") return /تربي|ابن رشد|ابن الرشد|ابن الهيثم|اين الهيثم|المعلمين/.test(nrm(f.college)) ? "bt" : "bg";
+    if (e == "بكالوريوس") return "bg";
     return { "دبلوم عالي": "hd", "ماجستير": "ms", "دكتوراه": "phd" }[e] || "oth";
   };
   const SPR = [["psy", /نفس|علوم تربويه|فلسف/], ["isl", /اسلام|شريعه|قران|فقه/], ["ar", /عرب/], ["en", /انكليز|انجليز|انكلز/], ["ku", /كرد/], ["tk", /تركمان/], ["sy", /سريان/], ["ma", /رياضيات/], ["ph", /فيزيا/], ["ch", /كيميا/], ["pe", /رياضه|بدنيه|بدني/], ["bi", /احياء|حياه|علوم/], ["so", /اجتماع/], ["hi", /تاريخ/], ["ge", /جغراف/], ["home", /منزلي/], ["ec", /اقتصاد/], ["ad", /اداره/], ["art", /فنيه|فنون|رسم/], ["fam", /اسري/], ["cs", /حاسوب|حاسبات|كمبيوتر|برمجه/]];
