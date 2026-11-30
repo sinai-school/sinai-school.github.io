@@ -1345,6 +1345,18 @@ async function stf_(b) {
     const st = {}, tn = {}; rows.forEach(r => { if (r.skey !== '*' && PSS[r.skey] && !st[r.skey]) st[r.skey] = PSS[r.skey].n || ''; if (!tn[r.tkey]) tn[r.tkey] = (PT[r.tkey] || {}).n || r.tkey; });
     return { ok: 1, rows, st, tn };
   }
+  /* v284: إحصائية غياب وهروب الطلاب من الدروس لفترة (من…إلى) — كل سجلات المدرسين (غائب/هارب) مع الأسماء والشعب والمدرسين */
+  if (op === 'latt284') {
+    const f = String(b.f || '2000-01-01'), t = String(b.t || '2999-12-31');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(f) || !/^\d{4}-\d{2}-\d{2}$/.test(t)) return { err: 'data' };
+    if (!a.own && !(reOf(a).test('attendance/' + t) && canR222_(a, 'attendance/' + t))) return { err: 'role' };
+    const P = await private_(), PT = P.t || {}, PSS = P.s || {};
+    const rows = await all("select tkey,date,per,sec,subj,skey,st from latt where date>=? and date<=? and skey<>'*' and st in ('a','h') order by date,per", f, t);
+    const st = {}, ss = {}, tn = {};
+    rows.forEach(r => { const s = PSS[r.skey]; if (s && !st[r.skey]) { st[r.skey] = s.n || ''; ss[r.skey] = s.s || ''; } if (!tn[r.tkey]) tn[r.tkey] = (PT[r.tkey] || {}).n || r.tkey; });
+    const days = await one("select count(distinct date) n from latt where date>=? and date<=?", f, t);
+    return { ok: 1, rows: rows.map(r => [r.skey, r.date, r.per, r.sec, r.subj, r.tkey, r.st]), st, ss, tn, days: days ? days.n : 0 };
+  }
   if (op === 'absN215') return absN215_(b, a);
   if (op === 'put') {
     if (a.ro) return { err: 'ro' };
