@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v284-11301536";
+<script>window.APP_VER = "2k7v284b-11301625";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -50634,6 +50634,48 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     return W2Nn[w] || W2Nn["ال" + w] || 0;
   };
   W.sal284 = { scale, grNum, GRT };
+  const GONE = /منسب|منقول|متقاعد|مستقيل|متوفى|متوفي|مفصول|نقل/;
+  const nw = (t) => String(t || "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\b(عبد|ابو)\s+/g, "$1").replace(/\s+/g, " ").trim().split(" ");
+  const lev = (a, b) => {
+    if (Math.abs(a.length - b.length) > 1) return 9;
+    const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+    for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1));
+    return d[a.length][b.length];
+  };
+  function fuzzy(n) {
+    const a = nw(n);
+    if (a.length < 3) return null;
+    const c = (typeof STF != "undefined" ? STF : []).filter((f) => {
+      const b = nw(f.name);
+      return b.length >= 3 && b[0] == a[0] && lev(a[1], b[1]) <= 1 && lev(a[2], b[2]) <= 1;
+    });
+    return c.length == 1 ? c[0] : null;
+  }
+  const FZ = {};
+  function keepStaff(I) {
+    const out = [], keep = [], seen = /* @__PURE__ */ new Set();
+    I.L.forEach((o) => {
+      let f = null;
+      try {
+        f = typeof salMatch == "function" ? salMatch(o.n) : null;
+      } catch (e) {
+      }
+      if (!f) {
+        f = fuzzy(o.n);
+        if (f) FZ[o.n] = f.id;
+      }
+      if (!f || GONE.test(f.status || "")) {
+        out.push({ n: o.n, why: f ? f.status || "" : "غير موجود في سجل الملاك" });
+        return;
+      }
+      seen.add(f.id);
+      keep.push(o);
+    });
+    I.L = keep;
+    const miss = (typeof STF != "undefined" ? STF : []).filter((f) => !seen.has(f.id) && !GONE.test(f.status || "")).map((f) => f.name);
+    return { out, miss };
+  }
   function applyRows(L) {
     const ch = [], bad = [];
     (L || []).forEach((o) => {
@@ -50719,6 +50761,8 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     else if (D.pm) h += '<p style="margin:8px 0">لا يوجد ترفيع أو علاوة جديدة مقارنةً بقائمة '.concat(E(pmon), ".</p>");
     if (R.ch.length) h += '<p style="margin:10px 0 4px"><b>صُحّحت الدرجة/المرحلة المكتوبة في الملف ('.concat(AR(R.ch.length), '):</b></p><div class="tw"><table><tr><th class="l">الاسم</th><th>في الملف</th><th>حسب الراتب</th></tr>').concat(R.ch.map((x) => '<tr><td class="l">'.concat(E(x.n), "</td><td>").concat(E(AR(x.from)), "</td><td><b>").concat(GRT[x.g], " / ").concat(AR(x.st), "</b></td></tr>")).join(""), "</table></div>");
     if (R.bad.length) h += '<p style="margin:10px 0 4px;color:#b45309"><b>راتب لا يطابق سلم الرواتب — بقيت درجته كما هي في الملف ('.concat(AR(R.bad.length), '):</b></p><p class="sub" style="margin:0">').concat(R.bad.map((x) => E(x.n) + " (" + money(x.base) + ")").join("، "), "</p>");
+    if (R.out && R.out.length) h += '<p style="margin:10px 0 4px"><b>لم يُحفظ راتبهم لأنهم ليسوا في ملاك المدرسة حالياً ('.concat(AR(R.out.length), '):</b></p><p class="sub" style="margin:0">').concat(R.out.map((x) => E(x.n) + (x.why ? " — " + E(x.why) : "")).join("، "), "</p>");
+    if (R.miss && R.miss.length) h += '<p style="margin:10px 0 4px;color:#b45309"><b>في الملاك وغير موجودين في ملف الراتب بعد ('.concat(AR(R.miss.length), '):</b></p><p class="sub" style="margin:0">').concat(R.miss.map(E).join("، "), "</p>");
     if (up.length) h += '<p class="sub" style="margin:10px 0 0">تحدّث '.concat(AR(up.length), " من ملفات الملاك.</p>");
     const d = document.createElement("div");
     d.id = "sal284";
@@ -50730,19 +50774,34 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     if (typeof W.salSave != "function" || W.salSave._v284) return !!(W.salSave && W.salSave._v284);
     const _s = W.salSave;
     W.salSave = function() {
-      let R = { ch: [], bad: [] };
+      let R = { ch: [], bad: [] }, X = { out: [], miss: [] };
+      try {
+        if (typeof SALIMP != "undefined" && SALIMP && SALIMP.L) X = keepStaff(SALIMP);
+      } catch (e) {
+        console.warn("v284 keep", e);
+      }
       try {
         if (typeof SALIMP != "undefined" && SALIMP && SALIMP.L) R = applyRows(SALIMP.L);
       } catch (e) {
         console.warn("v284", e);
       }
+      R.out = X.out;
+      R.miss = X.miss;
       const m0 = (document.getElementById("sal_m") || {}).value || SALIMP && SALIMP.m;
       const r = _s.apply(this, arguments);
       try {
         const m = m0, D = SAL[m];
         if (!D || !D.L) return r;
+        let fz = 0;
+        D.L.forEach((o) => {
+          if (!o.sid && FZ[o.n]) {
+            o.sid = FZ[o.n];
+            fz = 1;
+          }
+        });
+        if (fz && typeof salPut == "function") salPut(m, D);
         const up = applyStaff(D.L), Dp = diffPrev(m, D.L);
-        if (R.ch.length || R.bad.length || Dp.out.length || up.length) setTimeout(() => report(m, R, Dp, up), 300);
+        if (R.ch.length || R.bad.length || Dp.out.length || up.length || R.out && R.out.length || R.miss && R.miss.length) setTimeout(() => report(m, R, Dp, up), 300);
       } catch (e) {
         console.warn("v284", e);
       }
