@@ -689,7 +689,6 @@ if REQ.get('latt281'):
         log['latt281_after'] = q(f"select per,count(*) n from latt where date='{d}' group by per order by per")
     else:
         log['latt281_skip'] = 'per1 exists or no rows'
-os.makedirs(OUT, exist_ok=True); json.dump(log, open(os.path.join(OUT, 'log.json'), 'w'), ensure_ascii=False)
 print(json.dumps(log, ensure_ascii=False)[:3000])
 # v284: {"att284":1} مرفقات التبليغات الأخيرة (آخر ٣ أيام) — نوع الملف وحجمه ونتيجة فتحه من الرابط الحي (بدون أسماء)
 if REQ.get('att284'):
@@ -713,3 +712,4 @@ if REQ.get('att284'):
             res.append(one)
     except Exception as e: res.append('ERR ' + repr(e)[:200])
     log['att284'] = res
+os.makedirs(OUT, exist_ok=True); json.dump(log, open(os.path.join(OUT, 'log.json'), 'w'), ensure_ascii=False)
