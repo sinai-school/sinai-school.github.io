@@ -691,3 +691,25 @@ if REQ.get('latt281'):
         log['latt281_skip'] = 'per1 exists or no rows'
 os.makedirs(OUT, exist_ok=True); json.dump(log, open(os.path.join(OUT, 'log.json'), 'w'), ensure_ascii=False)
 print(json.dumps(log, ensure_ascii=False)[:3000])
+# v284: {"att284":1} مرفقات التبليغات الأخيرة (آخر ٣ أيام) — نوع الملف وحجمه ونتيجة فتحه من الرابط الحي (بدون أسماء)
+if REQ.get('att284'):
+    res = []
+    try:
+        for n in q("select seq,id,scope,target,frm,cat,date,files from notes where files is not null and files<>'' and files<>'[]' order by seq desc limit 25"):
+            try: fl = json.loads(n['files'] or '[]')
+            except Exception: fl = n['files']
+            one = {'seq': n['seq'], 'scope': n['scope'], 'tgt': (n['target'] or '')[:12], 'cat': n['cat'], 'date': n['date'], 'yas': 'ياسمين' in (n['frm'] or ''), 'files': []}
+            for f in (fl if isinstance(fl, list) else []):
+                fid = f.get('id') if isinstance(f, dict) else str(f)
+                meta = q("select m,s,n from files where id='%s'" % str(fid).replace("'", "''")) if fid else []
+                ent = {'keys': sorted(f.keys()) if isinstance(f, dict) else 'str', 'id': str(fid)[:10], 'u': (f.get('u') or f.get('url') or '')[:60] if isinstance(f, dict) else '',
+                       'm': meta[0]['m'] if meta else None, 's': meta[0]['s'] if meta else None, 'ext': (meta[0]['n'] or '').rsplit('.', 1)[-1][:6] if meta else None}
+                if fid:
+                    try:
+                        with urllib.request.urlopen(urllib.request.Request(URL.rstrip('/') + '/f/' + fid, headers={'User-Agent': 'Mozilla/5.0 (Linux; Android 13) SinaiSchoolApp/2'}), timeout=120) as rr:
+                            b = rr.read(); ent['get'] = [rr.status, rr.headers.get('content-type'), rr.headers.get('content-disposition', '')[:40], len(b)]
+                    except Exception as e: ent['get'] = repr(e)[:120]
+                one['files'].append(ent)
+            res.append(one)
+    except Exception as e: res.append('ERR ' + repr(e)[:200])
+    log['att284'] = res
