@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v284b-11301625";
+<script>window.APP_VER = "2k7v285-11302355";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -39118,6 +39118,23 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   const CUR = W.APP_VER || "";
   if (!CUR) return;
   const same = (a, b) => !!a && !!b && (a == b || a.indexOf(b + "-") == 0 || b.indexOf(a + "-") == 0);
+  const vk = (s) => {
+    const m = /v(\d+)([a-z]*)(?:-(\d+))?/.exec(String(s || ""));
+    return m ? [+m[1], m[2] || "", +(m[3] || 0)] : null;
+  };
+  const newer = (a, b) => {
+    if (!a) return false;
+    if (!b) return true;
+    if (same(a, b)) return false;
+    const x = vk(a), y = vk(b);
+    if (!x || !y) return a != b;
+    for (let i = 0; i < 3; i++) {
+      if (x[i] > y[i]) return true;
+      if (x[i] < y[i]) return false;
+    }
+    return false;
+  };
+  W.__newer285 = newer;
   const app = () => {
     try {
       return !!(W.SinaiApp && W.SinaiApp.isApp && W.SinaiApp.isApp());
@@ -39205,7 +39222,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
       if (!r.ok) return;
       const j = await r.json();
-      if (!j || !j.v || same(j.v, CUR)) return;
+      if (!j || !j.v || !newer(j.v, CUR)) return;
       if (j.force) FORCE = 1;
       if (app()) {
         try {
@@ -39237,10 +39254,11 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       const pr = await fetch("index.html?t=" + Date.now(), { cache: "no-store" });
       if (!pr.ok) return;
       const t = await pr.text(), m = t.match(/window\.APP_VER="([^"]*)"/), nv = m ? m[1] : "";
-      if (t.length < 2e5 || !nv || same(nv, CUR) || t.indexOf("</html>") < 0) return;
+      if (t.length < 2e5 || !nv || !newer(nv, CUR) || t.indexOf("</html>") < 0) return;
       try {
         if (W.caches) {
-          const c = await caches.open("sinai-app-v8");
+          const c = await caches.open("sinai-app-v8"), mv = await c.match("__ver"), cv = mv ? await mv.text() : "";
+          if (cv && !newer(nv, cv)) throw 0;
           await c.put("index.html", new Response(t, { headers: { "Content-Type": "text/html; charset=utf-8" } }));
           await c.put("./", new Response(t, { headers: { "Content-Type": "text/html; charset=utf-8" } }));
           await c.put("__ver", new Response(nv));
@@ -39264,7 +39282,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     else chk(1);
   };
   W.__siteReady = (v) => {
-    if (v && !same(v, CUR)) {
+    if (v && newer(v, CUR)) {
       ready = v;
       tryReload();
     }
