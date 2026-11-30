@@ -66,8 +66,25 @@
     host.querySelectorAll("[data-f]").forEach(e => { const k = e.dataset.f; if (k in V) e.textContent = k == "dir" && /محافظة\s*:\s*$/.test(e.parentElement.textContent.replace(e.textContent, "")) ? "بغداد / " + V[k] : V[k]; });
   }
 
-  function fill(host, lit) {
-    const L = list(lit), per = lit ? 12 : 10;
+  /* v281f (طلب المستخدم): «أختار أسماء معيّنة فقط تطلع» — o.sel = معرّفات المدرسين المختارين (فارغ = الكل)، بنفس ترتيب الاستمارة */
+  const fid = f => String(f.id || FSD.n3(f.name));
+  const pickL = (lit, o) => { const L = list(lit), S = String((o && o.sel) || "").split(",").filter(Boolean); return S.length ? L.filter(f => S.includes(fid(f))) : L; };
+  /* v281f: التعديل اليدوي على سطر مدرس (مثل «الاختصاص الدقيق») كان ينحفظ بمكان الخانة (t0.3.2) — فلما تختار أسماء معيّنة
+     أو يتغيّر الترتيب يروح لمدرس ثاني («يطلع مخربط»). هسه ينتقل لصاحبه: tv[معرّف المدرس][رقم العمود]، ويطلع وياه بأي اختيار. */
+  function mig(lit, o) {
+    const id = lit ? "f_exa7" : "f_exs7", D = fxDoc(id), sig = fxSig(o), ov = D.ov || {}, m = ov[sig], tv = { ...(D.tv || {}) };
+    if (!m) return tv;
+    const per = lit ? 12 : 10, L = pickL(lit, o), m2 = { ...m }; let ch = 0;
+    for (const k in m) {
+      const r = k.match(/^t(\d+)\.(\d+)\.(\d+)$/); if (!r || +r[2] < 3) continue;
+      const f = L[+r[1] * per + (+r[2] - 3)]; if (!f) continue;
+      tv[fid(f)] = { ...(tv[fid(f)] || {}), [r[3]]: m[k] }; delete m2[k]; ch = 1;
+    }
+    if (ch) { const ov2 = { ...ov }; if (Object.keys(m2).length) ov2[sig] = m2; else delete ov2[sig]; try { fxSave(id, { ov: ov2, tv }); } catch (e) { } }
+    return tv;
+  }
+  function fill(host, lit, o) {
+    const L = pickL(lit, o), per = lit ? 12 : 10, TV = mig(lit, o);
     const sec0 = host.querySelector("section.dxs");
     const n = Math.max(1, Math.ceil(L.length / per));
     for (let i = 1; i < n; i++) host.appendChild(sec0.cloneNode(true));
@@ -90,6 +107,7 @@
           DXF.put(c[8], take(f, "الخامس", "العلمي")); DXF.put(c[9], take(f, "السادس", "العلمي"));
           DXF.put(c[10], prev(f));
         }
+        const tv = TV[fid(f)]; if (tv) for (const C in tv) if (c[+C]) c[+C].innerHTML = tv[C];
       }, { exact: false, min: per });
     });
   }
@@ -111,17 +129,110 @@
       for (let j = 0; j < 22 && over(el); j++)
         el.querySelectorAll(".p").forEach(p => { const f = parseFloat(getComputedStyle(p).fontSize); p.style.fontSize = (f * .95) + "px"; });
     });
+    /* v281f: سطر المدرس يبقى بارتفاعه الأصلي — النص الطويل (اختصاص/مواد) يصغر خطه بدل ما يكبّر السطر
+       (السطر الأطول چان يدفع «اسم وتوقيع مدير المدرسة» لصفحة ثانية فتطلع الاستمارة مخربطة) */
+    const TR = [...host.querySelectorAll("table.t tr.d[data-h]")];
+    const base = Math.min(...TR.map(tr => tr.getBoundingClientRect().height).filter(h => h > 0));
+    if (isFinite(base)) TR.forEach(tr => {
+      const want = base + .6; /* ارتفاع السطر العادي (سطر واحد) */
+      for (let j = 0; j < 24 && tr.getBoundingClientRect().height > want; j++) {
+        const ch = td => [...td.querySelectorAll(".p")].reduce((t, p) => t + p.getBoundingClientRect().height, 0);
+        const big = [...tr.cells].filter(td => td.textContent.replace(/[\u200b\s]/g, "")).sort((a, b) => ch(b) - ch(a))[0];
+        if (!big) break;
+        big.querySelectorAll(".p, .p span").forEach(p => { const f = parseFloat(getComputedStyle(p).fontSize); if (f > 5.5) p.style.fontSize = (f * .92) + "px"; });
+      }
+    });
   }
-  async function fillA(host, lit) {
-    fill(host, lit);
+  async function fillA(host, lit, o) {
+    fill(host, lit, o);
     if (document.fonts) { try { await document.fonts.ready; } catch (e) { } }
     try { fit7(host); } catch (e) { }
   }
 
+  /* ---- اختيار المدرسين ---- */
+  const esc7 = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const selN = (lit, o) => { const S = String((o && o.sel) || "").split(",").filter(Boolean); return S.length ? pickL(lit, o).length : 0; };
+  const pickBtn = lit => o => {
+    const all = list(lit).length, n = selN(lit, o);
+    return [{ k: "sel", t: "btn", h: `<button class="btn ${n ? "" : "ghost"}" onclick="ex281Pick(${lit ? 1 : 0})">👥 اختيار المدرسين — ${n ? AR(n) + " من " + AR(all) : "الكل (" + AR(all) + ")"}</button>${n ? ` <button class="btn ghost sm" onclick="ex281All()">إظهار الكل</button>` : ""}` }];
+  };
+  /* «الكل» = بدون مفتاح sel حتى توقيع الاستمارة يبقى نفسه (التعديلات اليدوية ومكان الختم المحفوظة ما تضيع) */
+  W.ex281All = () => { if (FX.o) delete FX.o.sel; FXB = null; FXP = null; render(); };
+  W.ex281Pick = lit => {
+    const L = list(!!lit), S0 = String((FX.o && FX.o.sel) || "").split(",").filter(Boolean), on = f => !S0.length || S0.includes(fid(f));
+    const subj = f => { const g = ["الخامس", "السادس"], b = lit ? ["العلمي", "الأدبي"] : ["العلمي"], o = []; g.forEach(x => b.forEach(y => { const t = take(f, x, y); if (t) o.push(t); })); return [...new Set(o.join(" + ").split(" + "))].join("، "); };
+    const old = document.getElementById("ex281"); if (old) old.remove();
+    const d = document.createElement("div"); d.id = "ex281";
+    d.style.cssText = "position:fixed;inset:0;z-index:99995;background:#0007;display:flex;align-items:center;justify-content:center;padding:12px;direction:rtl";
+    d.innerHTML = `<div style="background:#fff;border-radius:14px;max-width:560px;width:100%;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 10px 40px #0005">
+      <div style="padding:14px 16px;border-bottom:1px solid #e5e7eb"><b style="font-size:16px">اختيار المدرسين في الاستمارة</b><div class="sub" style="margin-top:4px">اختر الأسماء اللي تريدها تظهر — تُكتب بالترتيب وبدون أسطر فارغة بينها.</div>
+      <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn ghost sm" data-a="all">تحديد الكل</button><button class="btn ghost sm" data-a="none">إلغاء الكل</button><span class="sub" data-c style="align-self:center"></span></div></div>
+      <div style="overflow:auto;padding:6px 12px;flex:1">${L.map(f => `<label style="display:flex;gap:10px;align-items:center;padding:9px 6px;border-bottom:1px solid #f1f1f1;cursor:pointer"><input type="checkbox" value="${esc7(fid(f))}" ${on(f) ? "checked" : ""} style="width:20px;height:20px;flex:none"><span style="flex:1"><b>${esc7(FSD.n3(f.name))}</b><br><span class="sub">${esc7(subj(f))}</span></span></label>`).join("")}</div>
+      <div style="padding:12px 16px;border-top:1px solid #e5e7eb;display:flex;gap:8px;justify-content:flex-start"><button class="btn" data-a="ok">اعتماد</button><button class="btn ghost" data-a="x">إلغاء</button></div></div>`;
+    document.body.appendChild(d);
+    const boxes = () => [...d.querySelectorAll("input[type=checkbox]")];
+    const cnt = () => { const k = boxes().filter(b => b.checked).length; d.querySelector("[data-c]").textContent = "المختار: " + AR(k) + " من " + AR(L.length); };
+    cnt(); d.addEventListener("change", cnt);
+    d.addEventListener("click", e => {
+      const a = e.target.closest("[data-a]"); if (!a) { if (e.target === d) d.remove(); return; }
+      const k = a.dataset.a;
+      if (k == "all" || k == "none") { boxes().forEach(b => b.checked = k == "all"); cnt(); return; }
+      if (k == "x") return d.remove();
+      const ids = boxes().filter(b => b.checked).map(b => b.value);
+      if (!ids.length) { toast("اختر مدرساً واحداً على الأقل", "err"); return; }
+      d.remove(); if (ids.length == L.length) W.ex281All(); else fxOpt("sel", ids.join(","));
+    });
+  };
+  /* ---- Word: نفس الاستمارة (الرأس والجدول والملاحظات والتواقيع) بملف يُعدَّل ---- */
+  const txt = el => { const P = [...el.querySelectorAll(".p")]; const t = (P.length ? P.map(p => p.textContent.replace(/\s+/g, " ").trim()).filter(Boolean).join("\n") : el.textContent.replace(/\s+/g, " ").trim()); return t; };
+  async function docx(lit, o) {
+    const id = lit ? "f_exa7" : "f_exs7", R = FXR[id];
+    const host = dxMount(await dxGet(R.src));
+    try {
+      try { dxYears(host); } catch (e) { }
+      fill(host, lit, o);
+      try { fxKeys(host); const D = fxDoc(id); fxApplyOv(host, D.ov && D.ov[fxSig(o)]); } catch (e) { }
+      try { host.querySelectorAll(".p,span,td").forEach(e => { if (e.childElementCount == 0 && typeof dt207 == "function") e.textContent = dt207(e.textContent); }); } catch (e) { }
+      return [...host.querySelectorAll("section.dxs")].map((sec, si) => {
+        const bx = [...sec.querySelectorAll(".ex7h > .bx")], md = sec.querySelector(".ex7h > .md");
+        const lines = (el, sz, b) => {
+          if (!el) return [];
+          const o = [];
+          el.querySelectorAll(".p").forEach(p => {
+            if (/display\s*:\s*flex/.test(p.getAttribute("style") || "")) [...p.children].forEach(c => { const t = c.textContent.replace(/\s+/g, " ").trim(); if (t) o.push(t); });
+            else { const t = p.textContent.replace(/\s+/g, " ").trim(); if (t) o.push(t); }
+          });
+          return o.map(t => ({ t, sz, b }));
+        };
+        const t = sec.querySelector("table");
+        const ww = [...t.querySelectorAll("col")].map(c => parseFloat(c.style.width) || 30);
+        const rows = [...t.rows].map((tr, ri) => [...tr.cells].map((td, ci) => {
+          const v = txt(td), h = ri < 3;
+          return { v, cs: td.colSpan || 1, rs: td.rowSpan || 1, h: h ? 1 : 0, l: !h && ci == 0 && v ? 1 : 0 };
+        }));
+        /* بعد الجدول: الصف المرن (التواقيع) ← خانات التذييل، والباقي (الملاحظات/النقاط) ← نص الملاحظات */
+        const after = []; for (let e = t.nextElementSibling; e; e = e.nextElementSibling) after.push(e);
+        const isRow = e => /display\s*:\s*flex/.test(e.getAttribute("style") || "");
+        const fr = after.find(isRow), foot = fr ? [...fr.children].map(e => txt(e)) : [];
+        const notes = after.filter(e => e !== fr).map(e => txt(e)).filter(Boolean);
+        const note = notes.length ? { t: notes.join("\n") } : null;
+        return {
+          title: "استمارة الفاحصين والمدققين", orient: "landscape",
+          brand: { w: .3, right: { lines: lines(bx[0], 10, 1) }, center: { lines: lines(md, 13, 1) }, left: { lines: lines(bx[1], 10, 1) } },
+          rows, hr: 3, ww, fs: 8.5, drh: 20, noBig: 1,
+          note: note ? note.t : "",
+          foot: foot.length ? foot : ["", ""]
+        };
+      });
+    } finally { host.remove(); }
+  }
+  W.ex281Docx = docx;
+  const nm = (lit, o) => { const n = selN(lit, o); return n ? (typeof cnt228 == "function" ? cnt228(n, "مدرس واحد", "مدرسان", "مدرسين", "مدرساً") : AR(n) + " مدرسين") : "جميع المدرسين"; };
+
   function reg() {
     if (typeof FXR == "undefined" || typeof DXF == "undefined" || typeof FSD == "undefined") return false;
-    FXR.f_exs7 = { t: "استمارة الفاحصين والمدققين — الفرع العلمي", src: "f_exs7g", g: "forms", d: "نموذج ٢٠٢٦‏-‏٢٠٢٧ طبق الأصل — مدرسو مواد الوزاري بالخامس والسادس العلمي", fill: h => fillA(h, 0) };
-    FXR.f_exa7 = { t: "استمارة الفاحصين والمدققين — الفرع الأدبي", src: "f_exa7g", g: "forms", d: "نموذج ٢٠٢٦‏-‏٢٠٢٧ طبق الأصل — كل مدرسي الخامس والسادس من الجدول والملاك", fill: h => fillA(h, 1) };
+    FXR.f_exs7 = { t: "استمارة الفاحصين والمدققين — الفرع العلمي", src: "f_exs7g", g: "forms", d: "نموذج ٢٠٢٦‏-‏٢٠٢٧ طبق الأصل — مدرسو مواد الوزاري بالخامس والسادس العلمي", fill: (h, o) => fillA(h, 0, o), opts: pickBtn(0), docx: o => docx(0, o), name: o => nm(0, o) };
+    FXR.f_exa7 = { t: "استمارة الفاحصين والمدققين — الفرع الأدبي", src: "f_exa7g", g: "forms", d: "نموذج ٢٠٢٦‏-‏٢٠٢٧ طبق الأصل — كل مدرسي الخامس والسادس من الجدول والملاك", fill: (h, o) => fillA(h, 1, o), opts: pickBtn(1), docx: o => docx(1, o), name: o => nm(1, o) };
     delete FXR.f_exs; delete FXR.f_exa;
     return true;
   }
