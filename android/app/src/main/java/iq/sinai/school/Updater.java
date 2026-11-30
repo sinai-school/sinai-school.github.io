@@ -19,6 +19,11 @@ final class Updater {
     private static final String REL = "https://github.com/sinai-school/sinai-school.github.io/releases/latest/download/";
     private static volatile boolean busy = false;
 
+    static void force(Activity a) {
+        a.getSharedPreferences("upd", 0).edit().remove("at").remove("skip").apply();
+        check(a);
+    }
+
     static void check(Activity a) {
         if (!BuildConfig.SELF_UPDATE) return; /* نسخة جوجل بلاي تتحدث من المتجر نفسه */
         final android.content.SharedPreferences p = a.getSharedPreferences("upd", 0);

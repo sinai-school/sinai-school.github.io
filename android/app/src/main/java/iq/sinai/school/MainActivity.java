@@ -302,6 +302,14 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean isApp() { return true; }
 
+        /* v283: رقم نسخة التطبيق — الصفحة تعرف إذا التطبيق يدعم الكاميرا المباشرة */
+        @JavascriptInterface
+        public int ver() { return BuildConfig.VERSION_CODE; }
+
+        /* v283: فحص التحديث فوراً (بدون انتظار ٦ ساعات) */
+        @JavascriptInterface
+        public void updateNow() { runOnUiThread(() -> Updater.force(MainActivity.this)); }
+
         /* v214q: الصفحة لقت نسخة جديدة — ننزّلها ونخزنها هسه (بدون انتظار الرجوع للتطبيق) */
         @JavascriptInterface
         public void siteUpdate() { runOnUiThread(() -> refreshSite(true)); }

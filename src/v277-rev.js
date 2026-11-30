@@ -45,7 +45,7 @@
 <div class="th">${src ? `<img src="${src}" alt="">` : id ? `<span class="ld">✓</span>` : `<span class="ph">${IC("upload")}</span>`}</div>
 <b>${E(l)} <span class="red">*</span></b>
 <span class="st">${id ? "✓ مرفوعة" + (at ? " — " + fmt(at) : "") : "لم تُرفع بعد"}</span>
-<div class="c277b">${id ? `<span class="c277bl">تغيير الصورة:</span>` : ""}<label class="btn ${id ? "ghost" : ""} sm">📷 تصوير مباشر<input type="file" accept="image/*" capture="environment" hidden onchange="card277Pick(this,'${sd}')"></label><label class="btn ghost sm">🖼️ من الصور<input type="file" accept="image/*" hidden onchange="card277Pick(this,'${sd}')"></label><label class="btn ghost sm">📄 رفع ملف<input type="file" accept="image/*,application/pdf,.pdf,.jpg,.jpeg,.png,.webp,.heic,.heif" hidden onchange="card277Pick(this,'${sd}')"></label></div></div>`;
+<div class="c277b">${id ? `<span class="c277bl">تغيير الصورة:</span>` : ""}<label class="btn ${id ? "ghost" : ""} sm" onclick="return window.cam283?cam283(event,this):true">📷 تصوير مباشر<input type="file" accept="image/*" capture="environment" hidden onchange="card277Pick(this,'${sd}')"></label><label class="btn ghost sm">🖼️ من الصور<input type="file" accept="image/*" hidden onchange="card277Pick(this,'${sd}')"></label><label class="btn ghost sm">📄 رفع ملف<input type="file" accept="image/*,application/pdf,.pdf,.jpg,.jpeg,.png,.webp,.heic,.heif" hidden onchange="card277Pick(this,'${sd}')"></label></div></div>`;
     }).join("");
     return `<div class="box" id="c277box"><h3>${IC("shield")} صور المستمسكات <b class="red">*</b></h3>
 <p class="hint" style="margin:0 0 10px">ضع البطاقة على سطح غامق (طاولة أو قماش)، وصوّرها كاملة وواضحة بدون انعكاس ضوء، ولا تغطِّ أي جزء منها بأصابعك. تُقصّ الصورة تلقائياً على حدود البطاقة، ويمكنك تعديل الزوايا قبل الرفع. هذه الصور لا تظهر إلا لإدارة المدرسة.</p>
@@ -192,6 +192,19 @@ ${ps.off ? '<div class="banner warn">الإنترنت ضعيف — أكمل ال
     if (await isHeic281(src)) { T0("جارٍ تحويل صيغة الصورة…"); const lib = await heicLib281(); let j = await lib({ blob: src, toType: "image/jpeg", quality: .92 }); if (Array.isArray(j)) j = j[0]; return await T.decode(j); }
     throw new Error("decode");
   }
+  /* v283: تطبيق أندرويد قديم (قبل النسخة ٢٠) يفتح الاستوديو بدل الكاميرا — نطلب تحديث التطبيق */
+  W.cam283 = function (ev, lab) {
+    try {
+      const A = W.SinaiApp;
+      if (!/SinaiSchoolApp/.test(navigator.userAgent) || /SinaiIOS/.test(navigator.userAgent) || !A || typeof A.ver == "function") return true;
+      if (ev.target && ev.target.tagName == "INPUT") return true;
+      ev.preventDefault(); ev.stopPropagation();
+      if (confirm("لفتح الكاميرا مباشرة يجب تحديث التطبيق أولاً (لا حاجة لحذفه، وتبقى بياناتك كما هي).\n\nاضغط «موافق» لتنزيل التحديث الآن، أو «إلغاء» لاختيار الصورة من الاستوديو.")) {
+        location.href = "https://sinai.7svyn82yzr.workers.dev/sinai-school.apk?v=" + Date.now();
+      } else { const g = lab.nextElementSibling && lab.nextElementSibling.querySelector("input[type=file]"); if (g) g.click(); }
+      return false;
+    } catch (e) { return true; }
+  };
   W.card277Pick = async function (inp, sd) {
     const f = inp.files && inp.files[0]; inp.value = ""; if (!f) return;
     const T = W.IMG238; T0("جارٍ تجهيز الصورة…");
