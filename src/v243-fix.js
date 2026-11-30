@@ -285,3 +285,41 @@
     };
   });
 })();
+
+/* v282 (طلب المستخدم): السبت ليس من أيام جداول الامتحانات الشهرية (m11/m12/m21/m22) — يبقى فقط لنصف السنة ونهاية السنة والدور الثاني.
+   «إضافة يوم» يتخطى الجمعة والسبت، وأيام السبت الفارغة تنشال من الجدول (الشاشة/الطباعة/النشر)، ويوم سبت بيه امتحانات يبقى مع تنبيه. */
+(function () {
+  const W = window;
+  const MON = k => /^m\d\d$/.test(String(k || ""));
+  const sat = d => !!d && new Date(d + "T12:00").getDay() == 6;
+  const empty = r => !(r.c || []).some(v => { v = String(v || "").trim(); return v && v != "بلا امتحان"; });
+  let tT = 0;
+  W.__exF282 = (o, k) => {
+    if (!MON(k) || !o || !o.rows) return o;
+    const n = o.rows.length;
+    o.rows = o.rows.filter(r => !(sat(r.d) && empty(r)));
+    if (o.rows.length < n && !tT) tT = setTimeout(() => { tT = 0; try { toast("السبت ليس من أيام الامتحانات الشهرية — يبقى فقط لنصف السنة ونهاية السنة والدور الثاني"); } catch (e) { } }, 300);
+    return o;
+  };
+  const go = () => {
+    if (typeof exGet != "function" || W.__exG282) return !!W.__exG282;
+    W.__exG282 = exGet;
+    (0, eval)("exGet=k=>__exF282(__exG282(k),k)");
+    W.exAdd = function () {
+      if (guard()) return; const o = exRead();
+      let d = o.rows.length && o.rows[o.rows.length - 1].d ? new Date(o.rows[o.rows.length - 1].d + "T12:00") : null, iso = "";
+      if (d) { do { d = new Date(d.getTime() + 864e5); } while (d.getDay() == 5 || (MON(EXK) && d.getDay() == 6)); iso = isoD(d); }
+      o.rows.push({ d: iso, c: o.g.map(() => "") }); YD.ex = { ...ydCfg().ex || {} }; YD.ex[EXK] = o; P.cfg(); HOLD = 0; render();
+    };
+    const V0 = V.ex;
+    V.ex = function () {
+      let h = V0.apply(this, arguments);
+      try {
+        if (MON(EXK) && exGet(EXK).rows.some(r => sat(r.d))) h = h.replace('<div class="tools">', '<p class="sub" style="color:#b45309;font-weight:700">⚠ في هذا الجدول يوم سبت فيه امتحانات — السبت ليس من أيام الامتحانات الشهرية، انقل امتحاناته إلى يوم آخر.</p><div class="tools">');
+      } catch (e) { }
+      return h;
+    };
+    return true;
+  };
+  if (!go()) { const t = setInterval(() => { if (go()) clearInterval(t); }, 300); setTimeout(() => clearInterval(t), 30000); }
+})();

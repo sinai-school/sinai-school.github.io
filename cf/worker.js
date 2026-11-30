@@ -720,7 +720,9 @@ function exDoneMsg249_(t) {
 async function extra204_(o, x) {
   const P = await kvJ('EXPUB', {}), L = [];
   for (const k in P) {
-    const t = P[k]; if (!t) continue;
+    let t = P[k]; if (!t) continue;
+    /* v282: السبت ليس من أيام الامتحانات الشهرية — أيام السبت الفارغة تنشال */
+    if (/^m\d\d$/.test(k) && Array.isArray(t.rows)) t = { ...t, rows: t.rows.filter(r => !(r && r.d && new Date(r.d + 'T12:00:00Z').getUTCDay() === 6 && !(r.c || []).some(v => { v = String(v || '').trim(); return v && v !== 'بلا امتحان'; }))) };
     if (x.kind === 's') {
       const pv = o.private || (((await private_()).s || {})[x.key]) || {}, sec = String(pv.s || (pv.secs || [])[0] || ''), g = sec.split(' ').slice(0, -1).join(' ') || sec;
       const gi = t.g.indexOf(g);
