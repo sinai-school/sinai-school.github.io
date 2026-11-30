@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v282-11300742";
+<script>window.APP_VER = "2k7v283-11301014";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -48664,7 +48664,7 @@ var __spreadValues = (a, b) => {
       const v = String(prof()["c277" + sd] || ""), id = v.split("|")[0], at = v.split("|")[1];
       const src = id && PREV[id];
       if (id && !src && !LOADP[id]) loadOwn(sd, id);
-      return '<div class="c277'.concat(id ? " ok" : "", '" data-sd="').concat(sd, '">\n<div class="th">').concat(src ? '<img src="'.concat(src, '" alt="">') : id ? '<span class="ld">✓</span>' : '<span class="ph">'.concat(IC("upload"), "</span>"), "</div>\n<b>").concat(E(l), ' <span class="red">*</span></b>\n<span class="st">').concat(id ? "✓ مرفوعة" + (at ? " — " + fmt(at) : "") : "لم تُرفع بعد", '</span>\n<div class="c277b">').concat(id ? '<span class="c277bl">تغيير الصورة:</span>' : "", '<label class="btn ').concat(id ? "ghost" : "", ' sm">📷 تصوير مباشر<input type="file" accept="image/*" capture="environment" hidden onchange="card277Pick(this,\'').concat(sd, '\')"></label><label class="btn ghost sm">🖼️ من الصور<input type="file" accept="image/*" hidden onchange="card277Pick(this,\'').concat(sd, '\')"></label><label class="btn ghost sm">📄 رفع ملف<input type="file" accept="image/*,application/pdf,.pdf,.jpg,.jpeg,.png,.webp,.heic,.heif" hidden onchange="card277Pick(this,\'').concat(sd, "')\"></label></div></div>");
+      return '<div class="c277'.concat(id ? " ok" : "", '" data-sd="').concat(sd, '">\n<div class="th">').concat(src ? '<img src="'.concat(src, '" alt="">') : id ? '<span class="ld">✓</span>' : '<span class="ph">'.concat(IC("upload"), "</span>"), "</div>\n<b>").concat(E(l), ' <span class="red">*</span></b>\n<span class="st">').concat(id ? "✓ مرفوعة" + (at ? " — " + fmt(at) : "") : "لم تُرفع بعد", '</span>\n<div class="c277b">').concat(id ? '<span class="c277bl">تغيير الصورة:</span>' : "", '<label class="btn ').concat(id ? "ghost" : "", ' sm" onclick="return window.cam283?cam283(event,this):true">📷 تصوير مباشر<input type="file" accept="image/*" capture="environment" hidden onchange="card277Pick(this,\'').concat(sd, '\')"></label><label class="btn ghost sm">🖼️ من الصور<input type="file" accept="image/*" hidden onchange="card277Pick(this,\'').concat(sd, '\')"></label><label class="btn ghost sm">📄 رفع ملف<input type="file" accept="image/*,application/pdf,.pdf,.jpg,.jpeg,.png,.webp,.heic,.heif" hidden onchange="card277Pick(this,\'').concat(sd, "')\"></label></div></div>");
     }).join("");
     return '<div class="box" id="c277box"><h3>'.concat(IC("shield"), ' صور المستمسكات <b class="red">*</b></h3>\n<p class="hint" style="margin:0 0 10px">ضع البطاقة على سطح غامق (طاولة أو قماش)، وصوّرها كاملة وواضحة بدون انعكاس ضوء، ولا تغطِّ أي جزء منها بأصابعك. تُقصّ الصورة تلقائياً على حدود البطاقة، ويمكنك تعديل الزوايا قبل الرفع. هذه الصور لا تظهر إلا لإدارة المدرسة.</p>\n<div class="g277">').concat(cells, "</div></div>");
   }
@@ -49010,6 +49010,24 @@ var __spreadValues = (a, b) => {
     }
     throw new Error("decode");
   }
+  W.cam283 = function(ev, lab) {
+    try {
+      const A = W.SinaiApp;
+      if (!/SinaiSchoolApp/.test(navigator.userAgent) || /SinaiIOS/.test(navigator.userAgent) || !A || typeof A.ver == "function") return true;
+      if (ev.target && ev.target.tagName == "INPUT") return true;
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (confirm("لفتح الكاميرا مباشرة يجب تحديث التطبيق أولاً (لا حاجة لحذفه، وتبقى بياناتك كما هي).\n\nاضغط «موافق» لتنزيل التحديث الآن، أو «إلغاء» لاختيار الصورة من الاستوديو.")) {
+        location.href = "https://sinai.7svyn82yzr.workers.dev/sinai-school.apk?v=" + Date.now();
+      } else {
+        const g = lab.nextElementSibling && lab.nextElementSibling.querySelector("input[type=file]");
+        if (g) g.click();
+      }
+      return false;
+    } catch (e) {
+      return true;
+    }
+  };
   W.card277Pick = async function(inp, sd) {
     const f = inp.files && inp.files[0];
     inp.value = "";
