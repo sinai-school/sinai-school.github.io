@@ -51,11 +51,15 @@
      (٢) version.json بيه force:1 ← التحديث أول ما يوقف عن اللمس ٥ ثوانٍ؛ (٣) غير ذلك دقيقتان بدون لمس.
      المكان والمكتوب يرجعون وحدهم بعد التحديث (keep264 + مسودات v262/v278). */
   const T0 = Date.now(); let FORCE = 0;
+  /* v281e: إذا أعدنا التحميل لنفس النسخة مرتين خلال ١٠ دقائق وبعدها القديمة تنفتح (ذاكرة CDN)، ما نعيد بعد — يبقى الشريط فقط (منع حلقة إعادة تحميل) */
+  const tries = () => { try { const [v, n, t] = (sessionStorage.getItem("rl281") || "").split("|"); return v == ready && Date.now() - (+t || 0) < 600000 ? +n || 0 : 0; } catch (e) { return 0; } };
+  const reloadFor = () => { try { sessionStorage.setItem("rl281", ready + "|" + (tries() + 1) + "|" + Date.now()); } catch (e) { } reloadNow(); };
   const tryReload = () => {
     clearTimeout(waitT);
     if (!ready) return;
-    if (D.hidden) return reloadNow();
-    if (!busyUI() && (Date.now() - T0 < 45000 || (FORCE && Date.now() - lastAct > 5000) || Date.now() - lastAct > 120000)) return reloadNow();
+    if (tries() >= 2) { showBar(); return; }
+    if (D.hidden) return reloadFor();
+    if (!busyUI() && (Date.now() - T0 < 45000 || (FORCE && Date.now() - lastAct > 5000) || Date.now() - lastAct > 120000)) return reloadFor();
     showBar();
     waitT = setTimeout(tryReload, FORCE ? 3000 : 15000);
   };
@@ -104,7 +108,7 @@
   setTimeout(chk, 3000);
   /* v224: الفحص كل ٦ ثواني بدل ٢٠ (ملف version.json ٤٦ بايت من GitHub، ما ينحسب على حد Cloudflare) */
   setInterval(() => { if (!D.hidden) chk(); }, 6000);
-  D.addEventListener("visibilitychange", () => { if (!D.hidden) { if (ready) tryReload(); else chk(); } else if (ready) reloadNow(); });
+  D.addEventListener("visibilitychange", () => { if (!D.hidden) { if (ready) tryReload(); else chk(); } else if (ready && tries() < 2) reloadFor(); });
   W.addEventListener("online", chk);
   W.addEventListener("focus", () => { if (!ready) chk(); });
 })();

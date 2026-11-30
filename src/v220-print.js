@@ -58,10 +58,17 @@
     st.textContent = `
 .pv91-pages{direction:ltr;justify-items:safe center;justify-content:safe center;overflow:auto}
 .pv91-pages img{width:calc(min(100%,1150px) * var(--z,1))!important;max-width:none!important;flex:none}
-body:has(.pv91){overflow:hidden}
-body:has(.pv91) .credit,body:has(.pv91) .prfb{visibility:hidden}
+body.pv91on{overflow:hidden}
+body.pv91on .credit,body.pv91on .prfb{visibility:hidden}
 .pv91{isolation:isolate}`;
     document.head.appendChild(st);
+    /* v281e: كان body:has(.pv91) — محدد :has على body يخلي المتصفح يعيد حساب تنسيق الصفحة كلها بعد أي تغيير بالـDOM
+       (سجل الأوامر چان ياخذ ~١١٠ ثانية بأول فتح، صار ~١٠). هسه صنف pv91on ينحط وقت المعاينة وينشال بعدها. */
+    const sync = () => { const has = !!document.querySelector(".pv91"); document.body.classList.toggle("pv91on", has); return has; };
+    let tm = 0;
+    const watch = () => { if (tm) return; tm = setInterval(() => { if (!sync()) { clearInterval(tm); tm = 0; } }, 600); };
+    if (typeof pvShow == "function" && !pvShow.v281) { const _p = pvShow; pvShow = function () { const r = _p.apply(this, arguments); setTimeout(() => { sync(); watch(); }, 0); return r; }; pvShow.v281 = 1; }
+    document.addEventListener("click", () => setTimeout(() => { if (document.querySelector(".pv91")) { sync(); watch(); } }, 50), true);
     /* التكبير يبقي نفس النقطة بالوسط بدل ما يقفز */
     document.addEventListener("click", e => {
       const b = e.target.closest && e.target.closest(".pv91 [data-a='z'],.pv91 [data-a='o']"); if (!b) return;

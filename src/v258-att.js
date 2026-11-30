@@ -30,7 +30,7 @@
     try {
       const dt = new Date(d + "T12:00:00"), wd = dt.getDay(); if (wd > 4) return [];
       const ti = SNAP.tch.findIndex(x => x && x.k == PS.key); if (ti < 0) return [];
-      const per = SNAP.per || [], off = per.slice(0, wd).reduce((t, n) => t + (+n || 0), 0), L = [];
+      const per = SNAP.per || [], off = wd * 7, L = []; /* v281e: خانات الجدول ٧ لكل يوم (d*7+p) — مجموع الحصص كان يزيح الخميس حصة */
       for (let p = 0; p < (+per[wd] || 0); p++) (SNAP.cells || []).forEach((C, s) => { const c = C && C[off + p]; if (c && c[1] == ti) L.push({ per: p + 1, sec: SNAP.sn[s], subj: SNAP.subj[c[0]] || "", tm: ((SNAP.times || [])[wd] || [])[p] || null }); });
       return L;
     } catch (e) { return []; }
@@ -40,9 +40,20 @@
   /* v263 (طلب المستخدم): طالب الانتساب ما يُسجَّل له حضور/غياب بالدروس — اسمه بالأحمر وجنبه «طالب انتساب» */
   const isI = x => { try { return !!(W.int235 && W.int235(x.n)); } catch (e) { return false; } };
   try { const st = D.createElement("style"); st.textContent = ".la258 .sr.int258{background:#fdeceb;border-color:#f3c4c0}.la258 .ti258{color:#B00020;font-weight:700;font-size:.85em}"; D.head.appendChild(st); } catch (e) { }
+  /* الحفظ اللي ينتظر الإنترنت (صندوق q202) لهذا اليوم — حتى يظهر «✓ مُسجّل» والأسماء مثل ما حفظها المدرس */
+  function pendL(d) {
+    try {
+      const L = JSON.parse(localStorage.getItem("q202") || "null") || [];
+      return L.filter(o => o && o.b && o.b.a == "latt258" && o.b.op == "save" && o.b.date == d && o.b.key == PS.key)
+        .map(o => ({ per: o.b.per, sec: o.b.sec, rows: [{ per: o.b.per, sec: o.b.sec, skey: "*", st: "ok" }].concat((o.b.L || []).map(x => ({ per: o.b.per, sec: o.b.sec, skey: x[0], st: x[1] }))) }));
+    } catch (e) { return []; }
+  }
   async function getDay(d) {
     S.ld = d; S.L = null;
-    try { const r = await post(Object.assign({ a: "latt258", op: "get", date: d }, cred()), 45e3); if (S.ld != d) return; S.L = r && r.ok ? r.rows || [] : "err"; } catch (e) { if (S.ld == d) S.L = "err"; }
+    /* v281e: نسخة كل يوم محفوظة بالجهاز — بدون إنترنت يظهر المحفوظ ويكدر يسجّل، والحفظ ينتظر عودة الشبكة */
+    const ck = "la281|" + PS.key + "|" + d, cg = () => { try { return JSON.parse(localStorage.getItem(ck) || "null"); } catch (e) { return null; } };
+    try { const r = await post(Object.assign({ a: "latt258", op: "get", date: d }, cred()), 45e3); if (S.ld != d) return; S.L = r && r.ok ? r.rows || [] : "err"; if (Array.isArray(S.L)) { const q = pendL(d); S.L = S.L.filter(x => !q.some(y => y.per == x.per && y.sec == x.sec)).concat(...q.map(y => y.rows)); try { localStorage.setItem(ck, JSON.stringify(S.L)); } catch (e) { } } } catch (e) { if (S.ld == d) S.L = "err"; }
+    if (S.L == "err") { const c = cg(); S.L = Array.isArray(c) ? c : []; S.off = 1; } else S.off = 0;
     S.m = {}; if (Array.isArray(S.L)) S.L.forEach(r => { if (r.skey != "*") S.m[r.per + "|" + r.sec + "|" + r.skey] = r.st; });
     box();
   }
@@ -56,7 +67,7 @@
     if (wd > 4) return h + `<p class="muted">لا دوام في هذا اليوم.</p></div>`;
     if (!LL.length) return h + `<p class="muted">لا توجد لك دروس في هذا اليوم حسب الجدول الأسبوعي.</p></div>`;
     if (S.L == null) h += `<p class="muted">جارٍ التحميل…</p>`;
-    else if (S.L == "err") h += `<p class="muted">تعذّر تحميل ما سُجّل سابقاً — تأكد من الإنترنت.</p>`;
+    else if (S.off) h += `<p class="muted">لا يوجد اتصال بالإنترنت الآن — يمكنك التسجيل، ويُرسل تلقائياً فور عودة الشبكة.</p>`;
     h += `<div class="ls">${LL.map(l => { const k = lk(l), na = Object.keys(S.m).filter(x => x.startsWith(k + "|")).length; return `<button type="button" class="${S.cur == k ? "on" : ""}" onclick="LA258.pick('${q(k)}')"><b>الحصة ${A(l.per)} — ${E(l.sec)}</b><small>${E(l.subj)}${l.tm ? " — " + E(l.tm[0]) : ""}</small><small class="${done.has(k) ? "ok" : ""}">${done.has(k) ? "✓ مُسجّل" + (na ? " — " + A(na) + " غائب/هارب" : " — الكل حاضر") : "لم يُسجّل بعد"}</small></button>`; }).join("")}</div>`;
     const l = LL.find(x => lk(x) == S.cur);
     if (l && Array.isArray(S.L)) {
@@ -88,7 +99,18 @@
         const r = await post(Object.assign({ a: "latt258", op: "save", date: S.d, per: l.per, sec: l.sec, subj: l.subj, L }, cred()), 45e3);
         if (r && r.ok) { S.L = r.rows || []; S.dirty = 0; T0(r.sent ? "حُفظ غياب الحصة وأُبلغ " + A(r.sent) + " طالب ✓" : "حُفظ غياب الحصة ✓"); }
         else T0(r && r.err == "date" ? "اليوم خارج المدة المسموحة" : r && r.err == "role" ? "هذه الشعبة غير مسندة إليك" : "تعذّر الحفظ — حاول مرة أخرى", "err");
-      } catch (e) { T0("تعذّر الحفظ — تأكد من الإنترنت", "err"); }
+      } catch (e) {
+        /* v281e: بدون إنترنت أو إنترنت ضعيف — ينحفظ بالجهاز وينرسل وحده (الحفظ يستبدل الحصة كاملة فما يتكرر) */
+        if (typeof W.v202QAdd == "function") {
+          const b = Object.assign({ a: "latt258", op: "save", date: S.d, per: l.per, sec: l.sec, subj: l.subj, L }, cred());
+          try { const Q = JSON.parse(localStorage.getItem("q202") || "null") || []; localStorage.setItem("q202", JSON.stringify(Q.filter(o => !(o && o.b && o.b.a == "latt258" && o.b.date == S.d && o.b.per == l.per && o.b.sec == l.sec && o.b.key == PS.key)))); } catch (x) { }
+          W.v202QAdd(b);
+          const rows = [{ per: l.per, sec: l.sec, skey: "*", st: "ok" }].concat(L.map(x => ({ per: l.per, sec: l.sec, skey: x[0], st: x[1] })));
+          S.L = (Array.isArray(S.L) ? S.L : []).filter(x => !(x.per == l.per && x.sec == l.sec)).concat(rows); S.dirty = 0;
+          try { localStorage.setItem("la281|" + PS.key + "|" + S.d, JSON.stringify(S.L)); } catch (x) { }
+          T0("حُفظ غياب الحصة على جهازك وسيُرسل تلقائياً فور عودة الشبكة");
+        } else T0("تعذّر الحفظ — تأكد من الإنترنت", "err");
+      }
       S.busy = 0; box();
     }
   };

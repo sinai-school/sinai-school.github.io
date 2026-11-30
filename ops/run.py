@@ -674,5 +674,20 @@ if REQ.get('hist278'):
     box = {'ek': base64.b64encode(pub.encrypt(k, oaep)).decode(), 'iv': base64.b64encode(iv).decode(), 'ct': base64.b64encode(AESGCM(k).encrypt(iv, raw, None)).decode()}
     os.makedirs(OUT, exist_ok=True); json.dump(box, open(os.path.join(OUT, 'dump.json'), 'w'))
     log['hist278'] = {'docs': len(H['docs']), 'bk': len(H['bk']), 'bytes': len(raw)}
+# v281e: {"latt281":"2026-11-26"} — غياب الدروس يوم الخميس انحفظ برقم حصة زائد واحد (خلل v258: مجموع الحصص بدل ٧ لكل يوم).
+# يصحّح رقم الحصة ومعرّفات السجلات وتبليغات الطلاب لذلك اليوم فقط، بالترتيب من الأصغر حتى ما يتعارض.
+if REQ.get('latt281'):
+    d = REQ['latt281']; dd = d.replace('-', ''); AR = '٠١٢٣٤٥٦٧٨٩'; ar = lambda n: ''.join(AR[int(c)] for c in str(n))
+    assert re.fullmatch(r'\d{4}-\d{2}-\d{2}', d)
+    before = q(f"select per,count(*) n from latt where date='{d}' group by per order by per")
+    log['latt281_before'] = before
+    if before and min(r['per'] for r in before) >= 2:
+        for p in range(2, 10):
+            q(f"update latt set per={p-1}, id=date||'|{p-1}|'||sec||'|'||skey where date='{d}' and per={p}")
+            q(f"update notes set id='la{dd}p{p-1}'||substr(id,{len('la'+dd+'p'+str(p))+1}), body=replace(body,'(الحصة {ar(p)})','(الحصة {ar(p-1)})') where id like 'la{dd}p{p}%'")
+        q("insert into kv(k,v) values('NOTESV','%d') on conflict(k) do update set v=excluded.v" % int(time.time()*1000))
+        log['latt281_after'] = q(f"select per,count(*) n from latt where date='{d}' group by per order by per")
+    else:
+        log['latt281_skip'] = 'per1 exists or no rows'
 os.makedirs(OUT, exist_ok=True); json.dump(log, open(os.path.join(OUT, 'log.json'), 'w'), ensure_ascii=False)
 print(json.dumps(log, ensure_ascii=False)[:3000])
