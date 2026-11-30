@@ -10,6 +10,12 @@
   const CUR = W.APP_VER || "";
   if (!CUR) return;
   const same = (a, b) => !!a && !!b && (a == b || a.indexOf(b + "-") == 0 || b.indexOf(a + "-") == 0);
+  /* v285: «البوابة ترجع للتحديث القديم» — GitHub Pages يخدم من أكثر من خادم (CDN) وبعضها يبقى على النسخة القديمة دقائق بعد النشر،
+     فچان أي رد قديم (version.json أو index.html) يُعتبر «تحديث» لأنه مختلف عن الحالي، وينكتب فوق الجديد بالجهاز ويعيد التحميل للقديم.
+     هسه نقبل بس نسخة أحدث فعلاً: الرقم بعد v ثم الحرف ثم الوقت بالنهاية (2k7v284b-12010012). */
+  const vk = s => { const m = /v(\d+)([a-z]*)(?:-(\d+))?/.exec(String(s || "")); return m ? [+m[1], m[2] || "", +(m[3] || 0)] : null; };
+  const newer = (a, b) => { if (!a) return false; if (!b) return true; if (same(a, b)) return false; const x = vk(a), y = vk(b); if (!x || !y) return a != b; for (let i = 0; i < 3; i++) { if (x[i] > y[i]) return true; if (x[i] < y[i]) return false; } return false; };
+  W.__newer285 = newer;
   const app = () => { try { return !!(W.SinaiApp && W.SinaiApp.isApp && W.SinaiApp.isApp()); } catch (e) { return false; } };
   let busy = 0, ready = "", asked = "", lastAct = Date.now(), waitT = 0;
   ["pointerdown", "keydown", "input", "wheel", "touchstart"].forEach(t => D.addEventListener(t, () => { lastAct = Date.now(); }, { passive: true, capture: true }));
@@ -71,7 +77,7 @@
       const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
       if (!r.ok) return;
       const j = await r.json();
-      if (!j || !j.v || same(j.v, CUR)) return;
+      if (!j || !j.v || !newer(j.v, CUR)) return;
       if (j.force) FORCE = 1;
       if (app()) {
         /* التطبيق الجديد: هو ينزّل الصفحة ويخزنها داخله، وبعدين ينادي __siteReady */
@@ -87,10 +93,11 @@
       const pr = await fetch("index.html?t=" + Date.now(), { cache: "no-store" });
       if (!pr.ok) return;
       const t = await pr.text(), m = t.match(/window\.APP_VER="([^"]*)"/), nv = m ? m[1] : "";
-      if (t.length < 2e5 || !nv || same(nv, CUR) || t.indexOf("</html>") < 0) return;   /* بعدها القديمة بالـCDN — نرجع نفحص بعد شوية */
+      if (t.length < 2e5 || !nv || !newer(nv, CUR) || t.indexOf("</html>") < 0) return;   /* بعدها القديمة بالـCDN — نرجع نفحص بعد شوية */
       try {
         if (W.caches) {
-          const c = await caches.open("sinai-app-v8");
+          const c = await caches.open("sinai-app-v8"), mv = await c.match("__ver"), cv = mv ? await mv.text() : "";
+          if (cv && !newer(nv, cv)) throw 0; /* الذاكرة بيها نفس النسخة أو أحدث */
           await c.put("index.html", new Response(t, { headers: { "Content-Type": "text/html; charset=utf-8" } }));
           await c.put("./", new Response(t, { headers: { "Content-Type": "text/html; charset=utf-8" } }));
           await c.put("__ver", new Response(nv));
@@ -103,7 +110,7 @@
   }
   /* التطبيق القديم (onResume) والـsw (upd204) ينادون هذا */
   W.__chkUpd = () => { if (ready) tryReload(); else chk(1); };
-  W.__siteReady = v => { if (v && !same(v, CUR)) { ready = v; tryReload(); } };
+  W.__siteReady = v => { if (v && newer(v, CUR)) { ready = v; tryReload(); } };
 
   setTimeout(chk, 3000);
   /* v224: الفحص كل ٦ ثواني بدل ٢٠ (ملف version.json ٤٦ بايت من GitHub، ما ينحسب على حد Cloudflare) */

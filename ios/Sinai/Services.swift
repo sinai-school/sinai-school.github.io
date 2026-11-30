@@ -46,6 +46,26 @@ final class SiteCache {
         return a == b || a.hasPrefix(b + "-") || b.hasPrefix(a + "-")
     }
 
+    /// v285: نسخة أحدث فعلاً (رقم v ثم الحرف ثم الوقت) — رد قديم من خادم CDN ما ينكتب فوق الجديد
+    static func key(_ s: String) -> (Int, String, Int)? {
+        guard let r = s.range(of: #"v(\d+)([a-z]*)(-(\d+))?"#, options: .regularExpression) else { return nil }
+        let m = String(s[r].dropFirst())
+        let num = Int(m.prefix(while: { $0.isNumber })) ?? 0
+        let rest = m.drop(while: { $0.isNumber })
+        let letters = String(rest.prefix(while: { $0.isLetter }))
+        let ts = Int(rest.drop(while: { $0.isLetter }).dropFirst()) ?? 0
+        return (num, letters, ts)
+    }
+    static func newer(_ a: String, _ b: String) -> Bool {
+        if a.isEmpty { return false }
+        if b.isEmpty { return true }
+        if same(a, b) { return false }
+        guard let x = key(a), let y = key(b) else { return a != b }
+        if x.0 != y.0 { return x.0 > y.0 }
+        if x.1 != y.1 { return x.1 > y.1 }
+        return x.2 > y.2
+    }
+
     private func get(_ path: String, timeout: TimeInterval, done: @escaping (Data?) -> Void) {
         var r = URLRequest(url: URL(string: path + (path.contains("?") ? "&" : "?") + "t=\(Int(Date().timeIntervalSince1970 * 1000))", relativeTo: base)!)
         r.cachePolicy = .reloadIgnoringLocalCacheData
@@ -64,12 +84,13 @@ final class SiteCache {
             guard let self = self else { return }
             var remote = ""
             if let d = d, let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any], let v = j["v"] as? String { remote = v }
-            if self.index() != nil && SiteCache.same(remote, self.saved) { self.busy = false; return }
+            if self.index() != nil && !SiteCache.newer(remote, self.saved) { self.busy = false; return }
             self.get("index.html", timeout: 120) { page in
                 defer { self.busy = false }
                 guard let page = page, page.count > 200_000, let t = String(data: page, encoding: .utf8), t.contains("</html>"),
                       let r = t.range(of: #"window\.APP_VER="([^"]*)""#, options: .regularExpression) else { return }
                 let v = String(t[r]).replacingOccurrences(of: "window.APP_VER=\"", with: "").replacingOccurrences(of: "\"", with: "")
+                if self.index() != nil && !SiteCache.newer(v, self.saved) { return }
                 do { try page.write(to: self.file, options: .atomic) } catch { return }
                 let old = self.saved
                 self.saved = v

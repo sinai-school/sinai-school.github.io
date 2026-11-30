@@ -145,12 +145,12 @@ final class Offline {
                     if (m.find()) remote = m.group(1);
                 } catch (Exception e) { }
                 String have = savedVer(c);
-                boolean need = !has(c) || remote.isEmpty() || !same(remote, have);
+                boolean need = !has(c) || (remote.isEmpty() ? false : newer(remote, have));
                 if (need) {
                     byte[] page = get(BASE + "index.html?t=" + System.currentTimeMillis(), 120000);
                     String t = new String(page, StandardCharsets.UTF_8);
                     Matcher m = VER.matcher(t);
-                    if (page.length > 200000 && m.find() && t.contains("</html>")) {
+                    if (page.length > 200000 && m.find() && t.contains("</html>") && (!has(c) || newer(m.group(1), have))) {
                         write(file(c, "index.html"), page);
                         nv = m.group(1);
                         c.getSharedPreferences("site", 0).edit().putString("v", nv).apply();
@@ -168,6 +168,26 @@ final class Offline {
             }
             if (nv != null && done != null) done.updated(nv);
         }).start();
+    }
+
+    /* v285: نسخة أحدث فعلاً (v<رقم><حرف>-<وقت>) — رد قديم من خادم CDN ما ينكتب فوق الجديد */
+    static long[] vkey(String s) {
+        Matcher m = Pattern.compile("v(\\d+)([a-z]*)(?:-(\\d+))?").matcher(s == null ? "" : s);
+        if (!m.find()) return null;
+        String L = m.group(2) == null ? "" : m.group(2);
+        long lv = 0; for (int i = 0; i < Math.min(3, L.length()); i++) lv = lv * 27 + (L.charAt(i) - 'a' + 1);
+        for (int i = L.length(); i < 3; i++) lv *= 27;
+        long ts = 0; try { if (m.group(3) != null) ts = Long.parseLong(m.group(3)); } catch (Exception e) { }
+        return new long[]{Long.parseLong(m.group(1)), lv, ts};
+    }
+    static boolean newer(String a, String b) {
+        if (a == null || a.isEmpty()) return false;
+        if (b == null || b.isEmpty()) return true;
+        if (same(a, b)) return false;
+        long[] x = vkey(a), y = vkey(b);
+        if (x == null || y == null) return !a.equals(b);
+        for (int i = 0; i < 3; i++) { if (x[i] != y[i]) return x[i] > y[i]; }
+        return false;
     }
 
     static boolean same(String a, String b) {
