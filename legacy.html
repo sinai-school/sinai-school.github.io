@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v281f-11301025";
+<script>window.APP_VER = "2k7v282-11300742";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -8961,7 +8961,7 @@ const WDN = ["الأحد", "الاثنين", "الثلاثاء", "الأربعا
 let EXK = "mid";
 const exG = () => [...new Set(SN.map(grp))];
 const exNo6 = (k2) => k2 == "f1" || k2 == "f2";
-const exGet = (k2) => {
+let exGet = (k2) => {
   const o = (ydCfg().ex || {})[k2] || {};
   let g2 = o.g || exG(), rows = (o.rows || []).map((r) => ({ d: r.d || "", c: [...r.c || []] }));
   if (exNo6(k2)) {
@@ -46215,7 +46215,23 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   });
 })();
 </script>
-<script id="v243">(function() {
+<script id="v243">var __defProp = Object.defineProperty;
+var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __propIsEnum = Object.prototype.propertyIsEnumerable;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __spreadValues = (a, b) => {
+  for (var prop in b || (b = {}))
+    if (__hasOwnProp.call(b, prop))
+      __defNormalProp(a, prop, b[prop]);
+  if (__getOwnPropSymbols)
+    for (var prop of __getOwnPropSymbols(b)) {
+      if (__propIsEnum.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
+    }
+  return a;
+};
+(function() {
   "use strict";
   const W = window;
   const on = (fn) => {
@@ -46708,6 +46724,67 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       return r0;
     };
   });
+})();
+(function() {
+  const W = window;
+  const MON = (k) => /^m\d\d$/.test(String(k || ""));
+  const sat = (d) => !!d && (/* @__PURE__ */ new Date(d + "T12:00")).getDay() == 6;
+  const empty = (r) => !(r.c || []).some((v) => {
+    v = String(v || "").trim();
+    return v && v != "بلا امتحان";
+  });
+  let tT = 0;
+  W.__exF282 = (o, k) => {
+    if (!MON(k) || !o || !o.rows) return o;
+    const n = o.rows.length;
+    o.rows = o.rows.filter((r) => !(sat(r.d) && empty(r)));
+    if (o.rows.length < n && !tT) tT = setTimeout(() => {
+      tT = 0;
+      try {
+        toast("السبت ليس من أيام الامتحانات الشهرية — يبقى فقط لنصف السنة ونهاية السنة والدور الثاني");
+      } catch (e) {
+      }
+    }, 300);
+    return o;
+  };
+  const go = () => {
+    if (typeof exGet != "function" || W.__exG282) return !!W.__exG282;
+    W.__exG282 = exGet;
+    (0, eval)("exGet=k=>__exF282(__exG282(k),k)");
+    W.exAdd = function() {
+      if (guard()) return;
+      const o = exRead();
+      let d = o.rows.length && o.rows[o.rows.length - 1].d ? /* @__PURE__ */ new Date(o.rows[o.rows.length - 1].d + "T12:00") : null, iso = "";
+      if (d) {
+        do {
+          d = new Date(d.getTime() + 864e5);
+        } while (d.getDay() == 5 || MON(EXK) && d.getDay() == 6);
+        iso = isoD(d);
+      }
+      o.rows.push({ d: iso, c: o.g.map(() => "") });
+      YD.ex = __spreadValues({}, ydCfg().ex || {});
+      YD.ex[EXK] = o;
+      P.cfg();
+      HOLD = 0;
+      render();
+    };
+    const V0 = V.ex;
+    V.ex = function() {
+      let h = V0.apply(this, arguments);
+      try {
+        if (MON(EXK) && exGet(EXK).rows.some((r) => sat(r.d))) h = h.replace('<div class="tools">', '<p class="sub" style="color:#b45309;font-weight:700">⚠ في هذا الجدول يوم سبت فيه امتحانات — السبت ليس من أيام الامتحانات الشهرية، انقل امتحاناته إلى يوم آخر.</p><div class="tools">');
+      } catch (e) {
+      }
+      return h;
+    };
+    return true;
+  };
+  if (!go()) {
+    const t = setInterval(() => {
+      if (go()) clearInterval(t);
+    }, 300);
+    setTimeout(() => clearInterval(t), 3e4);
+  }
 })();
 </script>
 <script id="v245">(function() {
