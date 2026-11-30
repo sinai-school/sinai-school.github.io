@@ -28,6 +28,30 @@
   };
   W.sal284 = { scale, grNum, GRT };
 
+  /* v284b (طلب المستخدم): الراتب يُحفظ فقط لمن هو في ملاك المدرسة حالياً — المنسَّب إلى جهة أخرى أو المنقول أو غير الموجود بالملاك يُستبعد،
+     ومن في الملاك وليس في ملف الراتب يُذكر بالنافذة («لم يُضف إلى الراتب بعد»). */
+  const GONE = /منسب|منقول|متقاعد|مستقيل|متوفى|متوفي|مفصول|نقل/;
+  /* مطابقة تقريبية للاسم إذا salMatch ما لقاه (رستم/روستم، عبدالله/عبد الله): أول ٣ كلمات، فرق حرف واحد بكل كلمة، ومرشّح واحد فقط */
+  const nw = t => String(t || "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\b(عبد|ابو)\s+/g, "$1").replace(/\s+/g, " ").trim().split(" ");
+  const lev = (a, b) => { if (Math.abs(a.length - b.length) > 1) return 9; const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1)); return d[a.length][b.length]; };
+  function fuzzy(n) {
+    const a = nw(n); if (a.length < 3) return null;
+    const c = (typeof STF != "undefined" ? STF : []).filter(f => { const b = nw(f.name); return b.length >= 3 && b[0] == a[0] && lev(a[1], b[1]) <= 1 && lev(a[2], b[2]) <= 1; });
+    return c.length == 1 ? c[0] : null;
+  }
+  const FZ = {};
+  function keepStaff(I) {
+    const out = [], keep = [], seen = new Set();
+    I.L.forEach(o => {
+      let f = null; try { f = typeof salMatch == "function" ? salMatch(o.n) : null; } catch (e) { }
+      if (!f) { f = fuzzy(o.n); if (f) FZ[o.n] = f.id; }
+      if (!f || GONE.test(f.status || "")) { out.push({ n: o.n, why: f ? (f.status || "") : "غير موجود في سجل الملاك" }); return; }
+      seen.add(f.id); keep.push(o);
+    });
+    I.L = keep;
+    const miss = (typeof STF != "undefined" ? STF : []).filter(f => !seen.has(f.id) && !GONE.test(f.status || "")).map(f => f.name);
+    return { out, miss };
+  }
   /* يطبّق السلم على سطور الملف قبل الحفظ */
   function applyRows(L) {
     const ch = [], bad = [];
@@ -85,6 +109,8 @@
     else if (D.pm) h += `<p style="margin:8px 0">لا يوجد ترفيع أو علاوة جديدة مقارنةً بقائمة ${E(pmon)}.</p>`;
     if (R.ch.length) h += `<p style="margin:10px 0 4px"><b>صُحّحت الدرجة/المرحلة المكتوبة في الملف (${AR(R.ch.length)}):</b></p><div class="tw"><table><tr><th class="l">الاسم</th><th>في الملف</th><th>حسب الراتب</th></tr>${R.ch.map(x => `<tr><td class="l">${E(x.n)}</td><td>${E(AR(x.from))}</td><td><b>${GRT[x.g]} / ${AR(x.st)}</b></td></tr>`).join("")}</table></div>`;
     if (R.bad.length) h += `<p style="margin:10px 0 4px;color:#b45309"><b>راتب لا يطابق سلم الرواتب — بقيت درجته كما هي في الملف (${AR(R.bad.length)}):</b></p><p class="sub" style="margin:0">${R.bad.map(x => E(x.n) + " (" + money(x.base) + ")").join("، ")}</p>`;
+    if (R.out && R.out.length) h += `<p style="margin:10px 0 4px"><b>لم يُحفظ راتبهم لأنهم ليسوا في ملاك المدرسة حالياً (${AR(R.out.length)}):</b></p><p class="sub" style="margin:0">${R.out.map(x => E(x.n) + (x.why ? " — " + E(x.why) : "")).join("، ")}</p>`;
+    if (R.miss && R.miss.length) h += `<p style="margin:10px 0 4px;color:#b45309"><b>في الملاك وغير موجودين في ملف الراتب بعد (${AR(R.miss.length)}):</b></p><p class="sub" style="margin:0">${R.miss.map(E).join("، ")}</p>`;
     if (up.length) h += `<p class="sub" style="margin:10px 0 0">تحدّث ${AR(up.length)} من ملفات الملاك.</p>`;
     const d = document.createElement("div"); d.id = "sal284";
     d.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:12px";
@@ -96,14 +122,17 @@
     if (typeof W.salSave != "function" || W.salSave._v284) return !!(W.salSave && W.salSave._v284);
     const _s = W.salSave;
     W.salSave = function () {
-      let R = { ch: [], bad: [] };
+      let R = { ch: [], bad: [] }, X = { out: [], miss: [] };
+      try { if (typeof SALIMP != "undefined" && SALIMP && SALIMP.L) X = keepStaff(SALIMP); } catch (e) { console.warn("v284 keep", e); }
       try { if (typeof SALIMP != "undefined" && SALIMP && SALIMP.L) R = applyRows(SALIMP.L); } catch (e) { console.warn("v284", e); }
+      R.out = X.out; R.miss = X.miss;
       const m0 = (document.getElementById("sal_m") || {}).value || (SALIMP && SALIMP.m);
       const r = _s.apply(this, arguments);
       try {
         const m = m0, D = SAL[m]; if (!D || !D.L) return r;
+        let fz = 0; D.L.forEach(o => { if (!o.sid && FZ[o.n]) { o.sid = FZ[o.n]; fz = 1; } }); if (fz && typeof salPut == "function") salPut(m, D);
         const up = applyStaff(D.L), Dp = diffPrev(m, D.L);
-        if (R.ch.length || R.bad.length || Dp.out.length || up.length) setTimeout(() => report(m, R, Dp, up), 300);
+        if (R.ch.length || R.bad.length || Dp.out.length || up.length || (R.out && R.out.length) || (R.miss && R.miss.length)) setTimeout(() => report(m, R, Dp, up), 300);
       } catch (e) { console.warn("v284", e); }
       return r;
     };

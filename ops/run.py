@@ -515,6 +515,21 @@ if files or FSET:
         if m.get('step') == 'restore205':
             m = restore205(m)
             if not m: res.append({'f': os.path.basename(f), 'r': {'err': 'restore-empty'}}); continue
+        if m.get('step') == 'fset284':
+            # v284: مثل fset243 بس داخل صندوق مشفّر (القيم ما تنكتب بالمستودع ولا بالسجل) — يقرا النسخة الحالية ويعدّل الحقول بس، put205 بـ h0
+            out_ = {}; miss_ = []
+            for p_, flds in (m.get('set') or {}).items():
+                e_ = q("select h from docs where p='" + p_.replace("'", "''") + "'")
+                t_ = ''.join(r['d'] for r in q("select d from chunks where id='d_" + p_.replace("'", "''") + "' order by i"))
+                if not t_ or not e_: miss_.append(p_); continue
+                d_ = json.loads(t_); J_ = json.loads(d_['json']) if isinstance(d_.get('json'), str) else d_
+                J_.update(flds)
+                if isinstance(d_.get('json'), str): d_ = dict(d_); d_['json'] = json.dumps(J_, ensure_ascii=False)
+                else: d_ = J_
+                out_[p_] = {'d': json.dumps(d_, ensure_ascii=False), 'h0': e_[0]['h']}
+            log.setdefault('fset284', []).append({'n': len(out_), 'missing': miss_})
+            if not out_: res.append({'f': os.path.basename(f), 'r': {'err': 'fset-empty'}}); continue
+            m = {'step': 'put205', 'docs': out_}
         if m.get('step') == 'patch221':
             m = patch221(m)
             if not m: res.append({'f': os.path.basename(f), 'r': {'err': 'patch-empty'}}); continue
