@@ -14,7 +14,7 @@
      فچان أي رد قديم (version.json أو index.html) يُعتبر «تحديث» لأنه مختلف عن الحالي، وينكتب فوق الجديد بالجهاز ويعيد التحميل للقديم.
      هسه نقبل بس نسخة أحدث فعلاً: الرقم بعد v ثم الحرف ثم الوقت بالنهاية (2k7v284b-12010012). */
   const vk = s => { const m = /v(\d+)([a-z]*)(?:-(\d+))?/.exec(String(s || "")); return m ? [+m[1], m[2] || "", +(m[3] || 0)] : null; };
-  const newer = (a, b) => { if (!a) return false; if (!b) return true; if (same(a, b)) return false; const x = vk(a), y = vk(b); if (!x || !y) return a != b; for (let i = 0; i < 3; i++) { if (x[i] > y[i]) return true; if (x[i] < y[i]) return false; } return false; };
+  const newer = (a, b) => { if (!a) return false; if (!b) return true; if (same(a, b)) return false; const x = vk(a), y = vk(b); if (!x || !y) return a != b; if (x[0] != y[0]) return x[0] > y[0]; if (x[1] != y[1]) return x[1] > y[1]; const mx = Math.floor(x[2] / 1e6), my = Math.floor(y[2] / 1e6); if (mx - my > 6) return false; if (my - mx > 6) return true; return x[2] > y[2]; };
   W.__newer285 = newer;
   const app = () => { try { return !!(W.SinaiApp && W.SinaiApp.isApp && W.SinaiApp.isApp()); } catch (e) { return false; } };
   let busy = 0, ready = "", asked = "", lastAct = Date.now(), waitT = 0;

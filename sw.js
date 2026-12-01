@@ -15,7 +15,7 @@ let LASTV='';
 const same=(a,b)=>!!a&&!!b&&(a==b||a.indexOf(b+'-')==0||b.indexOf(a+'-')==0);
 /* v285: نقبل بس نسخة أحدث (بعض خوادم GitHub Pages ترجع القديمة دقائق بعد النشر — چانت تنكتب فوق الجديدة) */
 const vk=s=>{const m=/v(\d+)([a-z]*)(?:-(\d+))?/.exec(String(s||''));return m?[+m[1],m[2]||'',+(m[3]||0)]:null};
-const newer=(a,b)=>{if(!a)return false;if(!b)return true;if(same(a,b))return false;const x=vk(a),y=vk(b);if(!x||!y)return a!=b;for(let i=0;i<3;i++){if(x[i]>y[i])return true;if(x[i]<y[i])return false}return false};
+const newer=(a,b)=>{if(!a)return false;if(!b)return true;if(same(a,b))return false;const x=vk(a),y=vk(b);if(!x||!y)return a!=b;if(x[0]!=y[0])return x[0]>y[0];if(x[1]!=y[1])return x[1]>y[1];const mx=Math.floor(x[2]/1e6),my=Math.floor(y[2]/1e6);if(mx-my>6)return false;if(my-mx>6)return true;return x[2]>y[2]};
 const verOf=t=>{const m=String(t||'').match(/window\.APP_VER="([^"]*)"/);return m?m[1]:''};
 async function putPage(res){try{const t=await res.clone().text(),v=verOf(t);if(t.length<2e5||!v||t.indexOf('</html>')<0)return res;const c=await caches.open(V),mv=await c.match('__ver'),cv=mv?await mv.text():'';if(cv&&!newer(v,cv))return res;await c.put('index.html',new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}}));await c.put('__ver',new Response(v))}catch(x){}return res}
 let FB=0;
