@@ -9,7 +9,7 @@ KID, ISS, P8 = os.environ['ASC_KEY_ID'], os.environ['ASC_ISSUER_ID'], os.environ
 API = 'https://api.appstoreconnect.apple.com'
 BUNDLE = 'iq.sinai.school'
 VER = os.environ.get('APP_VERSION', '1.1.0')
-WHATSNEW = 'إشعارات فورية: تصلك التبليغات والدرجات وجداول الامتحانات لحظة نشرها حتى لو كان التطبيق مغلقاً.'
+WHATSNEW = 'تحسينات في الثبات: يفتح التطبيق دائماً على آخر نسخة من النظام ولا يرجع إلى نسخة قديمة.'
 
 
 def log(m):
