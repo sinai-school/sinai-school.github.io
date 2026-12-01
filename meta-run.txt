@@ -1,0 +1,67 @@
+app 6839345837
+✗ category: ASC PATCH /v1/appInfos/4363a782-785e-404a-a439-2e7180dab2bb -> 409 {
+  "errors" : [ {
+    "id" : "d983117d-5bfd-4ba1-919d-279913c3bbad",
+    "status" : "409",
+    "code" : "ENTITY_ERROR.RELATIONSHIP.INVALID_STATE",
+    "title" : "A relationship value is not acceptable for the current resource state.",
+    "source" : {
+      "pointer" : "/data/relationships/primaryCategory"
+    }
+  } ]
+}
+✗ name/subtitle/privacy: ASC PATCH /v1/appInfoLocalizations/26556d45-1a53-4326-83fb-ad4bc3105221 -> 409 {
+  "errors" : [ {
+    "id" : "343fba75-6b55-4e66-b37b-baba104f7586",
+    "status" : "409",
+    "code" : "ENTITY_ERROR.ATTRIBUTE.INVALID.INVALID_STATE",
+    "title" : "There is a problem with the request entity",
+    "detail" : "The field 'name' can not be modified in the current state.",
+    "source" : {
+      "pointer" : "/data/attributes/name"
+    }
+  }, {
+    "id" : "71469c94-bf0e-4f95-b3fb-6faa4aff2cae",
+    "status" : "409",
+    "code" : "ENTITY_ERROR.ATTRIBUTE.INVALID.INVALID_STATE",
+    "title" : "There is a problem with the request entity",
+    "detail" : "The field 'subtitle' can not be modified in the current state.",
+    "source" : {
+      "pointer" : "/data/attributes/subtitle"
+
+✓ content rights
+✗ age rating: {
+  "errors" : [ {
+    "id" : "a85ba0c7-a04a-4c04-bd50-1a7d7a5db811",
+    "status" : "409",
+    "code" : "STATE_ERROR",
+    "title" : "The request cannot be fulfilled because of the state of another resource.",
+    "detail" : "This age rating declaration is not editable. Is the corresponding AppInfos editable?"
+  } ]
+}
+✓ price free
+ASC POST /v2/appAvailabilities -> 409 {
+  "errors" : [ {
+    "id" : "86665a01-8b04-44d7-9483-1395821c59b6",
+    "status" : "409",
+    "code" : "ENTITY_ERROR.RELATIONSHIP.INVALID",
+    "title" : "The provided entity includes a relationship with an invalid value",
+    "detail" : "An 'appAvailabilities' with a relationship to 'apps' with id '6839345837' already exists.",
+    "source" : {
+      "pointer" : "/data/relationships/app"
+    }
+  } ]
+}
+✗ availability: availability (ربما موجودة مسبقاً)
+  CHN already off
+✓ no china
+version 1.2.0 PREPARE_FOR_SUBMISSION
+✓ version
+✓ description/keywords/urls
+✓ review info + demo account
+  6 screenshots
+✓ screenshots
+  build 16
+✓ attach build
+  submit: انرسل للمراجعة
+✓ submit for review
