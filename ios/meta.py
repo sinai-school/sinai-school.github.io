@@ -3,12 +3,12 @@
 الاسم والوصف والكلمات المفتاحية والروابط، الفئة، التصنيف العمري، مجاني وبكل الدول، معلومات المراجعة والحساب التجريبي،
 صور الشاشات (من out/shots/*.png)، ربط آخر نسخة مرفوعة، والإرسال للمراجعة إذا ios/submit.txt = 1.
 الشي الوحيد اللي ما يوفّره الـAPI: «App Privacy» (يتعبّى مرة وحدة من موقع App Store Connect)."""
-import os, sys, json, time, glob, hashlib, jwt, requests
+import os, re, sys, json, time, glob, hashlib, jwt, requests
 
 KID, ISS, P8 = os.environ['ASC_KEY_ID'], os.environ['ASC_ISSUER_ID'], os.environ['ASC_KEY_P8']
 API = 'https://api.appstoreconnect.apple.com'
 BUNDLE = 'iq.sinai.school'
-VER = os.environ.get('APP_VERSION', '1.1.0')
+VER = os.environ.get('APP_VERSION') or re.search(r'MARKETING_VERSION:\s*"([\d.]+)"', open('ios/project.yml').read()).group(1)
 WHATSNEW = 'تحسينات في الثبات: يفتح التطبيق دائماً على آخر نسخة من النظام ولا يرجع إلى نسخة قديمة.'
 
 
