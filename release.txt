@@ -1,0 +1,14 @@
+bundle id: موجود
+app record: موجود (6839345837) إعدادية سيناء للبنين
+team: ok
+cert: محفوظة
+profile: موجود
+** ARCHIVE SUCCEEDED **
+2026-12-01 10:35:27.951 xcodebuild[25309:73118] Progress 0%: Uploading to App Store Connect…
+2026-12-01 10:35:28.352 xcodebuild[25309:73118] Progress 99%: Uploading to App Store Connect…
+2026-12-01 10:35:28.353 xcodebuild[25309:73118] Progress 99%: Uploading to App Store Connect…
+2026-12-01 10:35:31.079 xcodebuild[25309:73118] Progress 99%: Uploaded package is processing.
+2026-12-01 10:35:31.093 xcodebuild[25309:73118] Progress 99%: Upload succeeded.
+Uploaded Sinai
+** EXPORT SUCCEEDED **
+upload: تم رفع النسخة 19 إلى App Store Connect

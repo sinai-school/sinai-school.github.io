@@ -1,0 +1,22 @@
+app 6839345837
+✓ category
+  locale ar-SA
+✓ name/subtitle/privacy
+✓ content rights
+✓ age rating
+✓ price free
+ASC POST /v2/appAvailabilities -> 409 {
+  "errors" : [ {
+    "id" : "31273d02-bf56-4199-bce0-67a88d367fdf",
+    "status" : "409",
+    "code" : "ENTITY_ERROR.RELATIONSHIP.INVALID",
+    "title" : "The provided entity includes a relationship with an invalid value",
+    "detail" : "An 'appAvailabilities' with a relationship to 'apps' with id '6839345837' already exists.",
+    "source" : {
+      "pointer" : "/data/relationships/app"
+    }
+  } ]
+}
+✗ availability: availability (ربما موجودة مسبقاً)
+  CHN already off
+✓ no china

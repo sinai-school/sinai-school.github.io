@@ -1,0 +1,5 @@
+build rc=0
+screens ok
+  pixelWidth: 1320
+  pixelHeight: 2868
+run 19 Tue Dec  1 10:35:51 UTC 2026
