@@ -1,0 +1,45 @@
+name: صفحة الآيفون بالمتجر (بدون بناء)
+# يربط نسخة مرفوعة مسبقاً (رقمها بـ ops/ios-meta.txt) ويرسلها للمراجعة إذا ios/submit.txt = 1 — يشتغل على لينكس (ما يحتاج ماك)
+on:
+  push:
+    branches: [main]
+    paths: ['ops/ios-meta.txt']
+permissions:
+  contents: write
+concurrency:
+  group: ios
+  cancel-in-progress: false
+jobs:
+  meta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Screenshots from ios-status
+        run: |
+          mkdir -p out/shots
+          git fetch -q origin ios-status
+          for f in $(git ls-tree --name-only origin/ios-status shots/); do git show origin/ios-status:$f > out/$f; done
+          ls out/shots
+      - name: App Store Connect key
+        run: |
+          python3 -m pip install --quiet --break-system-packages cryptography pyjwt requests >/dev/null 2>&1 || python3 -m pip install --quiet cryptography pyjwt requests
+          CLOUDFLARE_API_TOKEN=$(printf %s "$CLOUDFLARE_API_TOKEN" | python3 cf/tok.py)
+          CLOUDFLARE_ACCOUNT_ID=$(printf %s "$CLOUDFLARE_ACCOUNT_ID" | tr -d '[:space:]"')
+          export CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID
+          cd cf
+          DBID=$(npx -y wrangler@3 d1 list --json 2>/dev/null | python3 -c 'import sys,json;print([d["uuid"] for d in json.load(sys.stdin) if d["name"]=="sinai"][0])')
+          printf 'name = "sinai"\nmain = "worker.js"\ncompatibility_date = "2024-09-23"\n[[d1_databases]]\nbinding = "DB"\ndatabase_name = "sinai"\ndatabase_id = "%s"\n' "$DBID" > wrangler.toml
+          cd ..
+          python3 ios/getkey.py
+      - name: App Store page + submit
+        run: BUILD_NO=$(tr -d '[:space:]' < ops/ios-meta.txt) python3 ios/meta.py 2>&1 | tee out/meta-run.txt || true
+      - name: Report
+        if: always()
+        run: |
+          cd out && git init -q && git checkout -qb ios-meta-status && git add -A \
+            && git -c user.name=ci -c user.email=ci@sinai commit -qm "ios meta" \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ios-meta-status
