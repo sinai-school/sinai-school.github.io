@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v287-12020245";
+<script>window.APP_VER = "2k7v288-12020027";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -24167,7 +24167,7 @@ function edu70Fix() {
   }, 5e3);
 }
 const LB70 = { b: "⟦b⟧", be: "⟦/b⟧", n: "⟦n⟧", ne: "⟦/n⟧" };
-const lStrip70 = (s) => String(s != null ? s : "").replace(/⟦\/?[bn]⟧/g, "");
+const lStrip70 = (s) => String(s != null ? s : "").replace(/⟦\/?(?:[bn]|x(?::[A-Za-z0-9٠-٩_.]*)?)⟧/g, "");
 const lMark70 = (h) => String(h).split(LB70.b).join('<b class="ub">').split(LB70.be).join("</b>").split(LB70.n).join('<span class="nb" style="font-weight:400">').split(LB70.ne).join("</span>");
 lP = (v2) => lMark70(esc(v2).replace(/\(([^()]*)\)/g, '(<b class="ab">$1</b>)'));
 function ceText70(el) {
@@ -30833,7 +30833,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         return '<div class="ed202">'.concat(pt, '<label class="sub">عنوان الورقة<input data-t="').concat(si, '" value="').concat(E(m.title || ""), '"></label><div class="tw"><table>').concat(cc).concat(R.map((r, ri) => Array.isArray(r) ? '<tr data-r="'.concat(ri, '">').concat(r.map((c, ci) => {
           const o = c && typeof c == "object" ? c : {};
           const tag = ri < (m.hr || 1) || o.h ? "th" : "td";
-          return "<".concat(tag, " ").concat(o.cs > 1 ? 'colspan="'.concat(o.cs, '"') : "", " ").concat(o.rs > 1 ? 'rowspan="'.concat(o.rs, '"') : "", ' contenteditable="true" data-s="').concat(si, '" data-r="').concat(ri, '" data-c="').concat(ci, '">').concat(E(cv(c)), "</").concat(tag, ">");
+          return "<".concat(tag, " ").concat(o.cs > 1 ? 'colspan="'.concat(o.cs, '"') : "", " ").concat(o.rs > 1 ? 'rowspan="'.concat(o.rs, '"') : "", ' contenteditable="true"').concat(window.fmt287c ? window.fmt287c(o) : "", ' data-s="').concat(si, '" data-r="').concat(ri, '" data-c="').concat(ci, '">').concat(E(cv(c)), "</").concat(tag, ">");
         }).join("")).concat(sp && ri >= (m.hr || 1) ? '<td class="x202"><button class="btn ghost sm" data-ins="'.concat(si, ":").concat(ri, '" title="إضافة صف تحت هذا الصف">+</button><button class="btn danger sm" data-del="').concat(si, ":").concat(ri, '" title="حذف الصف">×</button></td>') : sp ? '<th class="x202"><button class="btn ghost sm" data-ins="'.concat(si, ":").concat(ri, '" title="إضافة صف تحت العناوين">+</button></th>') : "", "</tr>") : "").join(""), "</table></div>").concat(sp ? '<div class="tools"><button class="btn ghost sm" data-add="'.concat(si, '">+ إضافة صف في الآخر</button><button class="btn ghost sm" data-cadd="').concat(si, ":").concat(n - 1, '">+ إضافة عمود في الآخر</button></div>') : "", "</div>");
       };
       const draw = () => {
@@ -30861,7 +30861,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
           const m = W2[+td.dataset.s], r = m.rows[+td.dataset.r], ci = +td.dataset.c;
           const v = td.innerText.replace(/\n+$/, "");
           const c = r[ci];
-          r[ci] = c && typeof c == "object" ? __spreadProps(__spreadValues({}, c), { v }) : v;
+          r[ci] = window.fmt287s ? window.fmt287s(c, v, td) : c && typeof c == "object" ? __spreadProps(__spreadValues({}, c), { v }) : v;
         });
       };
       const bind = () => {
@@ -31203,16 +31203,14 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       };
     }
   });
-  const ORD = {};
-  W.v202OrdUp = async function(id, inp) {
-    const f = inp.files && inp.files[0];
-    if (!f) return;
-    if (typeof guard == "function" && guard()) return;
-    const ldImg = (src) => new Promise((ok) => {
+  const ORD = {}, ORDM = {}, ORDX = {};
+  const ordP = (id, k) => "staffphoto/ord_" + id + (k ? "_" + k : "");
+  async function ordPrep(f) {
+    const ldImg = (src2) => new Promise((ok) => {
       const i = new Image();
       i.onload = () => ok(i);
       i.onerror = () => ok(null);
-      i.src = src;
+      i.src = src2;
     });
     const pdfLib = () => new Promise((ok, no) => {
       if (W.pdfjsLib) return ok(W.pdfjsLib);
@@ -31228,62 +31226,92 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       sc.onerror = no;
       D.head.appendChild(sc);
     });
+    let src = null, url = null;
+    if (/pdf/i.test(f.type) || /\.pdf$/i.test(f.name)) {
+      const L = await pdfLib(), doc = await L.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
+      const n = Math.min(3, doc.numPages), cs = [];
+      for (let k = 1; k <= n; k++) {
+        const pg = await doc.getPage(k), v0 = pg.getViewport({ scale: 1 }), v = pg.getViewport({ scale: 1800 / Math.max(v0.width, v0.height) });
+        const c = D.createElement("canvas");
+        c.width = Math.round(v.width);
+        c.height = Math.round(v.height);
+        const x2 = c.getContext("2d");
+        x2.fillStyle = "#fff";
+        x2.fillRect(0, 0, c.width, c.height);
+        await pg.render({ canvasContext: x2, viewport: v }).promise;
+        cs.push(c);
+      }
+      const w = Math.max(...cs.map((c) => c.width)), h = cs.reduce((t, c) => t + c.height, 0), all = D.createElement("canvas");
+      all.width = w;
+      all.height = h;
+      const x = all.getContext("2d");
+      x.fillStyle = "#fff";
+      x.fillRect(0, 0, w, h);
+      let y = 0;
+      for (const c of cs) {
+        x.drawImage(c, 0, y);
+        y += c.height;
+      }
+      src = all;
+    } else {
+      url = URL.createObjectURL(f);
+      src = await ldImg(url);
+      if (!src) {
+        URL.revokeObjectURL(url);
+        throw new Error("img");
+      }
+    }
+    const W0 = src.naturalWidth || src.width, H0 = src.naturalHeight || src.height;
+    let d = "";
+    for (const [mx, q] of [[2e3, 0.82], [1800, 0.78], [1600, 0.72], [1400, 0.68], [1200, 0.62], [1050, 0.56], [900, 0.5], [800, 0.45], [700, 0.42]]) {
+      const sc = Math.min(1, mx / Math.max(W0, H0)), c = D.createElement("canvas");
+      c.width = Math.max(1, Math.round(W0 * sc));
+      c.height = Math.max(1, Math.round(H0 * sc));
+      const x = c.getContext("2d");
+      x.fillStyle = "#fff";
+      x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(src, 0, 0, c.width, c.height);
+      d = c.toDataURL("image/jpeg", q);
+      if (d.length < 235e3) break;
+    }
+    if (url) URL.revokeObjectURL(url);
+    if (!d || d.length >= 235e3) throw new Error("size");
+    return d;
+  }
+  W.v202OrdUp = async function(id, inp) {
+    const F = [...inp.files || []];
+    if (!F.length) return;
+    if (typeof guard == "function" && guard()) return;
+    if (!(id in ORD) || ORD[id] === null) await ordLoad(id, 1);
+    let ok = 0;
     try {
-      T0("جارٍ تجهيز الصورة…");
-      let src = null, url = null;
-      if (/pdf/i.test(f.type) || /\.pdf$/i.test(f.name)) {
-        const L = await pdfLib(), doc = await L.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
-        const n = Math.min(3, doc.numPages), cs = [];
-        for (let k = 1; k <= n; k++) {
-          const pg = await doc.getPage(k), v0 = pg.getViewport({ scale: 1 }), v = pg.getViewport({ scale: 1800 / Math.max(v0.width, v0.height) });
-          const c = D.createElement("canvas");
-          c.width = Math.round(v.width);
-          c.height = Math.round(v.height);
-          const x2 = c.getContext("2d");
-          x2.fillStyle = "#fff";
-          x2.fillRect(0, 0, c.width, c.height);
-          await pg.render({ canvasContext: x2, viewport: v }).promise;
-          cs.push(c);
+      for (const f of F) {
+        T0(F.length > 1 ? "جارٍ تجهيز الصورة " + toAr(ok + 1) + " من " + toAr(F.length) + "…" : "جارٍ تجهيز الصورة…");
+        let d;
+        try {
+          d = await ordPrep(f);
+        } catch (e) {
+          T0(e && e.message == "img" ? "تعذّر فتح «" + f.name + "» — اختر صورة بصيغة JPG أو PNG أو ملف PDF" : e && e.message == "size" ? "تعذّر تصغير «" + f.name + "» — التقط صورة أوضح وأصغر" : "تعذّر فتح «" + f.name + "»", "err");
+          continue;
         }
-        const w = Math.max(...cs.map((c) => c.width)), h = cs.reduce((t, c) => t + c.height, 0), all = D.createElement("canvas");
-        all.width = w;
-        all.height = h;
-        const x = all.getContext("2d");
-        x.fillStyle = "#fff";
-        x.fillRect(0, 0, w, h);
-        let y = 0;
-        for (const c of cs) {
-          x.drawImage(c, 0, y);
-          y += c.height;
+        const rec = { d, n: f.name, at: (/* @__PURE__ */ new Date()).toISOString() };
+        if (!ORD[id]) {
+          const more = ORDM[id] && ORDM[id].more || [];
+          await DB.doc(ordP(id)).set(__spreadProps(__spreadValues({}, rec), { more }));
+          ORD[id] = d;
+          ORDM[id] = __spreadProps(__spreadValues({}, rec), { more });
+        } else {
+          const more = [...ORDM[id] && ORDM[id].more || []], k = (more.length ? Math.max(...more) : 1) + 1;
+          await DB.doc(ordP(id, k)).set(rec);
+          more.push(k);
+          const m = __spreadProps(__spreadValues({}, ORDM[id] || {}), { d: ORD[id], more });
+          await DB.doc(ordP(id)).set(m);
+          ORDM[id] = m;
+          ORDX[id] = [...ORDX[id] || [], { k, d, n: f.name }];
         }
-        src = all;
-      } else {
-        url = URL.createObjectURL(f);
-        src = await ldImg(url);
-        if (!src) {
-          URL.revokeObjectURL(url);
-          return T0("تعذّر فتح الصورة — اختر صورة بصيغة JPG أو PNG", "err");
-        }
+        ok++;
       }
-      const W0 = src.naturalWidth || src.width, H0 = src.naturalHeight || src.height;
-      let d = "";
-      for (const [mx, q] of [[2e3, 0.82], [1800, 0.78], [1600, 0.72], [1400, 0.68], [1200, 0.62], [1050, 0.56], [900, 0.5], [800, 0.45], [700, 0.42]]) {
-        const sc = Math.min(1, mx / Math.max(W0, H0)), c = D.createElement("canvas");
-        c.width = Math.max(1, Math.round(W0 * sc));
-        c.height = Math.max(1, Math.round(H0 * sc));
-        const x = c.getContext("2d");
-        x.fillStyle = "#fff";
-        x.fillRect(0, 0, c.width, c.height);
-        x.drawImage(src, 0, 0, c.width, c.height);
-        d = c.toDataURL("image/jpeg", q);
-        if (d.length < 235e3) break;
-      }
-      if (url) URL.revokeObjectURL(url);
-      if (!d || d.length >= 235e3) return T0("تعذّر تصغير الصورة — التقط صورة أوضح وأصغر", "err");
-      await DB.doc("staffphoto/ord_" + id).set({ d, n: f.name, at: (/* @__PURE__ */ new Date()).toISOString() });
-      ORD[id] = d;
-      T0("حُفظت صورة أمر التنسيب ✓");
-      redraw();
+      if (ok) T0(ok > 1 ? "حُفظت " + (typeof cnt228 == "function" ? cnt228(ok, "صورة واحدة", "صورتان", "صور", "صورة") : toAr(ok) + " صور") + " ✓" : "حُفظت صورة الأمر ✓");
     } catch (e) {
       console.error(e);
       T0("تعذّر الحفظ" + (e && /big/.test(String(e.message || e)) ? " — الصورة كبيرة" : " — تأكد من الإنترنت"), "err");
@@ -31292,29 +31320,52 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         inp.value = "";
       } catch (e) {
       }
+      redraw();
     }
   };
-  W.v202OrdDel = async function(id) {
-    if (!confirm("حذف صورة أمر التنسيب؟")) return;
+  W.v202OrdDel = async function(id, k) {
+    if (!confirm("حذف صورة الأمر هذه؟")) return;
     try {
-      await DB.doc("staffphoto/ord_" + id).delete();
-      ORD[id] = "";
+      const X = ORDX[id] || [], m = __spreadValues({}, ORDM[id] || {});
+      if (k) {
+        await DB.doc(ordP(id, k)).delete();
+        ORDX[id] = X.filter((x) => x.k != k);
+        m.more = (m.more || []).filter((x) => x != k);
+        await DB.doc(ordP(id)).set(__spreadProps(__spreadValues({}, m), { d: ORD[id] }));
+        ORDM[id] = m;
+      } else if (X.length) {
+        const nx = X[0];
+        m.d = nx.d;
+        m.n = nx.n || "";
+        m.at = (/* @__PURE__ */ new Date()).toISOString();
+        m.more = (m.more || []).filter((x) => x != nx.k);
+        await DB.doc(ordP(id)).set(m);
+        await DB.doc(ordP(id, nx.k)).delete();
+        ORD[id] = nx.d;
+        ORDM[id] = m;
+        ORDX[id] = X.slice(1);
+      } else {
+        await DB.doc(ordP(id)).delete();
+        ORD[id] = "";
+        ORDM[id] = {};
+        ORDX[id] = [];
+      }
       redraw();
     } catch (e) {
-      T0("تعذّر", "err");
+      T0("تعذّر الحذف", "err");
     }
   };
-  W.v202OrdShow = (id) => {
-    const d = ORD[id];
+  W.v202OrdShow = (id, k) => {
+    const d = k ? ((ORDX[id] || []).find((x2) => x2.k == k) || {}).d : ORD[id];
     if (!d) return;
     if (!/^data:image\//.test(d)) {
       const a = D.createElement("a");
       a.href = d;
-      a.download = "أمر التنسيب.pdf";
+      a.download = "الأمر الإداري.pdf";
       a.click();
       return;
     }
-    const f = (GV("STF") || []).find((x2) => x2.id == id), nm = "أمر التنسيب" + (f && f.name ? " — " + f.name : "");
+    const f = (GV("STF") || []).find((x2) => x2.id == id), nm = "الأمر الإداري" + (f && f.name ? " — " + f.name : "");
     if (typeof W.qz214 != "function") {
       const z = D.createElement("div");
       z.className = "zoom";
@@ -31335,7 +31386,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     });
     const jpg = () => {
       const b = atob(d.split(",")[1]), u = new Uint8Array(b.length);
-      for (let k = 0; k < b.length; k++) u[k] = b.charCodeAt(k);
+      for (let q = 0; q < b.length; q++) u[q] = b.charCodeAt(q);
       return u;
     };
     const mk = (t, fn) => {
@@ -31375,7 +31426,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       }), g2 = c.getContext("2d");
       g2.fillStyle = "#fff";
       g2.fillRect(0, 0, c.width, c.height);
-      const k = c.width / wpt, dw = iw * sc * k, dh = ih * sc * k;
+      const kk = c.width / wpt, dw = iw * sc * kk, dh = ih * sc * kk;
       g2.drawImage(im, (c.width - dw) / 2, 0, dw, dh);
       const u = c.toDataURL("image/jpeg", 0.9), b = atob(u.split(",")[1]), j = new Uint8Array(b.length);
       for (let q = 0; q < b.length; q++) j[q] = b.charCodeAt(q);
@@ -31384,16 +31435,28 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     });
     mk("حفظ الصورة", async () => saveFile(nm + ".jpg", new Blob([jpg()], { type: "image/jpeg" })));
   };
-  async function ordLoad(id) {
-    if (id in ORD) return;
+  async function ordLoad(id, quiet) {
+    if (id in ORD && ORD[id] !== null && !quiet) return;
     ORD[id] = null;
     try {
-      const s = await DB.doc("staffphoto/ord_" + id).get();
-      ORD[id] = s && s.exists ? (s.data() || {}).d || "" : "";
+      const s = await DB.doc(ordP(id)).get(), m = s && s.exists ? s.data() || {} : {};
+      ORDM[id] = m;
+      ORD[id] = m.d || "";
+      const X = [];
+      for (const k of Array.isArray(m.more) ? m.more : []) {
+        try {
+          const s2 = await DB.doc(ordP(id, k)).get();
+          const x = s2 && s2.exists ? s2.data() || {} : {};
+          if (x.d) X.push({ k, d: x.d, n: x.n || "" });
+        } catch (e) {
+        }
+      }
+      ORDX[id] = X;
     } catch (e) {
       ORD[id] = "";
+      ORDX[id] = [];
     }
-    redraw();
+    if (!quiet) redraw();
   }
   on(() => {
     if (typeof kProfile != "function") return;
@@ -31403,17 +31466,26 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       try {
         const f = (GV("STF") || []).find((x) => x.id == GV("KSEL"));
         if (!f) return h;
-        const s = typeof stOf == "function" ? stOf(f) : f.status;
-        if (!/منسب|تنسيب/.test(String(s || "")) && !f.mvOrder) return h;
+        const s = String((typeof stOf == "function" ? stOf(f) : f.status) || "");
+        const tns = /منسب|تنسيب/.test(s), lv = /مجاز|إجاز|اجاز/.test(s);
+        if (!tns && !lv && !f.mvOrder) return h;
         if (!(f.id in ORD)) ordLoad(f.id);
-        const d = ORD[f.id];
-        const box = '<div class="box ord202"><h3>'.concat(I("doc"), " كتاب الأمر الإداري للتنسيب</h3>").concat(d === null ? '<p class="muted">جارٍ التحميل…</p>' : d ? /^data:image\//.test(d) ? '<img src="'.concat(d, '" alt="أمر التنسيب" onclick="v202OrdShow(\'').concat(f.id, '\')" style="cursor:zoom-in">') : '<button class="btn ghost sm" onclick="v202OrdShow(\''.concat(f.id, "')\">").concat(I("doc"), " فتح الملف</button>") : '<p class="muted" style="margin:0">ما مرفوعة صورة الأمر بعد.</p>', '<div class="tools"><label class="btn sm" style="cursor:pointer">').concat(I("upload"), " ").concat(d ? "تبديل الصورة" : "رفع صورة الأمر", '<input type="file" accept="image/*,application/pdf" hidden onchange="v202OrdUp(\'').concat(f.id, "',this)\"></label>").concat(d ? '<button class="btn danger sm" onclick="v202OrdDel(\''.concat(f.id, "')\">حذف</button>") : "", "</div></div>");
+        const d = ORD[f.id], X = ORDX[f.id] || [];
+        const one = (dd, k, i) => '<figure class="ord287">'.concat(/^data:image\//.test(dd) ? '<img src="'.concat(dd, '" alt="الأمر الإداري ').concat(A(i), '" onclick="v202OrdShow(\'').concat(f.id, "'").concat(k ? "," + k : "", ')">') : '<button class="btn ghost sm" onclick="v202OrdShow(\''.concat(f.id, "'").concat(k ? "," + k : "", ')">').concat(I("doc"), " فتح الملف</button>"), "<figcaption><span>الأمر ").concat(A(i), '</span><button class="btn danger sm" onclick="v202OrdDel(\'').concat(f.id, "'").concat(k ? "," + k : "", ')">حذف</button></figcaption></figure>');
+        const ttl = tns ? "صور الأوامر الإدارية للتنسيب" : lv ? "صور الأوامر الإدارية للإجازة" : "صور الأوامر الإدارية";
+        const box = '<div class="box ord202"><h3>'.concat(I("doc"), " ").concat(ttl, "</h3>").concat(d === null ? '<p class="muted">جارٍ التحميل…</p>' : d ? '<div class="ordg287">'.concat(one(d, 0, 1)).concat(X.map((x, i) => one(x.d, x.k, i + 2)).join(""), "</div>") : '<p class="muted" style="margin:0">لم تُرفع صورة أمر إداري بعد.</p>', '<div class="tools"><label class="btn sm" style="cursor:pointer">').concat(I("upload"), " ").concat(d ? "إضافة صورة أمر أخرى" : "رفع صورة الأمر", '<input type="file" accept="image/*,application/pdf" multiple hidden onchange="v202OrdUp(\'').concat(f.id, '\',this)"></label><span class="sub">يمكنك اختيار أكثر من صورة مرة واحدة (صورة أو PDF).</span></div></div>');
         h = h + box;
       } catch (e) {
         console.warn(e);
       }
       return h;
     };
+    try {
+      const st2 = D.createElement("style");
+      st2.textContent = ".ordg287{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:6px 0}.ord287{margin:0;border:1px solid var(--line,#ddd);border-radius:10px;padding:6px;background:#fff;display:flex;flex-direction:column;gap:6px}.ord287 img{width:100%;height:190px;object-fit:contain;cursor:zoom-in;background:#f6f6f6;border-radius:6px}.ord287 figcaption{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px}";
+      (D.head || D.documentElement).appendChild(st2);
+    } catch (e) {
+    }
   });
   const ADV = W.ADV202 = { p: "", t: "", msg: "" };
   W.v202AdvLoad = async () => {
@@ -51092,6 +51164,594 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     const t = setInterval(() => {
       if (reg() || ++k > 80) clearInterval(t);
     }, 250);
+  }
+})();
+</script>
+<script id="v288">var __defProp = Object.defineProperty;
+var __defProps = Object.defineProperties;
+var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
+var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __propIsEnum = Object.prototype.propertyIsEnumerable;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __spreadValues = (a, b) => {
+  for (var prop in b || (b = {}))
+    if (__hasOwnProp.call(b, prop))
+      __defNormalProp(a, prop, b[prop]);
+  if (__getOwnPropSymbols)
+    for (var prop of __getOwnPropSymbols(b)) {
+      if (__propIsEnum.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
+    }
+  return a;
+};
+var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
+(() => {
+  const W = window, D = document;
+  const COL = { k: "#000000", r: "#B00020", l: "#1D4ED8", g: "#047857" };
+  const ARD = (s) => String(s).replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/٫/g, ".");
+  const clampS = (v) => Math.max(0.5, Math.min(3, Math.round(v * 100) / 100));
+  function parse(code2) {
+    const o = {};
+    String(code2 || "").split(/[|]/).join(".").split(".").forEach((p) => {
+      if (!p) return;
+      if (p == "B") o.w = "B";
+      else if (p == "N") o.w = "N";
+      else if (p == "I") o.i = 1;
+      else if (p == "R") o.i = 0;
+      else if (p == "U") o.u = 1;
+      else if (p[0] == "S") {
+        const v = parseFloat(ARD(p.slice(1)).replace(/_/g, "."));
+        if (v > 0 && v < 10) o.s = clampS(v);
+      } else if (p[0] == "C" && COL[p[1]]) o.c = p[1];
+    });
+    return o;
+  }
+  function code(o) {
+    const a = [];
+    if (o.w) a.push(o.w);
+    if (o.i === 1) a.push("I");
+    else if (o.i === 0) a.push("R");
+    if (o.u) a.push("U");
+    if (o.s && Math.abs(o.s - 1) > 1e-3) a.push("S" + String(clampS(o.s)).replace(".", "_"));
+    if (o.c) a.push("C" + o.c);
+    return a.join(".");
+  }
+  function css(o) {
+    let s = "";
+    if (o.w == "B") s += "font-weight:700;";
+    else if (o.w == "N") s += "font-weight:400;";
+    if (o.i === 1) s += "font-style:italic;";
+    else if (o.i === 0) s += "font-style:normal;";
+    if (o.u) s += "text-decoration:underline;";
+    if (o.s && Math.abs(o.s - 1) > 1e-3) s += "font-size:" + clampS(o.s) + "em;";
+    if (o.c) s += "color:" + COL[o.c] + ";";
+    return s;
+  }
+  W.fmt287 = { parse, code, css };
+  const safeCode = (c) => code(parse(c));
+  const TOK = /⟦(\/?)(b|n|x)(?::([A-Za-z0-9٠-٩_.]*))?⟧/g;
+  function tokHTML(t) {
+    return String(t).replace(TOK, (m, cl, k, c) => {
+      if (cl) return k == "b" ? "</b>" : "</span>";
+      if (k == "b") return '<b class="ub">';
+      if (k == "n") return '<span class="nb" style="font-weight:400">';
+      const cc = safeCode(c);
+      return '<span class="fx" data-x="' + cc + '" style="' + css(parse(cc)) + '">';
+    });
+  }
+  function htmlTok(h) {
+    if (!h || String(h).indexOf("⟦") < 0) return h;
+    let raw = "";
+    return String(h).split(/(<[^>]*>)/).map((seg, i) => {
+      if (i % 2) {
+        const m = seg.match(/^<(\/?)(textarea|script|style|title)\b/i);
+        if (m) raw = m[1] ? "" : m[2].toLowerCase();
+        return raw && !m ? seg : seg.replace(TOK, "");
+      }
+      return raw ? seg : tokHTML(seg);
+    }).join("");
+  }
+  W.htmlTok287 = htmlTok;
+  const wrapLH = () => {
+    if (typeof letterHTML != "function" || letterHTML._v287) return !!(typeof letterHTML == "function");
+    const _l = letterHTML;
+    letterHTML = function(...a) {
+      return htmlTok(_l.apply(this, a));
+    };
+    letterHTML._v287 = 1;
+    return true;
+  };
+  const FMTSEL = "span.fx,b.ub,strong.ub,span.nb";
+  function ser(el) {
+    const c = el.cloneNode(true);
+    [...c.querySelectorAll(FMTSEL)].reverse().forEach((e) => {
+      let o, cl;
+      if (e.matches("span.fx")) {
+        const cc = safeCode(e.dataset.x);
+        if (!cc) {
+          e.replaceWith(...e.childNodes);
+          return;
+        }
+        o = "⟦x:" + cc + "⟧";
+        cl = "⟦/x⟧";
+      } else if (e.matches("span.nb")) {
+        o = "⟦n⟧";
+        cl = "⟦/n⟧";
+      } else {
+        o = "⟦b⟧";
+        cl = "⟦/b⟧";
+      }
+      const f = D.createDocumentFragment();
+      f.append(o, ...e.childNodes, cl);
+      e.replaceWith(f);
+    });
+    c.style.cssText = "position:fixed;left:-9999px;top:0;white-space:pre-wrap;width:" + el.offsetWidth + "px";
+    D.body.appendChild(c);
+    const t = c.innerText;
+    c.remove();
+    return t;
+  }
+  let lpQ = 0;
+  const lpFix = () => {
+    lpQ = 0;
+    const lp = D.getElementById("lprev");
+    if (!lp || lp.textContent.indexOf("⟦") < 0) return;
+    const a = D.activeElement;
+    if (a && lp.contains(a) && a.isContentEditable) {
+      const k = a.closest("[data-k]");
+      if (k && k.textContent.indexOf("⟦") < 0) return;
+    }
+    try {
+      lp.innerHTML = htmlTok(lp.innerHTML);
+    } catch (e) {
+    }
+  };
+  new MutationObserver(() => {
+    if (!lpQ) {
+      lpQ = 1;
+      requestAnimationFrame(lpFix);
+    }
+  }).observe(D.documentElement, { childList: true, subtree: true });
+  const wrapV = () => {
+    if (typeof V == "undefined" || !V.l) return false;
+    ["l", "lt"].forEach((k) => {
+      const f = V[k];
+      if (typeof f == "function" && !f._v287) {
+        const g = function(...a) {
+          return htmlTok(f.apply(this, a));
+        };
+        g._v287 = 1;
+        V[k] = g;
+      }
+    });
+    return true;
+  };
+  const wrapCe = () => {
+    if (typeof ceText70 != "function") return false;
+    if (!ceText70._v287) {
+      ceText70 = ser;
+      ceText70._v287 = 1;
+    }
+    return true;
+  };
+  const LETK = ["body", "after", "subj", "to", "to2", "greet", "close", "note", "att"];
+  function ctxOf(n2) {
+    const e = n2 && (n2.nodeType == 1 ? n2 : n2.parentElement);
+    if (!e || !e.closest) return null;
+    let f = e.closest("#lprev [data-k]");
+    if (f) {
+      if (typeof LDRAFT == "undefined" || !LDRAFT || LDRAFT.td) return null;
+      return LETK.includes(f.dataset.k) ? { t: "l", f } : { t: "lx", f };
+    }
+    f = e.closest("#fxv .dxpg [data-k][contenteditable]");
+    if (f && typeof FX != "undefined" && FX.ed) return { t: "f", f };
+    f = e.closest(".edw202 [data-s][contenteditable]");
+    if (f) return { t: "s", f };
+    return null;
+  }
+  const isFmt = (e) => e && e.nodeType == 1 && e.matches(FMTSEL);
+  const INL = /^(SPAN|B|STRONG|I|EM|U|FONT|SMALL|BIG|SUB|SUP|A|MARK)$/;
+  function stateOf(t, f) {
+    const chain = [];
+    let p = t.parentNode;
+    while (p && p !== f && p.nodeType == 1) {
+      if (isFmt(p)) chain.unshift(p);
+      p = p.parentNode;
+    }
+    const o = {};
+    chain.forEach((e) => {
+      if (e.matches("b.ub,strong.ub")) o.w = "B";
+      else if (e.matches("span.nb")) o.w = "N";
+      else {
+        const x = parse(e.dataset.x);
+        ["w", "i", "u", "c"].forEach((k) => {
+          if (x[k] != null) o[k] = x[k];
+        });
+        if (x.s) o.s = (o.s || 1) * x.s;
+      }
+    });
+    return o;
+  }
+  function isolate(t, f) {
+    let n2 = t;
+    while (n2.parentNode && n2.parentNode !== f && n2.parentNode.nodeType == 1 && INL.test(n2.parentNode.tagName) && !/absolute/.test(n2.parentNode.getAttribute("style") || "")) {
+      const p2 = n2.parentNode, g = p2.parentNode;
+      if (n2.previousSibling) {
+        const a = p2.cloneNode(false);
+        while (p2.firstChild !== n2) a.appendChild(p2.firstChild);
+        g.insertBefore(a, p2);
+      }
+      if (n2.nextSibling) {
+        const b = p2.cloneNode(false);
+        while (n2.nextSibling) b.appendChild(n2.nextSibling);
+        g.insertBefore(b, p2.nextSibling);
+      }
+      n2 = p2;
+    }
+    let p = t.parentNode;
+    while (p && p !== f && p.nodeType == 1 && INL.test(p.tagName)) {
+      const up = p.parentNode;
+      if (isFmt(p)) p.replaceWith(...p.childNodes);
+      p = up;
+    }
+  }
+  function textNodes(r, f) {
+    if (r.startContainer.nodeType == 3 && r.startOffset > 0 && r.startOffset < r.startContainer.length) {
+      const sc = r.startContainer, so = r.startOffset, ec = r.endContainer, eo = r.endOffset;
+      const nn = sc.splitText(so);
+      if (ec === sc) r.setEnd(nn, eo - so);
+      r.setStart(nn, 0);
+    }
+    if (r.endContainer.nodeType == 3 && r.endOffset > 0 && r.endOffset < r.endContainer.length) {
+      r.endContainer.splitText(r.endOffset);
+    }
+    const L = [], tw = D.createTreeWalker(f, NodeFilter.SHOW_TEXT);
+    while (tw.nextNode()) {
+      const t = tw.currentNode;
+      if (!t.nodeValue || !r.intersectsNode(t)) continue;
+      if (t === r.endContainer && r.endOffset == 0) continue;
+      if (t === r.startContainer && r.startOffset >= t.length) continue;
+      const pe = t.parentElement, ab = pe && pe.closest("[style*='absolute']");
+      if (ab && ab !== f && f.contains(ab)) continue;
+      L.push(t);
+    }
+    return L;
+  }
+  function tidy(f) {
+    f.querySelectorAll("span.fx").forEach((s) => {
+      if (!s.firstChild) s.remove();
+    });
+    let ch = 1, k = 0;
+    while (ch && k++ < 20) {
+      ch = 0;
+      f.querySelectorAll("span.fx").forEach((s) => {
+        const nx = s.nextSibling;
+        if (nx && nx.nodeType == 1 && nx.matches("span.fx") && nx.dataset.x == s.dataset.x) {
+          while (nx.firstChild) s.appendChild(nx.firstChild);
+          nx.remove();
+          ch = 1;
+        }
+      });
+    }
+    f.normalize();
+  }
+  function applyText(ctx, op) {
+    const f = ctx.f, sel = D.getSelection();
+    let r = sel && sel.rangeCount ? sel.getRangeAt(0).cloneRange() : null;
+    let whole = 0;
+    if (!r || r.collapsed || !f.contains(r.commonAncestorContainer)) {
+      r = D.createRange();
+      r.selectNodeContents(f);
+      whole = 1;
+    }
+    const L = textNodes(r, f).filter((t) => t.nodeValue.replace(/[\s‏‎]/g, ""));
+    if (!L.length) {
+      T("اكتب في الخانة أولاً ثم حدّد الكلام", "err");
+      return 0;
+    }
+    const st0 = stateOf(L[0], f), cs0 = getComputedStyle(L[0].parentElement);
+    const want = {};
+    if (op.w) want.w = +cs0.fontWeight >= 700 ? "N" : "B";
+    if (op.i) want.i = cs0.fontStyle == "italic" ? 0 : 1;
+    if (op.u) want.u = st0.u ? 0 : 1;
+    const out = [];
+    L.forEach((t) => {
+      const st2 = stateOf(t, f);
+      isolate(t, f);
+      const ns = op.clear ? {} : __spreadValues({}, st2);
+      if (op.w) ns.w = want.w;
+      if (op.i) ns.i = want.i;
+      if (op.u) {
+        if (want.u) ns.u = 1;
+        else delete ns.u;
+      }
+      if (op.s) ns.s = clampS((st2.s || 1) * (op.s > 0 ? 1.15 : 1 / 1.15));
+      if (op.c) {
+        if (op.c == "k") delete ns.c;
+        else ns.c = op.c;
+      }
+      const cc = code(ns);
+      if (cc) {
+        const sp = D.createElement("span");
+        sp.className = "fx";
+        sp.dataset.x = cc;
+        sp.setAttribute("style", css(ns));
+        t.replaceWith(sp);
+        sp.appendChild(t);
+        out.push(sp);
+      } else out.push(t);
+    });
+    tidy(f);
+    try {
+      const a = out.filter((x) => x.isConnected);
+      if (a.length && !whole) {
+        const nr = D.createRange();
+        nr.setStartBefore(a[0]);
+        nr.setEndAfter(a[a.length - 1]);
+        sel.removeAllRanges();
+        sel.addRange(nr);
+      }
+    } catch (e) {
+    }
+    return 1;
+  }
+  function alignF(f, al) {
+    let w = f.children.length == 1 && f.firstElementChild.matches("span.fxa") && ![...f.childNodes].some((n2) => n2.nodeType == 3 && n2.nodeValue.trim()) ? f.firstElementChild : null;
+    if (!w) {
+      w = D.createElement("span");
+      w.className = "fxa";
+      while (f.firstChild) w.appendChild(f.firstChild);
+      f.appendChild(w);
+    }
+    w.setAttribute("style", "display:block;text-align:" + al);
+    if (al == "inherit") {
+      w.replaceWith(...w.childNodes);
+    }
+  }
+  function saveL(f) {
+    try {
+      if (typeof eIn == "function") eIn(f);
+    } catch (e) {
+      console.warn("v287", e);
+    }
+  }
+  function saveF(f) {
+    try {
+      const w = D.getElementById("fxv");
+      if (!w || typeof fxDoc != "function") return;
+      const Dd = fxDoc(FX.id), sig = fxSig(FX.o), ov = __spreadValues({}, Dd.ov || {}), m = __spreadValues({}, ov[sig] || {});
+      const html = f.innerHTML;
+      w.querySelectorAll('[data-k="' + f.dataset.k + '"]').forEach((x) => {
+        if (x !== f) x.innerHTML = html;
+      });
+      m[f.dataset.k] = html;
+      ov[sig] = m;
+      fxSave(FX.id, { ov });
+    } catch (e) {
+      console.warn("v287", e);
+    }
+  }
+  const FK = ["b", "fz", "red", "l"];
+  function cellF(o) {
+    const f = {};
+    if (o && typeof o == "object") FK.forEach((k) => {
+      if (o[k]) f[k] = o[k];
+    });
+    return f;
+  }
+  function cellCss(f) {
+    let s = "";
+    if (f.b) s += "font-weight:700;";
+    if (f.fz) s += "font-size:" + Math.round(f.fz * 100) + "%;";
+    if (f.red) s += "color:#B00020;";
+    if (f.l) s += "text-align:right;";
+    else s += "text-align:center;";
+    return s;
+  }
+  W.fmt287c = (o) => {
+    const f = cellF(o);
+    return Object.keys(f).length ? " data-f='".concat(JSON.stringify(f), "' style=\"").concat(cellCss(f), '"') : "";
+  };
+  W.fmt287s = (c, v, td) => {
+    const base = c && typeof c == "object" ? __spreadProps(__spreadValues({}, c), { v }) : null;
+    let f = null;
+    try {
+      f = td && td.dataset.f ? JSON.parse(td.dataset.f) : null;
+    } catch (e) {
+      f = null;
+    }
+    if (!f) return base || v;
+    const o = base || { v };
+    FK.forEach((k) => {
+      if (f[k]) o[k] = f[k];
+      else delete o[k];
+    });
+    if (!base && Object.keys(o).length == 1) return v;
+    return o;
+  };
+  let SCOPE = "c", LASTS = null;
+  function sCells(td) {
+    const z = td.closest(".edw202");
+    if (!z) return [td];
+    const s = td.dataset.s, r = td.dataset.r, c = td.dataset.c;
+    if (SCOPE == "r") return [...z.querySelectorAll('[data-s="'.concat(s, '"][data-r="').concat(r, '"][data-c]'))];
+    if (SCOPE == "k") return [...z.querySelectorAll('[data-s="'.concat(s, '"][data-c="').concat(c, '"]'))].filter((x) => (x.colSpan || 1) == 1 || x === td);
+    return [td];
+  }
+  function applyS(td, op) {
+    const L = sCells(td);
+    const f0 = (() => {
+      try {
+        return JSON.parse(td.dataset.f || "{}");
+      } catch (e) {
+        return {};
+      }
+    })();
+    const isTh = td.tagName == "TH";
+    L.forEach((x) => {
+      let f = {};
+      try {
+        f = JSON.parse(x.dataset.f || "{}");
+      } catch (e) {
+        f = {};
+      }
+      if (op.clear) f = {};
+      if (op.w) {
+        if (f0.b) delete f.b;
+        else f.b = 1;
+      }
+      if (op.s) {
+        const v = Math.round(((f.fz || 1) + (op.s > 0 ? 0.1 : -0.1)) * 100) / 100;
+        if (Math.abs(v - 1) < 1e-3) delete f.fz;
+        else f.fz = Math.max(0.6, Math.min(2.2, v));
+      }
+      if (op.c) {
+        if (op.c == "r") f.red = 1;
+        else delete f.red;
+      }
+      if (op.al) {
+        if (op.al == "right") f.l = 1;
+        else delete f.l;
+      }
+      x.dataset.f = JSON.stringify(f);
+      x.setAttribute("style", cellCss(f));
+    });
+    if (op.w && isTh) T("خانات رأس الجدول تُطبع عريضة دائماً");
+    return 1;
+  }
+  let bar = null, CUR = null;
+  const T = (m, k) => {
+    try {
+      (W.toast || (() => {
+      }))(m, k);
+    } catch (e) {
+    }
+  };
+  const BTN = (k, h, t) => '<button type="button" data-o="'.concat(k, '" title="').concat(t, '" aria-label="').concat(t, '">').concat(h, "</button>");
+  function mk() {
+    bar = D.createElement("div");
+    bar.id = "fmt287";
+    bar.hidden = true;
+    bar.setAttribute("dir", "rtl");
+    bar.innerHTML = '<div class="g">'.concat(BTN("w", "<b>B</b>", "عريض")).concat(BTN("i", "<i>I</i>", "مائل")).concat(BTN("u", "<u>U</u>", "تسطير"), '</div>\n<div class="g">').concat(BTN("s+", "A<sup>+</sup>", "تكبير الخط")).concat(BTN("s-", "A<sub>−</sub>", "تصغير الخط"), '</div>\n<div class="g">').concat(BTN("ck", '<i class="d" style="background:#000"></i>', "أسود")).concat(BTN("cr", '<i class="d" style="background:#B00020"></i>', "أحمر")).concat(BTN("cl", '<i class="d" style="background:#1D4ED8"></i>', "أزرق")).concat(BTN("cg", '<i class="d" style="background:#047857"></i>', "أخضر"), '</div>\n<div class="g al">').concat(BTN("aright", "⇥", "محاذاة لليمين")).concat(BTN("acenter", "≡", "توسيط")).concat(BTN("aleft", "⇤", "محاذاة لليسار"), '</div>\n<div class="g sc"><select data-sc aria-label="نطاق التنسيق"><option value="c">الخانة</option><option value="r">الصف كله</option><option value="k">العمود كله</option></select></div>\n<div class="g">').concat(BTN("x", "مسح التنسيق", "مسح التنسيق"), "</div>");
+    bar.addEventListener("mousedown", (e) => {
+      if (!e.target.closest("select")) e.preventDefault();
+    });
+    bar.addEventListener("touchstart", (e) => {
+      if (!e.target.closest("select")) {
+        const b = e.target.closest("button");
+        if (b) {
+          e.preventDefault();
+          act(b.dataset.o);
+        }
+      }
+    }, { passive: false });
+    bar.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (b) act(b.dataset.o);
+    });
+    bar.querySelector("[data-sc]").addEventListener("change", (e) => {
+      SCOPE = e.target.value;
+      if (LASTS && LASTS.isConnected) {
+        try {
+          LASTS.focus();
+        } catch (x) {
+        }
+      }
+    });
+    D.documentElement.appendChild(bar);
+  }
+  function show(ctx) {
+    if (!bar) mk();
+    CUR = ctx;
+    if (ctx.t == "s") LASTS = ctx.f;
+    bar.dataset.t = ctx.t;
+    bar.hidden = false;
+    D.documentElement.classList.add("fmt287on");
+  }
+  function hide() {
+    if (bar) bar.hidden = true;
+    CUR = null;
+    D.documentElement.classList.remove("fmt287on");
+  }
+  function act(o) {
+    let ctx = CUR;
+    const sel = D.getSelection();
+    if (sel && sel.rangeCount) {
+      const c2 = ctxOf(sel.anchorNode);
+      if (c2) ctx = c2;
+    }
+    if (!ctx || !ctx.f.isConnected) {
+      if (LASTS && LASTS.isConnected && bar && bar.dataset.t == "s") ctx = { t: "s", f: LASTS };
+      else return;
+    }
+    if (ctx.t == "lx") return T("التنسيق غير متاح في هذه الخانة — جرّب الموضوع أو نص الكتاب", "err");
+    const op = o == "w" ? { w: 1 } : o == "i" ? { i: 1 } : o == "u" ? { u: 1 } : o == "s+" ? { s: 1 } : o == "s-" ? { s: -1 } : o[0] == "c" ? { c: o[1] } : o[0] == "a" ? { al: o.slice(1) } : o == "x" ? { clear: 1 } : null;
+    if (!op) return;
+    try {
+      if (ctx.t == "s") {
+        if (op.i || op.u) return T("الجداول تدعم: العريض، الحجم، الأحمر، المحاذاة", "err");
+        if (op.c && !/[rk]/.test(op.c)) return T("لون الخانات في الجداول: أحمر أو أسود", "err");
+        if (op.al == "left") op.al = "center";
+        applyS(ctx.f, op);
+        return;
+      }
+      if (op.al) {
+        if (ctx.t != "f") return;
+        alignF(ctx.f, op.al);
+        saveF(ctx.f);
+        return;
+      }
+      if (op.clear && ctx.t == "f") {
+        const a = ctx.f.querySelector(":scope > span.fxa");
+        if (a && ctx.f.children.length == 1) a.replaceWith(...a.childNodes);
+      }
+      if (!applyText(ctx, op)) return;
+      if (ctx.t == "l") saveL(ctx.f);
+      else saveF(ctx.f);
+    } catch (e) {
+      console.error("v287", e);
+      T("تعذّر تطبيق التنسيق", "err");
+    }
+  }
+  let hT = 0;
+  const chk = () => {
+    clearTimeout(hT);
+    const a = D.activeElement, sel = D.getSelection();
+    let ctx = a ? ctxOf(a) : null;
+    if (!ctx && sel && sel.rangeCount) ctx = ctxOf(sel.anchorNode);
+    if (ctx && ctx.t != "lx") return show(ctx);
+    if (a && bar && bar.contains(a)) return;
+    hT = setTimeout(() => {
+      const a2 = D.activeElement;
+      if (bar && a2 && bar.contains(a2)) return;
+      const c3 = a2 ? ctxOf(a2) : null;
+      if (!c3 || c3.t == "lx") hide();
+    }, 250);
+  };
+  D.addEventListener("focusin", chk);
+  D.addEventListener("focusout", () => setTimeout(chk, 0));
+  D.addEventListener("selectionchange", () => {
+    const s = D.getSelection();
+    if (s && s.rangeCount && ctxOf(s.anchorNode)) chk();
+  });
+  D.addEventListener("click", (e) => {
+    if (bar && !bar.hidden && !bar.contains(e.target) && !ctxOf(e.target)) setTimeout(chk, 0);
+  }, true);
+  const st = D.createElement("style");
+  st.id = "css287";
+  st.textContent = '#fmt287{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:2147483600;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:calc(100vw - 16px);box-sizing:border-box;background:#0c362f;color:#fff;padding:6px 8px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.35);font:14px/1.2 inherit}\n#fmt287[hidden]{display:none}\n#fmt287 .g{display:flex;gap:3px;align-items:center;padding-left:6px;border-left:1px solid rgba(255,255,255,.2)}\n#fmt287 .g:last-child{border-left:0;padding-left:0}\n#fmt287 button{min-width:36px;height:36px;border:0;border-radius:9px;background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:15px;cursor:pointer;padding:0 8px;display:inline-flex;align-items:center;justify-content:center}\n#fmt287 button:hover,#fmt287 button:focus-visible{background:rgba(255,255,255,.24);outline:0}\n#fmt287 button:active{background:#c9a646;color:#0c362f}\n#fmt287 .d{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid #fff}\n#fmt287 select{height:36px;border-radius:9px;border:0;padding:0 6px;font:inherit;background:#fff;color:#0c362f}\n#fmt287:not([data-t="f"]):not([data-t="s"]) .al{display:none}\n#fmt287:not([data-t="s"]) .sc{display:none}\n#fmt287[data-t="s"] [data-o="i"],#fmt287[data-t="s"] [data-o="u"],#fmt287[data-t="s"] [data-o="cl"],#fmt287[data-t="s"] [data-o="cg"],#fmt287[data-t="s"] [data-o="aleft"]{display:none}\n@media (max-width:700px){#fmt287{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;bottom:calc(74px + env(safe-area-inset-bottom,0px));width:calc(100vw - 16px);-webkit-overflow-scrolling:touch;scrollbar-width:none}#fmt287::-webkit-scrollbar{display:none}#fmt287 .g{flex:0 0 auto}}\n.bb70{display:none!important}\n@media print{#fmt287{display:none!important}}';
+  (D.head || D.documentElement).appendChild(st);
+  let n = 0;
+  const hook = () => {
+    const a = wrapLH(), b = wrapCe(), c = wrapV();
+    return a && b && c;
+  };
+  if (!hook()) {
+    const t = setInterval(() => {
+      if (hook() || ++n > 120) clearInterval(t);
+    }, 500);
   }
 })();
 </script>
