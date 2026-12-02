@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v289-12021335";
+<script>window.APP_VER = "2k7v289b-12021400";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -39241,7 +39241,23 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       if (W.keep264) W.keep264();
     } catch (e) {
     }
-    setTimeout(() => location.reload(), 120);
+    let w = 120;
+    try {
+      const a = D.activeElement;
+      if (a && (a.isContentEditable || /^(INPUT|TEXTAREA)$/.test(a.tagName))) {
+        a.blur();
+        w = 1500;
+      }
+    } catch (e) {
+    }
+    try {
+      if (W.kr289Flush) {
+        W.kr289Flush();
+        w = Math.max(w, 1500);
+      }
+    } catch (e) {
+    }
+    setTimeout(() => location.reload(), w);
   };
   let bar = null;
   const showBar = () => {
@@ -39282,7 +39298,8 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       return;
     }
     if (D.hidden) return reloadFor();
-    if (!busyUI() && (Date.now() - T0 < 45e3 || FORCE && Date.now() - lastAct > 5e3 || Date.now() - lastAct > 12e4)) return reloadFor();
+    const edv = typeof cur != "undefined" && /^(i|fx_|l|lt|lw|q|g|ar238|td|pedit)/.test(String(cur || ""));
+    if (!busyUI() && !edv && (Date.now() - T0 < 45e3 || FORCE && Date.now() - lastAct > 5e3 || Date.now() - lastAct > 12e4)) return reloadFor();
     showBar();
     waitT = setTimeout(tryReload, FORCE ? 3e3 : 15e3);
   };
@@ -45183,20 +45200,59 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     });
   }
   const doc = () => on(() => fxDoc(ID), {}) || {};
-  let OV = null, ADD = null, SVT = 0;
+  let OV = null, ADD = null, SVT = 0, OV0 = {}, OVAT = "";
+  const cp = (o) => __spreadValues({}, o || {});
+  function ovLoad() {
+    const d = doc();
+    OV = cp(d.ov);
+    OV0 = cp(d.ov);
+    ADD = (d.add || []).map((x) => __spreadValues({}, x));
+    OVAT = String(d.at || "");
+  }
   function st() {
-    if (!OV) {
+    if (!OV) ovLoad();
+    else if (!SVT) {
       const d = doc();
-      OV = __spreadValues({}, d.ov || {});
-      ADD = (d.add || []).map((x) => __spreadValues({}, x));
+      if (String(d.at || "") > OVAT) ovLoad();
     }
   }
   function save(now) {
     clearTimeout(SVT);
-    const go = () => on(() => fxSave(ID, { ov: __spreadValues({}, OV), add: ADD.map((x) => __spreadValues({}, x)) }));
+    const go = () => {
+      SVT = 0;
+      on(() => {
+        const d = doc(), base = cp(d.ov), ks = /* @__PURE__ */ new Set([...Object.keys(OV), ...Object.keys(OV0)]);
+        ks.forEach((k) => {
+          const a = Object.prototype.hasOwnProperty.call(OV, k), b = Object.prototype.hasOwnProperty.call(OV0, k);
+          if (a && (!b || OV0[k] !== OV[k])) base[k] = OV[k];
+          else if (!a && b) delete base[k];
+        });
+        fxSave(ID, { ov: base, add: ADD.map((x) => __spreadValues({}, x)) });
+        OV = cp(base);
+        OV0 = cp(base);
+        OVAT = String(doc().at || "");
+      });
+    };
     if (now) go();
     else SVT = setTimeout(go, 500);
   }
+  W.kr289Flush = () => {
+    try {
+      const a = D0.activeElement;
+      if (a && a.closest && a.closest("#krv")) a.blur();
+    } catch (e) {
+    }
+    if (SVT) save(1);
+  };
+  setInterval(() => on(() => {
+    if (!OV || SVT || typeof cur == "undefined" || cur != "i") return;
+    const d = doc();
+    if (String(d.at || "") <= OVAT) return;
+    const a = D0.activeElement;
+    if (a && a.closest && a.closest("#krv")) return;
+    ovLoad();
+    refreshVals();
+  }), 2500);
   const nrm = (s) => String(s || "").replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[گک]/g, "ك").replace(/ـ/g, "").replace(/\s+/g, " ").trim();
   const GK = (s) => {
     const g = nrm(on(() => grp(s), "") || s || "");
@@ -46133,9 +46189,9 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     on(() => localStorage.setItem("kr239z", String(Z)));
     const b = D0.querySelector(".kr-zm b");
     if (b) b.textContent = AD(Math.round(Z * 100)) + "٪";
-    const cp = curPage();
+    const cp2 = curPage();
     layout();
-    W.kr239Go(cp, 1);
+    W.kr239Go(cp2, 1);
   };
   W.kr239Go = (i, inst) => {
     const w = D0.getElementById("krp" + i);
@@ -46205,19 +46261,6 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   css.id = "css239";
   css.textContent = "\n.krv{overflow-x:auto;overflow-y:visible;padding:2px 0 70px;-webkit-overflow-scrolling:touch}\n.krw{position:relative;margin:0 auto 14px;direction:ltr}\n.krp{position:absolute;left:0;top:0;width:842px;height:595px;transform-origin:0 0;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18),0 6px 18px rgba(15,74,60,.08);border-radius:2px;overflow:hidden;user-select:none;-webkit-user-select:none}\n.krbg{position:absolute;left:0;top:0;width:842px;height:595px;pointer-events:none;image-rendering:auto}\n.krn{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:12px;color:var(--muted,#667);direction:rtl}\n.kf{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;font-family:".concat(FF, ";font-weight:700;color:#000;line-height:1;white-space:nowrap;overflow:hidden;direction:rtl;cursor:text;outline:none;border-radius:1px;user-select:text;-webkit-user-select:text;caret-color:#0f4a3c;box-sizing:border-box;padding:0 1px}\n.kf.ltr{direction:ltr}\n.kf:hover{background:rgba(31,107,88,.08)}\n.kf:focus{background:rgba(31,107,88,.13);box-shadow:inset 0 0 0 1.2px #1f6b58}\n.kf.ov{background:rgba(255,214,0,.22)}\n.kf.ov:focus{background:rgba(255,214,0,.3)}\n.kx{cursor:pointer}\n.kx svg{width:84%;height:84%;max-width:15px;max-height:15px}\n.kad{position:absolute;display:flex;align-items:flex-start;gap:1px;font-family:").concat(FF, ";font-weight:700;color:#000;direction:rtl;z-index:2}\n.kat{display:inline-block;min-width:24px;min-height:1.2em;padding:1px 2px;outline:1px dashed rgba(31,107,88,.55);white-space:pre-wrap;user-select:text;-webkit-user-select:text;line-height:1.25}\n.kad .kmv,.kad .kdel{opacity:0;border:0;background:#1f6b58;color:#fff;font-size:9px;line-height:1;width:13px;height:13px;border-radius:3px;padding:0;cursor:pointer;touch-action:none}\n.kad .kdel{background:#b42318}\n.kad:hover .kmv,.kad:hover .kdel,.kad:focus-within .kmv,.kad:focus-within .kdel{opacity:1}\n.kr-nav{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin}\n.kr-nav button{flex:0 0 auto;display:grid;justify-items:center;gap:1px;border:1px solid var(--line,#dde);background:var(--surface,#fff);border-radius:10px;padding:5px 9px;font:inherit;font-weight:700;cursor:pointer;color:inherit}\n.kr-nav button small{font-weight:500;font-size:11px;color:var(--muted,#667);white-space:nowrap}\n.kr-nav button:hover{border-color:#1f6b58}\n.kr-zm{display:inline-flex;align-items:center;gap:4px}\n.kr-zm b{min-width:46px;text-align:center}\n.kr-h{margin:2px 0 8px}\n.kr-n ul{margin:6px 0 0;padding-inline-start:20px}\n.kr-bar{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;background:var(--surface,#fff);border:1px solid var(--line,#dde);border-radius:14px;padding:6px 10px;box-shadow:0 6px 24px rgba(0,0,0,.16)}\n.kr-bar[hidden]{display:none}\n@media (max-width:900px){.kr-bar{bottom:calc(78px + env(safe-area-inset-bottom));z-index:120}}\n.kr-bar #krbk{font-size:12px;color:var(--muted,#667)}\n.kr-bar *{white-space:nowrap}\n.kr-pk{display:grid;gap:10px;margin:8px 0 12px}\n.kr-pk label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n");
   (D0.head || D0.documentElement).appendChild(css);
-  on(() => {
-    let n = 0;
-    const go = () => on(() => {
-      if (MAP || n++ > 20) return;
-      const app = D0.getElementById("app");
-      if (!navigator.onLine || !app || app.hidden) {
-        setTimeout(go, 3e4);
-        return;
-      }
-      load().catch(() => setTimeout(go, 6e4));
-    });
-    W.addEventListener("load", () => setTimeout(go, 25e3));
-  });
 })();
 </script>
 <script id="v240">(function() {
