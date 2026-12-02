@@ -37,7 +37,11 @@
   const reloadNow = () => {
     if (W.__rl214) return; W.__rl214 = 1;
     try { if (W.keep264) W.keep264(); } catch (e) { }                 /* v264: يحفظ مكان المستخدم (القسم، التبويب، الاختيارات، التمرير) */
-    setTimeout(() => location.reload(), 120);
+    /* v289: قبل إعادة التحميل — الخانة المفتوحة تنحفظ (الكراس الإحصائي، الاستمارات، الكتب) وننتظر الحفظ يدخل طابور الإرسال */
+    let w = 120;
+    try { const a = D.activeElement; if (a && (a.isContentEditable || /^(INPUT|TEXTAREA)$/.test(a.tagName))) { a.blur(); w = 1500; } } catch (e) { }
+    try { if (W.kr289Flush) { W.kr289Flush(); w = Math.max(w, 1500); } } catch (e) { }
+    setTimeout(() => location.reload(), w);
   };
   /* v264 (بلاغ المستخدم: «الصفحة كل شوية تحمل وترجع للبداية»): ما نعيد تحميل صفحة ظاهرة تحت إيد المستخدم.
      الصفحة مخفية (طلع منها/سدّ التطبيق) ← التحديث فوراً؛ ظاهرة ← شريط صغير «تحديث جديد جاهز» بزر «تحديث الآن»،
@@ -65,7 +69,10 @@
     if (!ready) return;
     if (tries() >= 2) { showBar(); return; }
     if (D.hidden) return reloadFor();
-    if (!busyUI() && (Date.now() - T0 < 45000 || (FORCE && Date.now() - lastAct > 5000) || Date.now() - lastAct > 120000)) return reloadFor();
+    /* v289 (بلاغ المستخدم: «جنت أعدّل بالكراس الإحصائي واتحدثت الصفحة وراح التعديل»): أقسام التعديل الطويل
+       (الكراس الإحصائي، الاستمارات، الكتب، القيد العام، الدرجات) ما تنعاد وهي ظاهرة أبداً — الشريط بس، والتحديث لما يطلع منها أو يضغط «تحديث الآن». */
+    const edv = typeof cur != "undefined" && /^(i|fx_|l|lt|lw|q|g|ar238|td|pedit)/.test(String(cur || ""));
+    if (!busyUI() && !edv && (Date.now() - T0 < 45000 || (FORCE && Date.now() - lastAct > 5000) || Date.now() - lastAct > 120000)) return reloadFor();
     showBar();
     waitT = setTimeout(tryReload, FORCE ? 3000 : 15000);
   };

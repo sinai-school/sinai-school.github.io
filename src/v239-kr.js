@@ -50,13 +50,30 @@
 
   /* ---------------- البيانات المحفوظة ---------------- */
   const doc = () => on(() => fxDoc(ID), {}) || {};
-  let OV = null, ADD = null, SVT = 0;
-  function st() { if (!OV) { const d = doc(); OV = { ...(d.ov || {}) }; ADD = (d.add || []).map(x => ({ ...x })); } }
+  let OV = null, ADD = null, SVT = 0, OV0 = {}, OVAT = "";
+  /* v289: التعديلات ما تضيع — (١) إذا وصلت نسخة أحدث من الخادم (أو وصلت بعد ما انفتح الكراس فارغاً بعد إعادة التحميل)
+     تنقرأ من جديد؛ (٢) الحفظ يطبّق بس اللي تغيّر بهذا الجهاز فوق آخر نسخة محفوظة، فما ينمسح شي انكتب قبل. */
+  const cp = o => ({ ...(o || {}) });
+  function ovLoad() { const d = doc(); OV = cp(d.ov); OV0 = cp(d.ov); ADD = (d.add || []).map(x => ({ ...x })); OVAT = String(d.at || ""); }
+  function st() { if (!OV) ovLoad(); else if (!SVT) { const d = doc(); if (String(d.at || "") > OVAT) ovLoad(); } }
   function save(now) {
     clearTimeout(SVT);
-    const go = () => on(() => fxSave(ID, { ov: { ...OV }, add: ADD.map(x => ({ ...x })) }));
+    const go = () => { SVT = 0; on(() => {
+      const d = doc(), base = cp(d.ov), ks = new Set([...Object.keys(OV), ...Object.keys(OV0)]);
+      ks.forEach(k => { const a = Object.prototype.hasOwnProperty.call(OV, k), b = Object.prototype.hasOwnProperty.call(OV0, k);
+        if (a && (!b || OV0[k] !== OV[k])) base[k] = OV[k]; else if (!a && b) delete base[k]; });
+      fxSave(ID, { ov: base, add: ADD.map(x => ({ ...x })) });
+      OV = cp(base); OV0 = cp(base); OVAT = String(doc().at || "");
+    }); };
     if (now) go(); else SVT = setTimeout(go, 500);
   }
+  W.kr289Flush = () => { try { const a = D0.activeElement; if (a && a.closest && a.closest("#krv")) a.blur(); } catch (e) { } if (SVT) save(1); };
+  setInterval(() => on(() => {
+    if (!OV || SVT || typeof cur == "undefined" || cur != "i") return;
+    const d = doc(); if (String(d.at || "") <= OVAT) return;
+    const a = D0.activeElement; if (a && a.closest && a.closest("#krv")) return;
+    ovLoad(); refreshVals();
+  }), 2500);
 
   /* ---------------- الحساب من النظام ---------------- */
   const nrm = s => String(s || "").replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[گک]/g, "ك").replace(/ـ/g, "").replace(/\s+/g, " ").trim();
