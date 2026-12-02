@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v289b-12021400";
+<script>window.APP_VER = "2k7v290-12021445";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -22658,9 +22658,22 @@ const FSD = {
     FSD._ti.set(f, i);
     return i;
   },
+  /* v290: كاش داخل نفس التشغيل المتزامن — كان sameName يُستدعى آلاف المرات بكل خلية (طباعة جدول المديرية تعلّك المتصفح) */
+  _sT: null,
   staffOfT(ti) {
     const n = T[ti];
-    return n ? FSD.staff().find((f) => sameName(f.name, n)) || null : null;
+    if (!n) return null;
+    let C2 = FSD._sT;
+    if (!C2) {
+      C2 = FSD._sT = /* @__PURE__ */ new Map();
+      Promise.resolve().then(() => {
+        FSD._sT = null;
+      });
+    }
+    if (C2.has(n)) return C2.get(n);
+    const r = FSD.staff().find((f) => sameName(f.name, n)) || null;
+    C2.set(n, r);
+    return r;
   },
   /* المواد والشعب لكل مدرس من الجدول */
   units(f) {
