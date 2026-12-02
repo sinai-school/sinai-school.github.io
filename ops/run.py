@@ -723,6 +723,24 @@ if REQ.get('hist278'):
     box = {'ek': base64.b64encode(pub.encrypt(k, oaep)).decode(), 'iv': base64.b64encode(iv).decode(), 'ct': base64.b64encode(AESGCM(k).encrypt(iv, raw, None)).decode()}
     os.makedirs(OUT, exist_ok=True); json.dump(box, open(os.path.join(OUT, 'dump.json'), 'w'))
     log['hist278'] = {'docs': len(H['docs']), 'bk': len(H['bk']), 'bytes': len(raw)}
+# v289: {"kr289":1} الكراس الإحصائي: النسخة الحالية forms/kr239 + بياناتها (at/rev/ds) + آخر النسخ الاحتياطية bk إذا بيها forms/kr239 — مشفّر بـ me.pub
+if REQ.get('kr289'):
+    H = {}
+    H['meta'] = q("select * from docs where p='forms/kr239'")
+    H['cur'] = ''.join(r['d'] for r in q("select d from chunks where id='d_forms/kr239' order by i"))
+    H['ds'] = q("select k,v from kv where k like 'ds_forms/kr239%'")
+    H['bkp'] = {m['p']: ''.join(r['d'] for r in q("select d from chunks where id='d_" + m['p'].replace("'", "''") + "' order by i")) for m in q("select p from docs where p like '%kr239%' and p<>'forms/kr239'")}
+    H['bk'] = q("select id,name,at,size from bk order by at desc limit 6")
+    H['bkd'] = {}
+    for b in H['bk']:
+        d = ''.join(r['d'] for r in q("select d from chunks where id='bk_" + b['id'].replace("'", "''") + "' order by i"))
+        i = d.find('kr239')
+        H['bkd'][b['id']] = {'len': len(d), 'pos': i, 'raw': d if i >= 0 and len(d) < 30_000_000 else ''}
+    raw = gzip.compress(json.dumps(H, ensure_ascii=False).encode())
+    pub = serialization.load_pem_public_key(open('ops/me.pub', 'rb').read())
+    k = AESGCM.generate_key(256); iv = os.urandom(12)
+    os.makedirs(OUT, exist_ok=True); json.dump({'ek': base64.b64encode(pub.encrypt(k, oaep)).decode(), 'iv': base64.b64encode(iv).decode(), 'ct': base64.b64encode(AESGCM(k).encrypt(iv, raw, None)).decode()}, open(os.path.join(OUT, 'dump.json'), 'w'))
+    log['kr289'] = {'meta': H['meta'], 'curlen': len(H['cur']), 'ds': H['ds'], 'bkp': list(H['bkp']), 'bk': [(b['id'], b['at'], b['size'], H['bkd'][b['id']]['pos']) for b in H['bk']]}
 # v281e: {"latt281":"2026-11-26"} — غياب الدروس يوم الخميس انحفظ برقم حصة زائد واحد (خلل v258: مجموع الحصص بدل ٧ لكل يوم).
 # يصحّح رقم الحصة ومعرّفات السجلات وتبليغات الطلاب لذلك اليوم فقط، بالترتيب من الأصغر حتى ما يتعارض.
 if REQ.get('latt281'):
