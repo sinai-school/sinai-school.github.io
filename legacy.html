@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v288-12020027";
+<script>window.APP_VER = "2k7v289-12021335";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -29711,7 +29711,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     });
     return L.length ? L : secs;
   }
-  const OR246 = /انكليز|إنكليز|انجليز|إنجليز/;
+  const OR246 = /انكليز|إنكليز|انجليز|إنجليز|كرد/;
   const AR247 = /عربي|عربية/;
   const xb247 = (x) => {
     if (!/^b\|/.test(String(x || ""))) return null;
@@ -29752,7 +29752,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     }
     if (v && +v >= 50 && +v <= 100) return +v;
     const st2 = new Set(((PS.b && PS.b.private || {}).studs2 || []).filter((x) => x[2] == G.sec).map((x) => x[0])), r = (G.rows || []).find((r2) => r2.label == G.lbl && r2.subj == G.sj && st2.has(r2.skey) && xp246(r2.x));
-    return r ? xp246(r.x).X : 100;
+    return r ? xp246(r.x).X : /كرد/.test(G.sj || "") ? 70 : 100;
   }
   W.v246Ox = (v) => {
     try {
