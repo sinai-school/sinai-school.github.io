@@ -9,7 +9,7 @@
   function fixPC() { try { if (typeof PC != "undefined" && PC && !PC.api) PC.api = API0; } catch (e) { } }
   fixPC(); setInterval(fixPC, 3000);
 
-  var TPL = ["f_books", "f_exa7g", "f_exs7g", "f_info", "f_med", "f_mrk9", "f_muh", "f_pr12", "f_prf", "f_prm", "f_reg", "j_malak", "j_qw", "n_dir", "o_dir", "r_att", "r_ctl", "r_eval", "r_grd", "r_hr", "r_info", "r_ord"];
+  var TPL = ["f_books", "f_exa7g", "f_exs7g", "f_info", "f_med", "f_mrk9", "f_muh", "f_pr12", "f_prf", "f_prm", "f_reg", "j_malak", "j_qw", "n_dir", "o_dir", "r_att", "r_ctl", "r_eval", "r_grd", "r_hr", "r_info"];
   /* الحفظ القديم للقوالب ما چان يشتغل (مفتاح «dxt:» مرفوض بذاكرة المتصفح) — هسه المفتاح رابط عادي */
   var DXC = "sinai-dx", dxKey = function (id, v) { return location.origin + "/__dxt/" + id + "?v=" + encodeURIComponent(v); };
   function dxOld(id) {
