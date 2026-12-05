@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v291-12050215";
+<script>window.APP_VER = "2k7v291b-12052300";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -23556,18 +23556,6 @@ FXR.r_ctl = {
     DXF.rep(host, /فراس حسن كاظم/g, FSD.prinName());
   }
 };
-FXR.r_ord = {
-  wp: 40,
-  t: "سجل الأوامر المدرسية",
-  src: "r_ord",
-  g: "rec",
-  d: "فهرست الأوامر وصفحات الأوامر طبق الأصل — تُكتب الأوامر يدوياً وتُحفظ",
-  fill(host) {
-    DXF.tables(host).slice(0, 2).forEach((t) => [...t.rows].slice(1).forEach((tr) => [...tr.cells].forEach((td, i) => DXF.put(td, ""))));
-    fxScrub(host);
-    DXF.rep(host, /فراس حسن كاظم/g, FSD.prinName());
-  }
-};
 FXR.r_hr = {
   wp: 10,
   t: "سجل حقوق الإنسان",
@@ -25059,7 +25047,7 @@ function fxView(id, icon) {
 function fxHubs() {
   const K = (id) => FXR[id] ? fxView(id) : null;
   const forms = ["f_reg", "f_info", "f_med", "f_muh", "f_mrk9", "f_books", "f_pr12", "f_prf", "f_prm"].map(K).filter(Boolean);
-  const recs = ["r_info", "r_ctl", "r_ord", "r_hr", "r_grd", "r_att", "r_eval"].map(K).filter(Boolean);
+  const recs = ["r_info", "r_ctl", "r_hr", "r_grd", "r_att", "r_eval"].map(K).filter(Boolean);
   const jard = ["j_malak", "j_qw"].map(K).filter(Boolean);
   ["n_dir", "o_dir"].map(K);
   const H = (id) => HUBS.find((h) => h[0] == id);
@@ -36092,8 +36080,8 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         "grc",
         "سجلات المدرسة",
         "rec",
-        "سجل معلومات المدرسة، الأوامر المدرسية، حقوق الإنسان",
-        ["fx:r_info", "fx:r_ord", "fx:r_hr"]
+        "سجل معلومات المدرسة، حقوق الإنسان",
+        ["fx:r_info", "fx:r_hr"]
       ],
       [
         "gy",
@@ -38686,7 +38674,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   }
   fixPC();
   setInterval(fixPC, 3e3);
-  var TPL = ["f_books", "f_exa7g", "f_exs7g", "f_info", "f_med", "f_mrk9", "f_muh", "f_pr12", "f_prf", "f_prm", "f_reg", "j_malak", "j_qw", "n_dir", "o_dir", "r_att", "r_ctl", "r_eval", "r_grd", "r_hr", "r_info", "r_ord"];
+  var TPL = ["f_books", "f_exa7g", "f_exs7g", "f_info", "f_med", "f_mrk9", "f_muh", "f_pr12", "f_prf", "f_prm", "f_reg", "j_malak", "j_qw", "n_dir", "o_dir", "r_att", "r_ctl", "r_eval", "r_grd", "r_hr", "r_info"];
   var DXC = "sinai-dx", dxKey = function(id, v) {
     return location.origin + "/__dxt/" + id + "?v=" + encodeURIComponent(v);
   };
@@ -39625,7 +39613,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     ["grc", "السجلات", "rec", "كل السجلات بمكان واحد: الطلبة والدرجات، الملاك، المدرسة", [
       ["سجلات الطلبة والدرجات", ["sw", "fx:r_grd", "fx:r_ctl"]],
       ["سجلات الملاك", ["att207"]],
-      ["سجلات المدرسة", ["i", "fx:r_info", "fx:r_ord", "fx:r_hr"]]
+      ["سجلات المدرسة", ["i", "fx:r_info", "fx:r_hr"]]
     ]],
     ["gy", "البوابة والإعدادات", "globe", "الشعب والمواد، البوابة وحساباتها، التطبيق، الصلاحيات، النسخ الاحتياطي", [["", ["c", "w", "pp", "app", "pr", "b"]]]]
   ];
