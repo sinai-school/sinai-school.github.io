@@ -354,6 +354,7 @@ ${ps.off ? '<div class="banner warn">الإنترنت ضعيف — أكمل ال
     const info = r => FIL == "part" ? "ينقصه: " + missTxt(r) : FIL == "ed" ? "غيّر: " + r.ch.map(k => LB[k] || k).join("، ") : FIL == "full" && r.at ? "أكمل " + fmt(r.at) : "";
     return `<div class="d277">${ctl}
 <div class="box s277"><div class="big277"><b>${AD(o.fullN)}</b> أكملوا من أصل <b>${AD(o.n)}</b> حساباً</div><div class="pb277"><span style="width:${pc}%"></span></div></div>
+<div class="tools" style="margin:0 0 10px"><button class="btn" onclick="rv277pAll()">🖨 طباعة كل من لم يكمل معلوماته (ورقة لكل شعبة)</button></div>
 <div class="k277">${["full", "part", "none"].map(k => `<button class="${FIL == k ? "on" : ""}" onclick="rv277f('${k}')"><i>${GRP[k][0]}</i><b>${AD(cnt(k))}</b><span>${GRP[k][1]}</span></button>`).join("")}</div>
 <div class="box"><div class="h277"><h3>${GRP[FIL][0]} ${GRP[FIL][1]} (${AD(L.length)})</h3><button class="btn ghost sm" onclick="rv277p()">طباعة</button></div>
 <p class="hint" style="margin:0 0 8px">${GRP[FIL][3]}</p>
@@ -394,6 +395,20 @@ ${o.unreg ? `<div class="sub" style="margin:0 2px">${AD(o.unreg)} طلاب غي�
     const rows = L.map((r, i) => [AD(i + 1), r.n, r.s].concat(col ? [FIL == "part" ? missTxt(r) : FIL == "ed" ? r.ch.map(k => LB[k] || k).join("، ") : (r.at ? fmt(r.at) : "")] : []).map(v => ({ v })));
     const hd = ["ت", "الاسم", "الصف والشعبة"].concat(col ? [col] : []);
     try { const m = sheet137("مراجعة المعلومات — " + G[1], hd, rows, col ? [0.5, 2.6, 1.5, 3] : [0.5, 3, 1.6], col ? [6, 40, 24, 50] : [6, 45, 26], 0); if (typeof W.v202Exp == "function") await W.v202Exp("html", "مراجعة المعلومات", [m]); else await exportSheets("pdf", "مراجعة المعلومات", [m]); } catch (e) { console.error(e); T0("تعذّر تجهيز الطباعة", "err"); }
+  };
+
+  /* v294: طباعة كل من لم يكمل (بدأ وما أكمل + ما بدأ + غير المسجّل بالبوابة) — ورقة لكل شعبة حتى تنوزّع على الشعب */
+  W.rv277pAll = async () => {
+    const o = stats(), A = (typeof APID != "undefined" && APID) || { acc: [] };
+    const L = o.rows.filter(r => !r.full).map(r => ({ n: r.n, s: r.s, m: r.rv || r.cards.length ? missTxt(r) : "لم يبدأ بعد (المعلومات والصور كلها)" }));
+    (on(() => STA()) || []).forEach(x => { if (!(A.acc || []).some(a => a.kind == "s" && a.key == x.id)) L.push({ n: x.n, s: x.s || "", m: "لم يسجّل في البوابة بعد" }); });
+    if (!L.length) return T0("الجميع أكملوا معلوماتهم ✓");
+    const G = {}; L.forEach(r => (G[r.s] = G[r.s] || []).push(r));
+    const ks = Object.keys(G).sort((a, b) => secOrd(a) - secOrd(b));
+    try {
+      const sh = ks.map(k => { const R = G[k].sort((a, b) => String(a.n).localeCompare(String(b.n), "ar")); const m = sheet137("لم يكملوا معلوماتهم في البوابة — " + k + " (" + AD(R.length) + ")", ["ت", "الاسم", "الناقص"], R.map((r, i) => [AD(i + 1), r.n, r.m].map(v => ({ v }))), [0.5, 2.6, 3.6], [6, 42, 55], 0); m.sheet = String(k).slice(0, 28); return m; });
+      if (typeof W.v202Exp == "function") await W.v202Exp("html", "لم يكملوا معلوماتهم", sh); else await exportSheets("pdf", "لم يكملوا معلوماتهم", sh);
+    } catch (e) { console.error(e); T0("تعذّر تجهيز الطباعة", "err"); }
   };
 
   on(() => {
