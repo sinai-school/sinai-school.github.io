@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v294-12060845";
+<script>window.APP_VER = "2k7v294b-12060923";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -52293,6 +52293,46 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     } catch (e) {
     }
   }, 3e3);
+})();
+(function() {
+  "use strict";
+  const hook = () => {
+    if (typeof mExam != "function") return false;
+    if (mExam._v294) return true;
+    const prev = mExam;
+    const f = function() {
+      const m = prev.apply(this, arguments);
+      try {
+        const hr = m.hr || 1, yr = (t) => String(t || "").replace(/([0-9٠-٩]{4})\s*([-–\/])\s*([0-9٠-٩]{4})/g, (a, x, s, y) => x + " " + s + " " + y);
+        m.rows = m.rows.filter((r, i) => i < hr || r.slice(2).some((c) => c && String(c.v || "").trim()));
+        m.rows.forEach((r, i) => {
+          if (i >= hr) r.forEach((c) => {
+            if (c && /^#9e9e9e$/i.test(c.bg || "")) c.bg = "#DDDDDD";
+          });
+        });
+        m.title = yr(m.title);
+        if (m.brand && m.brand.center) {
+          (m.brand.center.lines || []).forEach((l) => {
+            l.t = yr(l.t);
+          });
+          m.brand.w = 0.12;
+          m.brand.keepW = 1;
+        }
+      } catch (e) {
+        console.warn("v294b", e);
+      }
+      return m;
+    };
+    f._v294 = 1;
+    mExam = f;
+    return true;
+  };
+  if (!hook()) {
+    let n = 0;
+    const t = setInterval(() => {
+      if (hook() || ++n > 40) clearInterval(t);
+    }, 250);
+  }
 })();
 </script>
 </body></html>
