@@ -30,3 +30,31 @@
   /* إذا سكربت ثاني لفّ render بعدين، نلفّه من جديد */
   setInterval(() => { try { if (typeof render == "function" && !render._v294) wrap(); } catch (e) { } }, 3000);
 })();
+
+/* v294b (2026-12-06، صورة المستخدم لطباعة جدول امتحانات الشهر الثاني: «نسق عدل»):
+   (١) العنوان چان يتكسّر بنص السنة («٢٠٢٦ -» وبالسطر الثاني «٢٠٢٧») — السنتين صارن كتلة وحدة ووسط الرأس أعرض.
+   (٢) يوم كامل بلا امتحانات (كل الصفوف فارغة) ما ينطبع سطر رمادي كامل.
+   (٣) الخانة الفارغة رمادي فاتح بدل الرمادي الغامق. */
+(function () {
+  "use strict";
+  const hook = () => {
+    if (typeof mExam != "function") return false;
+    if (mExam._v294) return true;
+    const prev = mExam;
+    const f = function () {
+      const m = prev.apply(this, arguments);
+      try {
+        const hr = m.hr || 1, yr = t => String(t || "").replace(/([0-9٠-٩]{4})\s*([-–\/])\s*([0-9٠-٩]{4})/g, (a, x, s, y) => x + " " + s + " " + y);
+        m.rows = m.rows.filter((r, i) => i < hr || r.slice(2).some(c => c && String(c.v || "").trim()));
+        m.rows.forEach((r, i) => { if (i >= hr) r.forEach(c => { if (c && /^#9e9e9e$/i.test(c.bg || "")) c.bg = "#DDDDDD"; }); });
+        m.title = yr(m.title);
+        if (m.brand && m.brand.center) { (m.brand.center.lines || []).forEach(l => { l.t = yr(l.t); }); m.brand.w = .12; m.brand.keepW = 1; }
+      } catch (e) { console.warn("v294b", e); }
+      return m;
+    };
+    f._v294 = 1;
+    mExam = f;
+    return true;
+  };
+  if (!hook()) { let n = 0; const t = setInterval(() => { if (hook() || ++n > 40) clearInterval(t); }, 250); }
+})();
