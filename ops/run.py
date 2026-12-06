@@ -499,6 +499,17 @@ if REQ.get('qset243'):
         if ch: out[p_] = {'d': json.dumps(d_, ensure_ascii=False), 'h0': r0['h']}
     log['qset243'] = lg
     if out: FSET.append({'step': 'put205', 'docs': out})
+# v292: {"stset292":{"<معرّف الطالب>":{"en":"…"}}} — تعديل حقول طالب بـ school/students (يقرا الحالي، put205 بـ h0)
+if REQ.get('stset292'):
+    want = dict(REQ['stset292']); lg = []
+    e_ = q("select h from docs where p='school/students'")
+    t_ = ''.join(r['d'] for r in q("select d from chunks where id='d_school/students' order by i"))
+    d_ = json.loads(t_)
+    for it in (d_.get('list') or []):
+        if it.get('id') in want:
+            lg.append({'id': it['id'], 'old': {k_: it.get(k_) for k_ in want[it['id']]}, 'new': want[it['id']]}); it.update(want[it['id']])
+    log['stset292'] = {'ok': lg, 'missing': [k for k in want if k not in [x['id'] for x in lg]]}
+    if lg: FSET.append({'step': 'put205', 'docs': {'school/students': {'d': json.dumps(d_, ensure_ascii=False), 'h0': e_[0]['h']}}})
 if REQ.get('only'): files = [f for f in files if os.path.basename(f) in REQ['only']]
 if files or FSET:
     kv = {r['k']: r['v'] for r in q("select k,v from kv where k in ('PK','SECRET')")}

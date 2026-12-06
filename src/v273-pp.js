@@ -97,7 +97,20 @@
     const s = m.querySelector(".pl273 .on"); if (s) try { s.scrollIntoView({ block: "nearest", inline: "center" }); } catch (e) { }
   }
   const _render = render;
-  W.render = render = function () { const r = _render.apply(this, arguments); try { if (cur === "pp" && W.GXOWN) tx(); } catch (e) { console.warn("v273", e); } return r; };
+  W.render = render = function () { const r = _render.apply(this, arguments); try { if (cur === "pp") tx(); } catch (e) { console.warn("v273", e); } return r; };
+  /* v292: أي رسم للقسم ما يمر بـ render (تحديث البيانات/زر «تحديث») چان يرجّع الشكل القديم بالتبويبات — نراقب #main ونرتّبه */
+  let busy292 = 0;
+  const mo292 = new MutationObserver(() => {
+    if (busy292) return;
+    try {
+      if (typeof cur === "undefined" || cur !== "pp") return;
+      const m = D.getElementById("main"); if (!m || m.querySelector(".w273,.b273")) return;
+      if (![...m.children].some(e => e.classList && e.classList.contains("daytabs") && e.querySelector("button[onclick*='APIT=']"))) return;
+      busy292 = 1; tx();
+    } catch (e) { } finally { busy292 = 0; }
+  });
+  const hook292 = () => { const m = D.getElementById("main"); if (m) mo292.observe(m, { childList: true }); else setTimeout(hook292, 500); };
+  hook292();
 
   const css = D.createElement("style"); css.id = "css273";
   css.textContent = `
