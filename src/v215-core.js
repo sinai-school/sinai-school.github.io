@@ -33,7 +33,7 @@
       ["سجلات الطلبة والدرجات", ["sw", "fx:r_grd", "fx:r_ctl"]],
       ["سجلات الملاك", ["att207"]],
       ["سجلات المدرسة", ["i", "fx:r_info", "fx:r_hr"]]]],
-    ["gy", "البوابة والإعدادات", "globe", "الشعب والمواد، البوابة وحساباتها، التطبيق، الصلاحيات، النسخ الاحتياطي", [["", ["c", "w", "pp", "app", "pr", "b"]]]]
+    ["gy", "البوابة والإعدادات", "globe", "الشعب والمواد، البوابة وحساباتها، التطبيق، الصلاحيات، النسخ الاحتياطي", [["", ["c", "w", "pp", "nt296", "app", "pr", "b"]]]]
   ];
   const DROP = new Set(["adv202", "tst206", "fx_r_att", "n"]);
   let SUBS = {};
@@ -60,10 +60,11 @@
       TITLE[h[0]] = h[1];
       V[h[0]] = () => {
         on(() => { CURX = null; });
-        const card = k => { const x = NAVI[k]; if (!x) return ""; return `<button type="button" class="hubc" title="${E((typeof HDESC != "undefined" && HDESC[k]) || "")}" onclick="view('${k}')"><span class="hubi">${I(x[2])}</span><b>${E(x[1])}</b><span>${E((typeof HDESC != "undefined" && HDESC[k]) || "")}</span></button>`; };
+        const okK = k => typeof DLG == "undefined" || !DLG || DLG.own || (DLG.secs || []).includes(k);
+        const card = k => { const x = NAVI[k]; if (!x || !okK(k)) return ""; return `<button type="button" class="hubc" title="${E((typeof HDESC != "undefined" && HDESC[k]) || "")}" onclick="view('${k}')"><span class="hubi">${I(x[2])}</span><b>${E(x[1])}</b><span>${E((typeof HDESC != "undefined" && HDESC[k]) || "")}</span></button>`; };
         const G = SUBS[h[0]] || [["", h[4]]];
         return `<div class="hubhd"><span class="hubi">${I(h[2])}</span><div><h2>${h[1]}</h2><p class="muted">${h[3]}</p></div></div>`
-          + G.map(([t, L]) => (t ? `<h3 class="hub215t">${E(t)} <small>${AD(L.length)}</small></h3>` : "") + `<div class="hubg">${L.map(card).join("")}</div>`).join("");
+          + G.map(([t, L0]) => [t, L0.filter(okK)]).filter(g => g[1].length).map(([t, L]) => (t ? `<h3 class="hub215t">${E(t)} <small>${AD(L.length)}</small></h3>` : "") + `<div class="hubg">${L.map(card).join("")}</div>`).join("");
       };
     });
     on(() => { if (typeof NAVG0 != "undefined" && Array.isArray(NAVG0)) { const home = NAVG0[0]; NAVG0.splice(0, NAVG0.length, home, ...HUBS.map(h => [h[1], h[4].map(k => NAVI[k]).filter(Boolean)])); } });

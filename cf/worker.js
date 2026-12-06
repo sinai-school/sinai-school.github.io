@@ -500,7 +500,8 @@ async function report202_(y, b) {
   if (await one('select id from reports where kind=? and key=? and text=? and date>? limit 1', y.kind, y.key, text, since)) return { ok: 1, dup: 1 };
   const F = await allFiles_(b);
   await run('insert into reports(id,kind,key,name,text,date,status,tgt,files,cid) values(?,?,?,?,?,?,?,?,?,?)', uid().slice(0, 10), y.kind, y.key, y.a.name, text, now(), 'new', tgt, F.out.length ? JSON.stringify(F.out) : '', ci || null);
-  try { await pushTo205_(tgt === 'adm' ? (x => x.kind === 'o') : (x => x.kind === 't' && 't:' + x.key === tgt), { t: 'بلاغ جديد من ' + (y.a.name || ''), b: text.replace(/\s+/g, ' ').slice(0, 200) }); } catch (e) { }
+  try { const NT = tgt === 'adm' ? await nt296Ids_() : null;
+    await pushTo205_(tgt === 'adm' ? (x => x.kind === 'o' || (x.kind === 'm' && NT.has(x.key))) : (x => x.kind === 't' && 't:' + x.key === tgt), { t: 'بلاغ جديد من ' + (y.a.name || ''), b: text.replace(/\s+/g, ' ').slice(0, 200) }); } catch (e) { }
   return { ok: 1, nf: F.n, ferr: F.err };
 }
 /* الرد على البلاغ بخطوة وحدة: يوصل للطالب كتبليغ + يبين تحت بلاغه + يتعلّم «تم» */
@@ -756,6 +757,7 @@ async function handle(b) {
     return bundle_(x, b);
   }
   if (a === 'stf') return stf_(b);
+  if (a === 'nt296i') return nt296i_(b);
   if (a === 'export') return export_();
   if (a === 'fget') return fget_(b);
   if (a === 'snap') return snapGet_(b);
@@ -1242,7 +1244,10 @@ async function rolesFromDoc_(d) {
   let L = null; try { L = JSON.parse(JSON.parse(d).json).list; } catch (x) { L = null; }
   if (!Array.isArray(L)) return 0;
   if (!L.some(x => x && x.own && x.on !== 0)) return -1; // ما نسمح المالك يقفل على نفسه
-  await dput_('__roles', JSON.stringify({ list: L }), '', 'o', ''); MEMO.roles = null; return 1;
+  let O = []; try { O = await droles_(); } catch (e) { }
+  await dput_('__roles', JSON.stringify({ list: L }), '', 'o', ''); MEMO.roles = null;
+  try { await grant296_(O, L); } catch (e) { }
+  return 1;
 }
 /* ---------- v222: الصلاحيات تنفرض بالخادم (قبل: بس بالصفحة — أي حساب صلاحيات چان يكدر يقرا ويعدّل كل الملفات) ----------
    كل نوع ملف يحتاج قسم واحد على الأقل من أقسام الحساب. المالك (own) كل شي. */
@@ -1313,6 +1318,7 @@ async function stf_(b) {
   if (tr.exp - Date.now() < 5 * 3600e3) await run('update toks set exp=? where k=?', Date.now() + 6 * 3600e3, String(b.tok));
   const rv = +(await kvGet('DREV')) || 0;
   if (op === 'ar238') return ar238_(b, a);
+  if (op === 'nt296') return nt296_(b, a);
   if (op === 'get') {
     if (a.own) await rolesDoc_();
     const since = +b.since || 0;
@@ -2557,4 +2563,65 @@ async function arHttp238_(req, u) {
   await aRun_('insert into arpg(bk,pg,v,rv,at,w,h,sz,nv,nt) values(?,?,?,?,?,?,?,?,?,?) on conflict(bk,pg) do update set v=excluded.v,rv=excluded.rv,at=excluded.at,w=excluded.w,h=excluded.h,sz=excluded.sz,nv=excluded.nv,nt=excluded.nt', bk, pg, id, rv, at, w, h, im.length, nv, nt);
   await arLog_('s:' + y.a.u, cur && cur.v ? 'replace' : 'add', bk, pg, id + (nt ? ' — ' + nt : ''));
   return jout({ ok: 1, id, rv, nv, st });
+}
+
+
+/* ===== v296: صلاحية «التبليغات والبلاغات» (قسم nt296) لحسابات الصلاحيات =====
+   الحساب اللي عنده القسم: يرسل تبليغ لكل المدرسين/كل الطلاب/الجميع، ويشوف بلاغات الطلاب والمدرسين للإدارة ويرد عليها،
+   ويوصله إشعار بكل بلاغ جديد (Web Push: psub kind 'm' key = معرّف الحساب، وتطبيق الأندرويد/الآيفون بالفحص الدوري nt296i).
+   وأي صلاحية تنضاف لحساب مربوط بمدرس/موظف (sid) يوصله تبليغ بالبوابة يشرحها (grant296_). */
+const NT296 = 'nt296';
+const nt296ok_ = a => !!a && (a.own || (!a.ro && (a.secs || []).includes(NT296)));
+async function nt296Ids_() { const S = new Set(); try { for (const x of await droles_()) if (x.on !== 0 && !x.own && (x.secs || []).includes(NT296)) S.add(x.id); } catch (e) { } return S; }
+const NTX296 = {
+  nt296: 'التبليغات والبلاغات: يمكنك إرسال تبليغ إلى كل المدرسين أو كل الطلاب أو الجميع، ومتابعة البلاغات التي يرسلها الطلاب والمدرسون إلى الإدارة والرد عليها، ويصلك إشعار عند وصول بلاغ جديد. تجده في النظام: البوابة والإعدادات ← التبليغات والبلاغات.'
+};
+async function grant296_(O, L) {
+  const M = new Map((O || []).map(x => [x.id, x]));
+  for (const r of L || []) {
+    if (!r || r.own || r.on === 0 || !r.sid) continue;
+    const o = M.get(r.id), had = new Set(o && o.on !== 0 ? (o.secs || []) : []);
+    const add = (r.secs || []).filter(k => !had.has(k)); if (!add.length) continue;
+    const T = r.secn && typeof r.secn === 'object' ? r.secn : {};
+    const L2 = add.map(k => '• ' + (NTX296[k] || (T[k] || k)));
+    const first = !o;
+    const body = (first ? 'أُنشئ لك حساب في نظام إدارة المدرسة (الرابط: sinai-school.github.io ← «الإدارة والموظفون») باسم المستخدم: ' + r.u + '\nوأُعطيت الصلاحيات الآتية:\n' : 'تم إعطاؤك صلاحيات إضافية في نظام إدارة المدرسة، وهي كالآتي:\n') + L2.join('\n') + (r.ro ? '\n(الحساب للاطلاع فقط من دون تعديل)' : '') + '\nتدخل بحسابك نفسه في نظام المدرسة.';
+    await noteAdd_({ id: 'gr' + uid().slice(0, 10), scope: 'one', target: 't:' + r.sid, from: 'إدارة المدرسة', title: first ? 'حساب جديد في نظام المدرسة' : 'تم إعطاؤك صلاحيات إضافية', body: body.slice(0, 3900), date: now(), cat: 'adm', files: '' });
+  }
+}
+async function nt296_(b, a) {
+  if (!nt296ok_(a)) return { err: 'role' };
+  const q = String(b.q || ''), from = a.own ? 'إدارة المدرسة' : 'إدارة المدرسة — ' + (a.name || '');
+  if (q === 'list') {
+    const R = await all("select id,kind,key,name,text,date,status,files,reply,rdate from reports where tgt='adm' and kind in ('s','t') order by date desc limit 400");
+    const N = await all("select id,scope,title,date from notes where frm=? order by date desc limit 60", from);
+    return { ok: 1, rep: R.map(r => ({ id: r.id, k: r.kind, n: r.name || '', t: r.text || '', d: r.date, st: r.status || 'new', f: fl_(r.files).map(z => ({ n: z.n, u: z.u || (z.id ? ORIGIN + '/f/' + z.id : '') })), r: r.reply || '', rd: r.rdate || '' })), sent: N };
+  }
+  if (q === 'send') {
+    const sc = String(b.scope || ''); if (!['all', 'allS', 'allT'].includes(sc)) return { err: 'scope' };
+    const title = String(b.title || '').trim().slice(0, 120), body = String(b.body || '').trim().slice(0, 8000);
+    if (!title && !body) return { err: 'text' };
+    const ci = cid_(b); if (ci && await noteHas_(ci)) return { ok: 1, dup: 1 };
+    if (await noteDup_(sc, '', title, body)) return { ok: 1, dup: 1 };
+    const F = await allFiles_({ files: (Array.isArray(b.files) ? b.files : []).slice(0, 5) });
+    await noteAdd_({ id: ci || uid().slice(0, 8), scope: sc, target: '', from, title: title || 'تبليغ', body, date: now(), cat: 'adm', files: F.out.length ? JSON.stringify(F.out) : '' });
+    return { ok: 1, nf: F.n, ferr: F.err };
+  }
+  if (q === 'reply' || q === 'status') {
+    const r = await one('select id,kind,tgt from reports where id=?', String(b.id || ''));
+    if (!r || r.tgt !== 'adm' || !/^[st]$/.test(r.kind)) return { err: 'nofile' };
+    if (q === 'status') { await run('update reports set status=? where id=?', b.st === 'new' ? 'new' : 'done', r.id); return { ok: 1 }; }
+    return repReply202_({ id: r.id, body: b.body, from, cid: b.cid, keep: 0 }, null);
+  }
+  if (q === 'psub') { await ens205_(); return psubPut205_('m', a.id, b.sub); }
+  return { err: 'op' };
+}
+/* الفحص الدوري بالتطبيق (PollWorker/iOS): {u,h} = نفس دخول النظام المحفوظ بالجهاز؛ يرجع البلاغات الجديدة كتبليغات */
+async function nt296i_(b) {
+  const u = String(b.u || '').trim().toLowerCase(); let a = null;
+  for (const x of await droles_()) if (x.u === u && x.on !== 0) a = x;
+  if (!a || !b.h || String(b.h) !== String(a.h)) return { err: 'auth' };
+  if (!nt296ok_(a)) return { err: 'role' };
+  const R = await all("select id,name,text,date from reports where tgt='adm' and kind in ('s','t') and status='new' order by date desc limit 20");
+  return { ok: 1, notes: R.map(r => ({ id: 'rp' + r.id, from: 'بلاغ جديد', title: r.name || 'بلاغ', body: String(r.text || '').replace(/\s+/g, ' ').slice(0, 200), date: r.date })) };
 }
