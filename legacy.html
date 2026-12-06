@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v293-12060407";
+<script>window.APP_VER = "2k7v294-12060845";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -49569,7 +49569,7 @@ var __spreadValues = (a, b) => {
     const groups = {};
     L.forEach((r) => (groups[r.s] = groups[r.s] || []).push(r));
     const info = (r) => FIL == "part" ? "ينقصه: " + missTxt(r) : FIL == "ed" ? "غيّر: " + r.ch.map((k) => LB[k] || k).join("، ") : FIL == "full" && r.at ? "أكمل " + fmt(r.at) : "";
-    return '<div class="d277">'.concat(ctl, '\n<div class="box s277"><div class="big277"><b>').concat(AD(o.fullN), "</b> أكملوا من أصل <b>").concat(AD(o.n), '</b> حساباً</div><div class="pb277"><span style="width:').concat(pc, '%"></span></div></div>\n<div class="k277">').concat(["full", "part", "none"].map((k) => '<button class="'.concat(FIL == k ? "on" : "", '" onclick="rv277f(\'').concat(k, "')\"><i>").concat(GRP[k][0], "</i><b>").concat(AD(cnt(k)), "</b><span>").concat(GRP[k][1], "</span></button>")).join(""), '</div>\n<div class="box"><div class="h277"><h3>').concat(GRP[FIL][0], " ").concat(GRP[FIL][1], " (").concat(AD(L.length), ')</h3><button class="btn ghost sm" onclick="rv277p()">طباعة</button></div>\n<p class="hint" style="margin:0 0 8px">').concat(GRP[FIL][3], "</p>\n").concat(Object.keys(groups).length ? Object.keys(groups).sort((a, b) => secOrd(a) - secOrd(b)).map((sc) => '<details class="m274" data-s="'.concat(E(sc), '" ontoggle="rv277t(this)"').concat(OPEN.has(sc) || Object.keys(groups).length <= 3 && !SHUT.has(sc) ? " open" : "", "><summary>").concat(E(sc), " — ").concat(AD(groups[sc].length), '</summary><div class="tw"><table><tr><th>ت</th><th class="l">الاسم</th></tr>').concat(groups[sc].map((r, i) => "<tr><td>".concat(AD(i + 1), '</td><td class="l">').concat(E(r.n)).concat(info(r) ? '<div class="sub i277">'.concat(E(info(r)), "</div>") : "").concat(r.cards.length ? '<button class="btn ghost sm" style="margin-top:4px" onclick="rv277v(\''.concat(r.kind, "','").concat(E(r.key), "')\">عرض الصور</button>") : "", "</td></tr>")).join(""), "</table></div></details>")).join("") : '<p class="muted">لا يوجد أحد في هذه القائمة.</p>', '\n<div class="tools" style="margin-top:10px"><button class="btn ghost sm" onclick="rv277f(\'ed\')">').concat(GRP.ed[0], " ").concat(GRP.ed[1], " (").concat(AD(cnt("ed")), ")</button></div>\n</div>\n").concat(o.unreg ? '<div class="sub" style="margin:0 2px">'.concat(AD(o.unreg), " طلاب غير مسجّلين بالبوابة أصلاً — تظهر لهم المراجعة أول ما يسجّلون.</div>") : "", "\n</div>");
+    return '<div class="d277">'.concat(ctl, '\n<div class="box s277"><div class="big277"><b>').concat(AD(o.fullN), "</b> أكملوا من أصل <b>").concat(AD(o.n), '</b> حساباً</div><div class="pb277"><span style="width:').concat(pc, '%"></span></div></div>\n<div class="tools" style="margin:0 0 10px"><button class="btn" onclick="rv277pAll()">🖨 طباعة كل من لم يكمل معلوماته (ورقة لكل شعبة)</button></div>\n<div class="k277">').concat(["full", "part", "none"].map((k) => '<button class="'.concat(FIL == k ? "on" : "", '" onclick="rv277f(\'').concat(k, "')\"><i>").concat(GRP[k][0], "</i><b>").concat(AD(cnt(k)), "</b><span>").concat(GRP[k][1], "</span></button>")).join(""), '</div>\n<div class="box"><div class="h277"><h3>').concat(GRP[FIL][0], " ").concat(GRP[FIL][1], " (").concat(AD(L.length), ')</h3><button class="btn ghost sm" onclick="rv277p()">طباعة</button></div>\n<p class="hint" style="margin:0 0 8px">').concat(GRP[FIL][3], "</p>\n").concat(Object.keys(groups).length ? Object.keys(groups).sort((a, b) => secOrd(a) - secOrd(b)).map((sc) => '<details class="m274" data-s="'.concat(E(sc), '" ontoggle="rv277t(this)"').concat(OPEN.has(sc) || Object.keys(groups).length <= 3 && !SHUT.has(sc) ? " open" : "", "><summary>").concat(E(sc), " — ").concat(AD(groups[sc].length), '</summary><div class="tw"><table><tr><th>ت</th><th class="l">الاسم</th></tr>').concat(groups[sc].map((r, i) => "<tr><td>".concat(AD(i + 1), '</td><td class="l">').concat(E(r.n)).concat(info(r) ? '<div class="sub i277">'.concat(E(info(r)), "</div>") : "").concat(r.cards.length ? '<button class="btn ghost sm" style="margin-top:4px" onclick="rv277v(\''.concat(r.kind, "','").concat(E(r.key), "')\">عرض الصور</button>") : "", "</td></tr>")).join(""), "</table></div></details>")).join("") : '<p class="muted">لا يوجد أحد في هذه القائمة.</p>', '\n<div class="tools" style="margin-top:10px"><button class="btn ghost sm" onclick="rv277f(\'ed\')">').concat(GRP.ed[0], " ").concat(GRP.ed[1], " (").concat(AD(cnt("ed")), ")</button></div>\n</div>\n").concat(o.unreg ? '<div class="sub" style="margin:0 2px">'.concat(AD(o.unreg), " طلاب غير مسجّلين بالبوابة أصلاً — تظهر لهم المراجعة أول ما يسجّلون.</div>") : "", "\n</div>");
   }
   function box() {
     keepScroll(box0);
@@ -49642,6 +49642,30 @@ var __spreadValues = (a, b) => {
       const m = sheet137("مراجعة المعلومات — " + G[1], hd, rows, col ? [0.5, 2.6, 1.5, 3] : [0.5, 3, 1.6], col ? [6, 40, 24, 50] : [6, 45, 26], 0);
       if (typeof W.v202Exp == "function") await W.v202Exp("html", "مراجعة المعلومات", [m]);
       else await exportSheets("pdf", "مراجعة المعلومات", [m]);
+    } catch (e) {
+      console.error(e);
+      T0("تعذّر تجهيز الطباعة", "err");
+    }
+  };
+  W.rv277pAll = async () => {
+    const o = stats(), A = typeof APID != "undefined" && APID || { acc: [] };
+    const L = o.rows.filter((r) => !r.full).map((r) => ({ n: r.n, s: r.s, m: r.rv || r.cards.length ? missTxt(r) : "لم يبدأ بعد (المعلومات والصور كلها)" }));
+    (on(() => STA()) || []).forEach((x) => {
+      if (!(A.acc || []).some((a) => a.kind == "s" && a.key == x.id)) L.push({ n: x.n, s: x.s || "", m: "لم يسجّل في البوابة بعد" });
+    });
+    if (!L.length) return T0("الجميع أكملوا معلوماتهم ✓");
+    const G = {};
+    L.forEach((r) => (G[r.s] = G[r.s] || []).push(r));
+    const ks = Object.keys(G).sort((a, b) => secOrd(a) - secOrd(b));
+    try {
+      const sh = ks.map((k) => {
+        const R = G[k].sort((a, b) => String(a.n).localeCompare(String(b.n), "ar"));
+        const m = sheet137("لم يكملوا معلوماتهم في البوابة — " + k + " (" + AD(R.length) + ")", ["ت", "الاسم", "الناقص"], R.map((r, i) => [AD(i + 1), r.n, r.m].map((v) => ({ v }))), [0.5, 2.6, 3.6], [6, 42, 55], 0);
+        m.sheet = String(k).slice(0, 28);
+        return m;
+      });
+      if (typeof W.v202Exp == "function") await W.v202Exp("html", "لم يكملوا معلوماتهم", sh);
+      else await exportSheets("pdf", "لم يكملوا معلوماتهم", sh);
     } catch (e) {
       console.error(e);
       T0("تعذّر تجهيز الطباعة", "err");
@@ -52215,6 +52239,60 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     }
     return _pt.call(this, D, m, dry);
   };
+})();
+</script>
+<script id="v294">(function() {
+  "use strict";
+  const W = window, D = document;
+  const els = () => [D.getElementById("scr"), D.body, D.scrollingElement].filter((e, i, a) => e && a.indexOf(e) == i);
+  const key = () => {
+    try {
+      return String(typeof cur != "undefined" ? cur : "") + "|" + (W.PPX273 || "") + "|" + (W.PPH273 ? 1 : 0) + "|" + (W.APIT || "");
+    } catch (e) {
+      return "";
+    }
+  };
+  let busy = 0;
+  const wrap = () => {
+    if (typeof render != "function" || render._v294) return !!(typeof render == "function");
+    const prev = render;
+    const f = function() {
+      if (busy) return prev.apply(this, arguments);
+      const k0 = key(), S = els().map((e) => [e, e.scrollTop]).filter((x) => x[1] > 0);
+      busy = 1;
+      let r;
+      try {
+        r = prev.apply(this, arguments);
+      } finally {
+        busy = 0;
+      }
+      if (S.length && key() === k0) {
+        const back = () => S.forEach(([e, t]) => {
+          if (Math.abs(e.scrollTop - t) > 2 && e.scrollHeight - e.clientHeight >= t - 2) e.scrollTop = t;
+        });
+        back();
+        requestAnimationFrame(back);
+        setTimeout(back, 150);
+        setTimeout(back, 450);
+      }
+      return r;
+    };
+    f._v294 = 1;
+    W.render = render = f;
+    return true;
+  };
+  if (!wrap()) {
+    let n = 0;
+    const t = setInterval(() => {
+      if (wrap() || ++n > 40) clearInterval(t);
+    }, 250);
+  }
+  setInterval(() => {
+    try {
+      if (typeof render == "function" && !render._v294) wrap();
+    } catch (e) {
+    }
+  }, 3e3);
 })();
 </script>
 </body></html>
