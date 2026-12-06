@@ -568,7 +568,7 @@
         });
         DXF.rows(t, 1, rows, (c, x, k) => {
           DXF.put(c[0], k + 1); DXF.put(c[1], x[0]); DXF.put(c[2], x[1]); DXF.put(c[3], x[2] === "" ? "" : x[2]); DXF.put(c[4], x[3] === "" ? "" : x[3]);
-        }, { min: 10 });
+        }, { min: Math.min(10, rows.length + 1) });
       });
     };
   });
