@@ -1011,6 +1011,7 @@ async function admin_(b) {
   if (b.op === 'mvf241') { if (String(b.secret || '') !== String(await secret_())) return { err: 'auth' }; return mvf241_(b); }
   if (b.op === 'osync') return osync_(b);
   if (b.op === 'snapPut') return snapPut_(b);
+  if (b.op === 'snapAdd295') return { ok: 1, n: await snapAdd295_() };
   if (b.op === 'bkput') return bkput_(b);
   if (b.op === 'bklist') return { ok: 1, list: await bklist_() };
   if (b.op === 'bkget') return bkget_(b);
@@ -1381,9 +1382,30 @@ async function stf_(b) {
     if (/^(school\/students|stuinfo\/|staff\/)/.test(p)) MEMO.applyDirty = 1;
     if (old216) { try { await rev216_(p, old216, JSON.parse(g8.d)); } catch (e) { } }
     if (/^school\/(students|timetable|config)$/.test(p)) { try { await privLite242_(); } catch (e) { } }
+    if (p === 'school/students') { try { await snapAdd295_(); } catch (e) { } }
     return g8.d === d ? { ok: 1, rev: rr.rev } : { ok: 1, rev: rr.rev, mod: 1 };
   }
   return { err: 'op' };
+}
+
+/* v295b: طالب جديد ينضاف للقوائم ← يدخل نسخة البوابة فوراً بالخادم (حتى لو جهاز الإدارة ما نشر البوابة).
+   قبل: «بحث عن اسمي» يرجع «لم نجد هذا الرقم» للطالب الجديد لحد ما جهاز مدير النظام ينشر نسخة جديدة. يضيف الناقص بس، ما يحذف. */
+async function snapAdd295_() {
+  const S = await snObj226_(); if (!S) return 0;
+  const st = await docJ_('school/students'); const o = st && typeof st.json === 'string' ? JSON.parse(st.json) : st;
+  const L0 = o && Array.isArray(o.list) ? o.list : null; if (!L0) return 0;
+  const J = JSON.parse(JSON.stringify(S.J)); if (!Array.isArray(J.sid) || !Array.isArray(J.sn)) return 0;
+  const have = new Set(); J.sid.forEach(L => (L || []).forEach(k => have.add(k)));
+  let n = 0;
+  for (const x of L0) {
+    if (!x || x.x || !x.id || have.has(x.id)) continue;
+    const i = J.sn.indexOf(x.s); if (i < 0) continue;
+    (J.sid[i] = J.sid[i] || []).push(x.id); (J.stu[i] = J.stu[i] || []).push(String(x.n || '')); have.add(x.id); n++;
+  }
+  if (!n) return 0;
+  const at = new Date().toISOString(); J.at = at;
+  await snapPut_({ at, z: b64(await gz(enc.encode(JSON.stringify(J)))) });
+  return n;
 }
 
 /* ---------- v242: قوائم طلاب كل مدرس تتحدّث بالخادم نفسه ----------
