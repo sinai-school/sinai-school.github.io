@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v292-12060320";
+<script>window.APP_VER = "2k7v293-12060407";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -21893,7 +21893,7 @@ function dxLayout(host, opt) {
       if (pbd) {
         const b = document.createElement("div");
         b.className = "dxbd";
-        b.style.cssText = "left:".concat(m[3] - 24, "pt;right:").concat(m[1] - 24, "pt;top:").concat(m[0] - 24, "pt;bottom:").concat(m[2] - 24, "pt;") + pbd;
+        b.style.cssText = "left:".concat(m[3] - 24, "pt;right:").concat(m[1] - 24, "pt;top:").concat(sec.dataset.bt ? +sec.dataset.bt : m[0] - 24, "pt;bottom:").concat(sec.dataset.bb ? +sec.dataset.bb : m[2] - 24, "pt;") + pbd;
         pg.appendChild(b);
       }
       if (hdr) {
@@ -23149,6 +23149,10 @@ FXR.f_reg = {
       });
     }));
     if (s) DXF.rep(host, /(اني ولي امر الطالب\s*)\.+/, "$1" + s.n + " ");
+    {
+      const [a, b] = dxYear();
+      DXF.rep(host, /(استمارة التسجيل للعام الدراسي\s*)20\d\d\s*-\s*20\d\d/g, "$1" + a + "-" + b);
+    }
   }
 };
 FXR.f_info = {
@@ -23564,6 +23568,10 @@ FXR.r_hr = {
   g: "rec",
   d: "لجنة حقوق الإنسان والبرلمان الطلابي — الأسماء من النظام فقط",
   fill(host) {
+    {
+      const [a, b] = dxYear();
+      host.querySelectorAll("[data-f=yr293]").forEach((e) => DXF.put(e, a + "-" + b));
+    }
     fxScrub(host);
     host.querySelectorAll(".sh").forEach((sh2) => {
       const ps = [...sh2.querySelectorAll(":scope > .p")];
@@ -36867,7 +36875,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
           DXF.put(c[2], x[1]);
           DXF.put(c[3], x[2] === "" ? "" : x[2]);
           DXF.put(c[4], x[3] === "" ? "" : x[3]);
-        }, { min: 10 });
+        }, { min: Math.min(10, rows.length + 1) });
       });
     };
   });
@@ -52012,6 +52020,200 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       }).join(""), "</table></div>\n     ").concat((c.tasks || []).length ? '<details><summary class="sub">مهام مراقب الساحة</summary><ol style="margin:6px 0 0;padding-inline-start:20px">'.concat(c.tasks.map((x) => "<li>".concat(esc(x), "</li>")).join(""), "</ol>").concat(c.note ? '<p class="sub" style="color:#b42318">ملاحظة: '.concat(esc(c.note), "</p>") : "", "</details>") : "", "</div>");
     };
     return wk(w0) + wk(w0 + 1);
+  };
+})();
+</script>
+<script id="v293">var __defProp = Object.defineProperty;
+var __defProps = Object.defineProperties;
+var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
+var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __propIsEnum = Object.prototype.propertyIsEnumerable;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __spreadValues = (a, b) => {
+  for (var prop in b || (b = {}))
+    if (__hasOwnProp.call(b, prop))
+      __defNormalProp(a, prop, b[prop]);
+  if (__getOwnPropSymbols)
+    for (var prop of __getOwnPropSymbols(b)) {
+      if (__propIsEnum.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
+    }
+  return a;
+};
+var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
+(function() {
+  "use strict";
+  if (typeof pSheet != "function" || typeof PDoc != "function" || typeof pTable != "function") return;
+  const _ps = pSheet;
+  const isNote = (r) => Array.isArray(r) && r.length > 0 && r.every((c) => c && typeof c == "object" && c.nb);
+  const lite = (D) => {
+    const t = Object.create(PDoc.prototype);
+    Object.assign(t, { wmm: D.wmm, hmm: D.hmm, M: D.M, osc: D.osc, pages: [] });
+    t.newPage = function() {
+      const c = document.createElement("canvas");
+      c.width = c.height = 4;
+      const x = c.getContext("2d");
+      x.textBaseline = "middle";
+      try {
+        x.direction = "rtl";
+      } catch (e) {
+      }
+      this.pages.push(c);
+      this.c = c;
+      this.x = x;
+      this.y = this.M * PXM;
+      this.fresh = 1;
+    };
+    t.newPage();
+    return t;
+  };
+  const sc = (m, k, kd) => {
+    var _a;
+    kd = kd || k;
+    return k == 1 && kd == 1 ? m : __spreadProps(__spreadValues({}, m), { fs: (m.fs || 9) * k, drh: m.drh ? m.drh * kd : m.drh, rh: m.rh ? m.rh * kd : m.rh, pad: Math.min((_a = m.pad) != null ? _a : 1, 0.55) * kd });
+  };
+  const wideBrand = (m) => {
+    try {
+      const b = m.brand;
+      if (!b || b.keepW) return m;
+      const empty = (s) => !s || !s.img && !(s.lines || []).some((l) => l && String(l.t || "").trim());
+      if (empty(b.right) && empty(b.left) && b.center && (b.w == null || b.w > 0.05)) return __spreadProps(__spreadValues({}, m), { brand: __spreadProps(__spreadValues({}, b), { w: 0.03, keepW: 1 }) });
+    } catch (e) {
+    }
+    return m;
+  };
+  const footH = (m) => {
+    try {
+      const F = footOf(m).filter((t) => t != null);
+      if (!F.length) return 0;
+      const n = Math.max(...F.map((t) => String(t).split("\n").length));
+      return 5 * PXM + n * 12 * PTM * PXM * 1.7 + (m.note ? 8 * PXM : 0);
+    } catch (e) {
+      return 0;
+    }
+  };
+  const _pt = pTable;
+  pTable = function(D, m, dry) {
+    const t = m && m.__n293;
+    if (dry || !t || !Array.isArray(m.rows) || t >= m.rows.length) return _pt.call(this, D, m, dry);
+    const r = _pt.call(this, D, __spreadProps(__spreadValues({}, m), { rows: m.rows.slice(0, t) }));
+    const nm = __spreadProps(__spreadValues({}, m), { rows: m.rows.slice(t), hr: 0, __n293: 0 });
+    if (!D.room(_pt.call(this, D, nm, 1) + (m.__f293 || 0)) && !D.fresh) D.newPage();
+    _pt.call(this, D, nm);
+    return r;
+  };
+  pSheet = async function(D, m) {
+    try {
+      if (!m || typeof m != "object" || !Array.isArray(m.rows) || m.no293) return _ps.call(this, D, m);
+      m = wideBrand(m);
+      let t = m.rows.length;
+      while (t > (m.hr || 1) && isNote(m.rows[t - 1])) t--;
+      const hasN = t < m.rows.length && t > (m.hr || 1);
+      if (hasN) m = __spreadProps(__spreadValues({}, m), { __n293: t, __f293: footH(m) });
+      const count = async (mm) => {
+        const L = lite(D);
+        await _ps(L, mm);
+        return L.pages.length;
+      };
+      const full = await count(m);
+      if (full <= 1 || full > 8) return _ps.call(this, D, m);
+      let best = m;
+      for (const [k2, kd] of [[1, 0.85], [1, 0.7], [1, 0.55], [1, 0.42], [0.97, 0.34], [0.94, 0.26], [0.91, 0.2], [0.88, 0.15], [0.85, 0.12]]) {
+        const mm = sc(m, k2, kd);
+        if (await count(mm) < full) {
+          best = mm;
+          break;
+        }
+      }
+      return _ps.call(this, D, best);
+    } catch (e) {
+      console.warn("v293", e);
+      return _ps.call(this, D, m);
+    }
+  };
+})();
+(function() {
+  "use strict";
+  const AR = (n) => String(n).replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
+  const fix = (B) => {
+    (B && B.pages || []).forEach((pg, i) => {
+      try {
+        const bh = [...pg.querySelectorAll(":scope > .da.bh")];
+        if (bh.length > 1) {
+          const H = parseFloat(pg.style.height) || 842;
+          bh.filter((e) => parseFloat(e.style.top) + parseFloat(e.style.height) > H + 2).forEach((e) => {
+            if (pg.querySelectorAll(":scope > .da.bh").length > 1) e.remove();
+          });
+        }
+      } catch (e) {
+      }
+      pg.querySelectorAll(":scope > .dxft").forEach((ft) => {
+        const t = (ft.textContent || "").replace(/[\s\u200b-\u200f]/g, "");
+        if (!/^[0-9٠-٩]{1,3}$/.test(t)) return;
+        const w = document.createTreeWalker(ft, NodeFilter.SHOW_TEXT);
+        let n;
+        while (n = w.nextNode()) if (/[0-9٠-٩]/.test(n.nodeValue)) {
+          n.nodeValue = n.nodeValue.replace(/[0-9٠-٩]+/, /[٠-٩]/.test(n.nodeValue) ? AR(i + 1) : String(i + 1));
+          break;
+        }
+      });
+    });
+  };
+  const hook = () => {
+    if (typeof fxBuild != "function") return false;
+    if (fxBuild._v293) return true;
+    const prev = fxBuild;
+    fxBuild = async function() {
+      const B = await prev.apply(this, arguments);
+      try {
+        fix(B);
+      } catch (e) {
+        console.warn("v293b", e);
+      }
+      return B;
+    };
+    fxBuild._v293 = 1;
+    fxBuild._v240 = prev._v240;
+    return true;
+  };
+  if (!hook()) {
+    let k = 0;
+    const t = setInterval(() => {
+      if (hook() || ++k > 40) clearInterval(t);
+    }, 500);
+  }
+})();
+(function() {
+  "use strict";
+  if (typeof pHtml != "function" || typeof pTable != "function") return;
+  let IN = 0;
+  const _ph = pHtml;
+  pHtml = async function() {
+    IN++;
+    try {
+      return await _ph.apply(this, arguments);
+    } finally {
+      IN--;
+    }
+  };
+  const _pt = pTable;
+  pTable = function(D, m, dry) {
+    var _a;
+    try {
+      if (IN && !dry && m && !m.__v220 && !m.__n293 && Array.isArray(m.rows)) {
+        const avail = D.B - D.y - 9 * PXM, need = _pt.call(this, D, m, 1);
+        if (need > avail && need <= avail * 1.3) {
+          for (const k of [0.96, 0.92, 0.88, 0.84, 0.8, 0.77]) {
+            const mm = __spreadProps(__spreadValues({}, m), { fs: (m.fs || 9) * k, pad: ((_a = m.pad) != null ? _a : 1) * k * k });
+            if (_pt.call(this, D, mm, 1) <= avail) return _pt.call(this, D, mm);
+          }
+        }
+      }
+    } catch (e) {
+      console.warn("v293c", e);
+    }
+    return _pt.call(this, D, m, dry);
   };
 })();
 </script>
