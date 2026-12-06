@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v291b-12052300";
+<script>window.APP_VER = "2k7v292-12060320";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -22965,10 +22965,11 @@ FXR.f_muh = {
       DXF.put(c[0], k2 + 1);
       DXF.put(c[1], FSD.n4(s.n));
       DXF.put(c[2], s.en || "");
-      const Fs = (stuF(s).F || th137(s) || []).map((x) => AKEY(x));
+      const nk = (x) => String(x || "").replace(/[\u064B-\u0652]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, "").replace(/^ال/, "").replace(/(ي|يه)$/, "");
+      const Fs = (stuF(s).F || th137(s) || []).map(nk);
       subs2.forEach((sn, i) => {
         const sj = fxSubjOf(sn, "السادس " + o.b);
-        if (sj && Fs.some((x) => x == AKEY(sj))) DXF.put(c[3 + i], "X");
+        if (Fs.some((x) => x == nk(sn) || sj && x == nk(sj))) DXF.put(c[3 + i], "X");
       });
     }, { min: Math.max(A.length, 10) });
     if (!A.length) {
@@ -48509,12 +48510,33 @@ var __spreadValues = (a, b) => {
   W.render = render = function() {
     const r = _render.apply(this, arguments);
     try {
-      if (cur === "pp" && W.GXOWN) tx();
+      if (cur === "pp") tx();
     } catch (e) {
       console.warn("v273", e);
     }
     return r;
   };
+  let busy292 = 0;
+  const mo292 = new MutationObserver(() => {
+    if (busy292) return;
+    try {
+      if (typeof cur === "undefined" || cur !== "pp") return;
+      const m = D.getElementById("main");
+      if (!m || m.querySelector(".w273,.b273")) return;
+      if (![...m.children].some((e) => e.classList && e.classList.contains("daytabs") && e.querySelector("button[onclick*='APIT=']"))) return;
+      busy292 = 1;
+      tx();
+    } catch (e) {
+    } finally {
+      busy292 = 0;
+    }
+  });
+  const hook292 = () => {
+    const m = D.getElementById("main");
+    if (m) mo292.observe(m, { childList: true });
+    else setTimeout(hook292, 500);
+  };
+  hook292();
   const css = D.createElement("style");
   css.id = "css273";
   css.textContent = '\n.w273{margin-top:4px}\n.g273h{display:flex;align-items:center;gap:8px;margin:18px 2px 8px;font-size:14px;font-weight:700;color:#7a6a3a}\n.g273h:after{content:"";flex:1;height:1px;background:#e3dcc6}\n.g273{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}\n@media(max-width:700px){.g273{grid-template-columns:1fr 1fr}}\n.t273{font:inherit;cursor:pointer;background:#fff;border:1px solid #e3e0d6;border-radius:16px;padding:14px 10px 12px;text-align:center;min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;color:inherit;width:100%}\n.t273:hover{border-color:#1f5f4e;box-shadow:0 2px 10px rgba(31,95,78,.12)}\n.t273 .ic{width:42px;height:42px;border-radius:12px;background:#e8f1ee;display:grid;place-items:center;font-size:21px;line-height:1}\n.t273 b{display:block;font-size:15px;line-height:1.35}\n.t273 .c{display:inline-block;font-size:12px;background:#f1efe8;color:#5f6763;border-radius:20px;padding:2px 10px}\n.t273 .c.n{background:#c0392b;color:#fff}\n.t273.hot{border-color:#efc9c2}\n.b273{margin:2px 0 12px}\n.bk273{font:inherit;cursor:pointer;background:#fff;border:1px solid #ddd8c9;border-radius:12px;padding:7px 13px;color:#1f5f4e;font-weight:700;font-size:14px;margin-bottom:10px}\n.pl273{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:thin}\n.pl273 button{font:inherit;cursor:pointer;white-space:nowrap;border:1px solid #ddd8c9;border-radius:20px;padding:7px 13px;font-size:14px;background:#fff;color:inherit;flex:none}\n.pl273 button.on{background:#1f5f4e;color:#fff;border-color:#1f5f4e}\n.pl273 button i{font-style:normal;background:#c0392b;color:#fff;border-radius:9px;padding:0 6px;font-size:11px;margin-inline-start:5px}\n';
