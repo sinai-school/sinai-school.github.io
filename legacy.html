@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v297-12121935";
+<script>window.APP_VER = "2k7v298-12130215";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -12588,7 +12588,7 @@ V.pp = () => {
     return '<div class="box '.concat(p.status == "new" ? "hl" : "", '"><div class="vh"><h3>').concat(esc(kname(p.kind, p.key) || p.name), ' <span class="sub">').concat(p.kind == "s" ? "طالب" : "مدرس", "</span></h3>").concat(p.status == "new" ? '<span class="chip bad">جديد</span>' : '<span class="chip good">معتمد</span>', '</div><dl class="kv">').concat(Object.keys(o).filter((k2) => o[k2]).map((k2) => "<div><dt>".concat(esc(((p.kind == "s" ? PSF : PTF).find((f) => f[0] == k2) || [0, k2])[1]), "</dt><dd>").concat(esc(o[k2]), "</dd></div>")).join(""), '</dl><div class="tools">').concat(p.photo ? '<button class="btn ghost sm" onclick="apiPhotoShow(\''.concat(p.kind, "','").concat(p.key, "')\">عرض الصورة</button>") : '<span class="muted">بدون صورة</span>').concat(p.status == "new" ? '<button class="btn sm" onclick="apiApproveI('.concat(p._i, ')">').concat(ic("ok"), " اعتماد ونقل للملف</button>") : "", "</div></div>");
   }).join("") : emptyState("لا توجد معلومات بعد", "");
   if (APIT == "r") b = D.reports.length ? '<div class="tw"><table><tr><th class="l">من</th><th class="l">البلاغ</th><th>التاريخ</th><th></th></tr>'.concat(D.reports.slice().reverse().map((r) => '<tr><td class="l">'.concat(esc(kname(r.kind, r.key) || r.name), '</td><td class="l">').concat(esc(r.text), "</td><td>").concat(r.date ? fmtD(String(r.date).slice(0, 10)) : "", "</td><td>").concat(r.status == "new" ? "<button class=\"btn ghost sm\" onclick=\"apiOp({op:'report',id:'".concat(r.id, "',status:'done'},'تم')\">تمت المعالجة</button>") : '<span class="chip good">تم</span>', "</td></tr>")).join(""), "</table></div>") : emptyState("لا توجد بلاغات", "");
-  if (APIT == "n") b = '<div class="box"><h3>تبليغ جديد</h3><div class="fgrid"><label>إلى<select id="an_to"><option value="allS|">كل الطلاب</option><option value="allT|">كل المدرسين</option><option value="all|">الجميع</option><optgroup label="شعبة">'.concat(SN.map((s) => '<option value="sec|'.concat(esc(s), '">').concat(esc(s), "</option>")).join(""), "</optgroup>").concat(SN.map((s) => '<optgroup label="طالب من '.concat(esc(s), '">').concat(STA().filter((x) => x.s == s).map((x) => '<option value="one|s:'.concat(x.id, '">').concat(esc(x.n), "</option>")).join(""), "</optgroup>")).join(""), '</select></label><label>النوع<select id="an_c"><option value="adm">تبليغات الإدارة</option><option value="abs">تبليغات الغياب</option><option value="tch">تبليغات الدروس</option></select></label><label class="wide">العنوان<input id="an_t"></label><label class="wide">النص<textarea id="an_b" style="min-height:110px"></textarea></label></div><div class="tools"><button class="btn" onclick="apiNote()">').concat(ic("upload"), " إرسال</button></div></div>\n    ").concat(D.notes.length ? '<div class="tw"><table><tr><th class="l">العنوان</th><th>إلى</th><th>من</th><th>التاريخ</th><th></th></tr>'.concat(nDesc224(D.notes).map((n) => '<tr><td class="l"><b>'.concat(esc(n.title), '</b><div class="sub">').concat(esc(String(n.body).slice(0, 120)), "</div></td><td>").concat(esc(n.scope == "sec" ? n.target : n.scope == "one" ? kname("s", String(n.target).replace(/^s:/, "")) : n.scope == "allS" ? "كل الطلاب" : n.scope == "allT" ? "كل المدرسين" : "الجميع"), "</td><td>").concat(esc(n.from), "</td><td>").concat(n.date ? fmtD(String(n.date).slice(0, 10)) : "", "</td><td><button class=\"btn danger sm\" onclick=\"ask(this,()=>apiOp({op:'delNote',id:'").concat(n.id, "'},'تم الحذف'))\">حذف</button></td></tr>")).join(""), "</table></div>") : "");
+  if (APIT == "n") b = '<div class="box"><h3>تبليغ جديد</h3><div class="fgrid"><label>إلى<select id="an_to"><option value="allS|">كل الطلاب</option><option value="allT|">كل المدرسين</option><option value="all|">الجميع</option><optgroup label="شعبة">'.concat(SN.map((s) => '<option value="sec|'.concat(esc(s), '">').concat(esc(s), "</option>")).join(""), "</optgroup>").concat(SN.map((s) => '<optgroup label="طالب من '.concat(esc(s), '">').concat(STA().filter((x) => x.s == s).map((x) => '<option value="one|s:'.concat(x.id, '">').concat(esc(x.n), "</option>")).join(""), "</optgroup>")).join(""), '</select></label><label>النوع<select id="an_c"><option value="adm">تبليغات الإدارة</option><option value="abs">تبليغات الغياب</option><option value="tch">تبليغات الدروس</option></select></label><label class="wide">العنوان<input id="an_t"></label><label class="wide">النص<textarea id="an_b" style="min-height:110px"></textarea></label></div><div class="tools"><button class="btn" onclick="apiNote()">').concat(ic("upload"), " إرسال</button></div></div>\n    ").concat(D.notes.length ? '<div class="tw"><table><tr><th class="l">العنوان</th><th>إلى</th><th>من</th><th>التاريخ</th><th></th></tr>'.concat(nDesc224(D.notes).map((n) => '<tr><td class="l"><b>'.concat(esc(n.title), '</b><div class="sub">').concat(esc(String(n.body).slice(0, 120)), "</div></td><td>").concat(esc(n.scope == "sec" ? n.target : n.scope == "grd" ? (window.grd298 || String)(n.target) : n.scope == "one" ? kname("s", String(n.target).replace(/^s:/, "")) : n.scope == "allS" ? "كل الطلاب" : n.scope == "allT" ? "كل المدرسين" : "الجميع"), "</td><td>").concat(esc(n.from), "</td><td>").concat(n.date ? fmtD(String(n.date).slice(0, 10)) : "", "</td><td><button class=\"btn danger sm\" onclick=\"ask(this,()=>apiOp({op:'delNote',id:'").concat(n.id, "'},'تم الحذف'))\">حذف</button></td></tr>")).join(""), "</table></div>") : "");
   return '<div class="vh"><h2>حسابات وتبليغات البوابة</h2><div class="tools"><button class="btn ghost sm" onclick="apiPull()" '.concat(APIBUSY ? "disabled" : "", ">").concat(ic("rld"), " ").concat(APIBUSY ? "جارٍ التحميل…" : "تحديث", "</button>").concat(APIK.sheet ? '<a class="btn ghost sm" href="'.concat(esc(APIK.sheet), '" target="_blank" rel="noopener">فتح جدول Google</a>') : "", '</div></div>\n  <div class="daytabs">').concat(tabs.map(([k2, l]) => '<button class="'.concat(APIT == k2 ? "on" : "", '" onclick="APIT=\'').concat(k2, "';render()\">").concat(l, "</button>")).join(""), "</div>").concat(b, '\n  <details class="box"><summary style="cursor:pointer;font-weight:600">إعدادات الربط</summary><p class="muted">مربوط بـ: <span dir="ltr">').concat(esc(APIK.url), "</span></p>").concat(apiGuide(1), "</details>");
 };
 function apiGuide(small) {
@@ -12951,7 +12951,7 @@ function ppBody(D, C2) {
     return '<div class="box '.concat(p.status == "new" ? "hl" : "", '"><div class="vh"><h3>').concat(esc(kn(p.kind, p.key) || p.name), ' <span class="sub">').concat(p.kind == "s" ? "طالب" : "مدرس", "</span></h3>").concat(p.status == "new" ? '<span class="chip bad">جديد</span>' : '<span class="chip good">معتمد</span>', '</div><dl class="kv">').concat(Object.keys(o).filter((k2) => o[k2]).map((k2) => "<div><dt>".concat(esc(((p.kind == "s" ? PSF : PTF).find((f) => f[0] == k2) || [0, k2])[1]), "</dt><dd>").concat(esc(o[k2]), "</dd></div>")).join(""), '</dl><div class="tools">').concat(p.photo ? '<button class="btn ghost sm" onclick="apiPhotoShow(\''.concat(p.kind, "','").concat(p.key, "')\">عرض الصورة</button>") : '<span class="muted">بدون صورة</span>').concat(p.status == "new" ? '<button class="btn sm" onclick="apiApproveI('.concat(p._i, ')">').concat(ic("ok"), " اعتماد</button>") : "", "</div></div>");
   }).join("") : emptyState("لا توجد معلومات بعد", ""));
   if (APIT == "r") b = D.reports.length ? '<div class="tw"><table><tr><th class="l">من</th><th class="l">البلاغ</th><th>التاريخ</th><th></th></tr>'.concat(D.reports.slice().reverse().map((r) => '<tr><td class="l">'.concat(esc(kn(r.kind, r.key) || r.name), '</td><td class="l">').concat(esc(r.text), "</td><td>").concat(r.date ? fmtD(String(r.date).slice(0, 10)) : "", "</td><td>").concat(r.status == "new" ? "<button class=\"btn ghost sm\" onclick=\"apiOp({op:'report',id:'".concat(r.id, "',status:'done'},'تم')\">تمت المعالجة</button>") : '<span class="chip good">تم</span>', "</td></tr>")).join(""), "</table></div>") : emptyState("لا توجد بلاغات", "");
-  if (APIT == "n") b = '<div class="box"><h3>تبليغ جديد</h3><div class="fgrid"><label>إلى<select id="an_to"><option value="allS|">كل الطلاب</option><option value="allT|">كل المدرسين</option><option value="all|">الجميع</option><optgroup label="شعبة">'.concat(C2.sn.map((s) => '<option value="sec|'.concat(esc(s), '">').concat(esc(s), "</option>")).join(""), "</optgroup>").concat(C2.sn.map((s) => '<optgroup label="طالب من '.concat(esc(s), '">').concat(C2.st.filter((x) => x[2] == s).map((x) => '<option value="one|s:'.concat(esc(x[0]), '">').concat(esc(x[1]), "</option>")).join(""), "</optgroup>")).join(""), '</select></label><label>النوع<select id="an_c"><option value="adm">تبليغات الإدارة</option><option value="abs">تبليغات الغياب</option><option value="tch">تبليغات الدروس</option></select></label><label class="wide">العنوان<input id="an_t"></label><label class="wide">النص<textarea id="an_b" style="min-height:110px"></textarea></label></div><div class="tools"><button class="btn" onclick="apiNote()">').concat(ic("upload"), " إرسال</button></div></div>\n    ").concat(D.notes.length ? '<div class="tw"><table><tr><th class="l">العنوان</th><th>إلى</th><th>من</th><th>التاريخ</th><th></th></tr>'.concat(nDesc224(D.notes).map((n) => '<tr><td class="l"><b>'.concat(esc(n.title), '</b><div class="sub">').concat(esc(String(n.body).slice(0, 120)), "</div></td><td>").concat(esc(n.scope == "sec" ? n.target : n.scope == "one" ? kn("s", String(n.target).replace(/^s:/, "")) : n.scope == "allS" ? "كل الطلاب" : n.scope == "allT" ? "كل المدرسين" : "الجميع"), "</td><td>").concat(esc(n.from), "</td><td>").concat(n.date ? fmtD(String(n.date).slice(0, 10)) : "", "</td><td><button class=\"btn danger sm\" onclick=\"ask(this,()=>apiOp({op:'delNote',id:'").concat(n.id, "'},'تم الحذف'))\">حذف</button></td></tr>")).join(""), "</table></div>") : "");
+  if (APIT == "n") b = '<div class="box"><h3>تبليغ جديد</h3><div class="fgrid"><label>إلى<select id="an_to"><option value="allS|">كل الطلاب</option><option value="allT|">كل المدرسين</option><option value="all|">الجميع</option><optgroup label="شعبة">'.concat(C2.sn.map((s) => '<option value="sec|'.concat(esc(s), '">').concat(esc(s), "</option>")).join(""), "</optgroup>").concat(C2.sn.map((s) => '<optgroup label="طالب من '.concat(esc(s), '">').concat(C2.st.filter((x) => x[2] == s).map((x) => '<option value="one|s:'.concat(esc(x[0]), '">').concat(esc(x[1]), "</option>")).join(""), "</optgroup>")).join(""), '</select></label><label>النوع<select id="an_c"><option value="adm">تبليغات الإدارة</option><option value="abs">تبليغات الغياب</option><option value="tch">تبليغات الدروس</option></select></label><label class="wide">العنوان<input id="an_t"></label><label class="wide">النص<textarea id="an_b" style="min-height:110px"></textarea></label></div><div class="tools"><button class="btn" onclick="apiNote()">').concat(ic("upload"), " إرسال</button></div></div>\n    ").concat(D.notes.length ? '<div class="tw"><table><tr><th class="l">العنوان</th><th>إلى</th><th>من</th><th>التاريخ</th><th></th></tr>'.concat(nDesc224(D.notes).map((n) => '<tr><td class="l"><b>'.concat(esc(n.title), '</b><div class="sub">').concat(esc(String(n.body).slice(0, 120)), "</div></td><td>").concat(esc(n.scope == "sec" ? n.target : n.scope == "grd" ? (window.grd298 || String)(n.target) : n.scope == "one" ? kn("s", String(n.target).replace(/^s:/, "")) : n.scope == "allS" ? "كل الطلاب" : n.scope == "allT" ? "كل المدرسين" : "الجميع"), "</td><td>").concat(esc(n.from), "</td><td>").concat(n.date ? fmtD(String(n.date).slice(0, 10)) : "", "</td><td><button class=\"btn danger sm\" onclick=\"ask(this,()=>apiOp({op:'delNote',id:'").concat(n.id, "'},'تم الحذف'))\">حذف</button></td></tr>")).join(""), "</table></div>") : "");
   return '<div class="daytabs">'.concat(tabs.map(([k2, l]) => '<button class="'.concat(APIT == k2 ? "on" : "", '" onclick="APIT=\'').concat(k2, "';_rr48()\">").concat(l, "</button>")).join(""), "</div>").concat(b);
 }
 if (!IN_CLAUDE) {
@@ -32098,7 +32098,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     } catch (e) {
     }
     const sc = n.scope, t = String(n.target || "");
-    const stu = sc == "sec" ? S.filter((x) => x.s == t) : sc == "allS" || sc == "all" ? S : sc == "one" && /^s:/.test(t) ? S.filter((x) => x.id == t.slice(2)) : sc == "exg" ? S.filter((x) => t.split("|").some((g) => x.s == g || String(x.s).startsWith(g + " "))) : sc == "exs" ? S.filter((x) => t.split("|").includes(x.id)) : [];
+    const stu = sc == "sec" ? S.filter((x) => x.s == t) : sc == "allS" || sc == "all" ? S : sc == "one" && /^s:/.test(t) ? S.filter((x) => x.id == t.slice(2)) : sc == "exg" ? S.filter((x) => t.split("|").some((g) => x.s == g || String(x.s).startsWith(g + " "))) : sc == "exs" ? S.filter((x) => t.split("|").includes(x.id)) : sc == "grd" ? S.filter((x) => t.split("+").some((g) => x.s == g || String(x.s).startsWith(g + " "))) : [];
     const tch = sc == "allT" || sc == "all" ? staffNow() : sc == "one" && /^t:/.test(t) ? staffNow().filter((f) => f.id == t.slice(2)) : [];
     return { stu, tch };
   }
@@ -32157,8 +32157,9 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       });
       const row = (n) => {
         const who = new Set((n.who || []).map(String));
-        const to = n.scope == "one" ? nm[String(n.target).replace(/^s:/, "")] || "طالب" : n.target;
-        const aud = n.scope == "one" ? S2.filter((x) => "s:" + x[0] == n.target || x[0] == String(n.target).replace(/^s:/, "")) : S2.filter((x) => x[2] == n.target);
+        const X = window.aud298 && window.aud298(n);
+        const to = X ? X.to : n.scope == "one" ? nm[String(n.target).replace(/^s:/, "")] || "طالب" : n.scope == "grd" ? window.grd298(n.target) : n.scope == "all" ? "الجميع" : n.scope == "allS" ? "كل الطلاب" : n.scope == "allT" ? "كل المدرسين" : n.target;
+        const aud = X ? X.aud : n.scope == "grd" ? S2.filter((x) => String(n.target).split("+").includes(x[2])) : n.scope == "one" ? S2.filter((x) => "s:" + x[0] == n.target || x[0] == String(n.target).replace(/^s:/, "")) : S2.filter((x) => x[2] == n.target);
         const seen = aud.filter((x) => who.has(String(x[0]))), not = aud.filter((x) => !who.has(String(x[0])));
         const tot = aud.length || n.tot || 0, pc = tot ? Math.round(seen.length * 100 / tot) : 0;
         return '<div class="note1 st90"><div class="vh"><b>'.concat(E(n.title || ""), '</b><span class="chip ').concat(seen.length ? "good" : "", '">').concat(I("eye"), " شافه ").concat(A(seen.length || n.n || 0)).concat(tot ? " من " + A(tot) : "", '</span></div>\n        <div class="st90b"><i style="width:').concat(Math.min(100, pc), '%"></i></div>\n        <span class="sub">إلى: ').concat(E(to)).concat(n.nf ? " — " + A(n.nf) + " مرفق" : "").concat(n.date ? " — " + FD(n.date) : "", "</span>\n        ").concat(seen.length ? '<details><summary class="sub">'.concat(I("ok"), " شافوه (").concat(A(seen.length), ')</summary><p class="sub" style="margin:4px 0 0">').concat(seen.map((x) => E(x[1])).join("، "), "</p></details>") : "", "\n        ").concat(not.length ? '<details><summary class="sub">ما شافوه بعد ('.concat(A(not.length), ')</summary><p class="sub" style="margin:4px 0 0">').concat(not.map((x) => E(x[1])).join("، "), "</p></details>") : "", "</div>");
@@ -40460,7 +40461,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     const N = (D0.notes || []).filter((n) => n.cat == "tch").slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
     if (!N.length) return '<div class="box"><h3>'.concat(I("mail"), ' تبليغات المدرسين للطلاب ومرفقاتها</h3><p class="muted" style="margin:0">ما أرسل أي مدرس تبليغ بعد.</p></div>');
     const seen = D0.seen || {};
-    const to = (n) => n.scope == "sec" ? "شعبة " + n.target : n.scope == "one" ? sName(String(n.target || "").replace(/^s:/, "")) : n.scope == "allS" ? "كل الطلاب" : n.scope == "all" ? "الكل" : n.target || "";
+    const to = (n) => n.scope == "sec" ? "شعبة " + n.target : n.scope == "one" ? sName(String(n.target || "").replace(/^s:/, "")) : n.scope == "allS" ? "كل الطلاب" : n.scope == "grd" ? (window.grd298 || String)(n.target) : n.scope == "all" ? "الكل" : n.target || "";
     return '<div class="box"><h3>'.concat(I("mail"), " تبليغات المدرسين للطلاب ومرفقاتها (").concat(AD(N.length), ")</h3>").concat(N.slice(0, 150).map((n) => '<div class="tg215n"><div class="tg215nh"><b>'.concat(E(n.title), '</b><span class="chip">').concat(E(n.from || ""), '</span></div><p class="sub" style="margin:2px 0">إلى: ').concat(E(to(n)), " — ").concat(E(FD(n.date)), " — شافه ").concat(AD((seen[n.id] || []).length), "</p>").concat(n.body ? '<p style="margin:4px 0;white-space:pre-line">'.concat(E(n.body), "</p>") : "").concat(attHTML(n.files), "</div>")).join(""), "</div>");
   }
   on(() => {
@@ -53107,6 +53108,173 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     } catch (e) {
     }
   };
+})();
+</script>
+<script id="v298">(function() {
+  "use strict";
+  const W = window, D = document;
+  const on = (f) => {
+    try {
+      f();
+    } catch (e) {
+      console.warn("v298", e);
+    }
+  };
+  const has = () => {
+    try {
+      return typeof PS != "undefined" && PS && PS.kind == "t" && PS.key && PS.b;
+    } catch (e) {
+      return false;
+    }
+  };
+  const grade = (s) => String(s || "").replace(/\s+\S$/, "");
+  const GR = ["الرابع", "الخامس", "السادس"];
+  const ord = (s) => {
+    const i = GR.findIndex((g) => String(s).startsWith(g));
+    return i < 0 ? 9 : i;
+  };
+  const cmpS = (a, b) => ord(a) - ord(b) || String(a).localeCompare(String(b), "ar");
+  W.grd298 = (t) => String(t || "").split("+").map((g) => / /.test(g) && /\s\S$/.test(g) ? g : GR.includes(g) ? "الصف " + g + " كله" : g + " — كل الشعب").join("، ");
+  const groups = (secs) => {
+    const S = [...new Set(secs)].sort(cmpS), out = [];
+    GR.forEach((y) => {
+      const L = S.filter((s) => s.startsWith(y + " "));
+      const B = [...new Set(L.map(grade))];
+      if (B.length > 1) out.push(["grd|" + y, "الصف " + y + " كله (كل الفروع)"]);
+      B.forEach((b) => {
+        if (L.filter((s) => grade(s) == b).length > 1) out.push(["grd|" + b, b + " — كل الشعب"]);
+      });
+    });
+    return out;
+  };
+  const opt = (v, t) => {
+    const o = D.createElement("option");
+    o.value = v;
+    o.textContent = t;
+    return o;
+  };
+  const grp = (label, L) => {
+    const g = D.createElement("optgroup");
+    g.label = label;
+    L.forEach((x) => g.appendChild(opt(x[0], x[1])));
+    return g;
+  };
+  const allSecs = () => {
+    try {
+      return SN.slice();
+    } catch (e) {
+      return [];
+    }
+  };
+  const addAdmin = (s) => {
+    if (!s || s.querySelector("optgroup[data-298]")) return;
+    let secs = allSecs();
+    if (!secs.length) secs = [...s.querySelectorAll('option[value^="sec|"]')].map((o) => o.value.slice(4));
+    const L = groups(secs);
+    if (!L.length) return;
+    const g = grp("صف كامل", L);
+    g.setAttribute("data-298", "1");
+    s.insertBefore(g, s.querySelector("optgroup"));
+  };
+  const isGM = () => {
+    try {
+      return !!(PS.b.gv271 || localStorage.getItem("gv271_" + PS.key) == "1");
+    } catch (e) {
+      return false;
+    }
+  };
+  const R = { k: "", L: null, at: 0, sel: "" };
+  const load = async () => {
+    if (Date.now() - R.at < 3e4) return;
+    R.at = Date.now();
+    const k = PS.key;
+    try {
+      const r = await api71({ a: "notify", op: "list298", kind: "t", key: k, phone: PS.phone, nid: (typeof nid133K == "function" ? lsG(nid133K("t", k)) : "") || "" }, 45e3);
+      if (r && r.ok && r.gm) {
+        Object.assign(R, { k, L: r });
+        paint();
+      }
+    } catch (e) {
+    }
+  };
+  const full = (s) => {
+    const T = R.L.t.filter((x) => x[0] != PS.key).sort((a, b) => a[1].localeCompare(b[1], "ar"));
+    const ST = R.L.s.slice().sort((a, b) => a[1].localeCompare(b[1], "ar"));
+    const secs = [...new Set(ST.map((x) => x[2]).filter(Boolean))].sort(cmpS);
+    s.textContent = "";
+    s.appendChild(opt("", "اختر…"));
+    s.appendChild(grp("للجميع", [["all|", "الجميع (المدرسون والطلاب)"], ["allT|", "كل المدرسين"], ["allS|", "كل الطلاب"]]));
+    s.appendChild(grp("صف كامل", groups(secs)));
+    s.appendChild(grp("شعبة واحدة", secs.map((x) => ["sec|" + x, x])));
+    s.appendChild(grp("مدرس واحد", T.map((x) => ["one|t:" + x[0], x[1]])));
+    secs.forEach((sc) => s.appendChild(grp("طالب من " + sc, ST.filter((x) => x[2] == sc).map((x) => ["one|s:" + x[0], x[1]]))));
+  };
+  const paint = () => {
+    const s = D.getElementById("pn_to");
+    if (!s || !has()) return;
+    const gm = isGM();
+    if (gm && (R.k != PS.key || !R.L)) load();
+    const mode = gm && R.L && R.k == PS.key ? "gm" : "t";
+    if (s.getAttribute("data-298") == mode) return;
+    const keep = s.value || R.sel;
+    if (mode == "gm") {
+      full(s);
+      const box = s.closest(".box"), h = box && box.querySelector("h3");
+      if (h) {
+        const last = h.lastChild;
+        if (last && last.nodeType == 3) last.textContent = " إرسال تبليغ (مدير المدرسة)";
+      }
+    } else {
+      const mine = [...s.querySelectorAll('option[value^="sec|"]')].map((o) => o.value.slice(4));
+      const B = [...new Set(mine.map(grade))].map((b) => [b, mine.filter((x) => grade(x) == b)]).filter((x) => x[1].length > 1);
+      if (B.length) s.insertBefore(grp("صف كامل", B.map((x) => ["grd|" + x[1].join("+"), x[0] + " — كل شعبي"])), s.querySelector("optgroup"));
+    }
+    s.setAttribute("data-298", mode);
+    if (keep && [...s.options].some((o) => o.value == keep)) s.value = keep;
+    s.addEventListener("change", () => {
+      R.sel = s.value;
+    });
+  };
+  W.aud298 = (n) => {
+    if (!has() || !R.L || R.k != PS.key) return null;
+    const sc = n.scope, t = String(n.target || "");
+    const S = R.L.s, T = R.L.t.filter((x) => x[0] != PS.key);
+    const hit = (x, g) => x[2] == g || String(x[2]).startsWith(g + " ");
+    let a = [], to = "";
+    if (sc == "all") {
+      a = S.concat(T);
+      to = "الجميع";
+    } else if (sc == "allS") {
+      a = S;
+      to = "كل الطلاب";
+    } else if (sc == "allT") {
+      a = T;
+      to = "كل المدرسين";
+    } else if (sc == "grd") {
+      a = S.filter((x) => t.split("+").some((g) => hit(x, g)));
+      to = W.grd298(t);
+    } else if (sc == "sec") {
+      a = S.filter((x) => x[2] == t);
+      to = t;
+    } else if (sc == "one") {
+      a = (/^t:/.test(t) ? T : S).filter((x) => x[0] == t.slice(2));
+      to = a[0] ? a[0][1] : "";
+    }
+    return { aud: a, to };
+  };
+  let tm = 0;
+  const run = () => {
+    tm = 0;
+    on(() => {
+      addAdmin(D.getElementById("an_to"));
+      addAdmin(D.getElementById("nt_to"));
+      paint();
+    });
+  };
+  new MutationObserver(() => {
+    if (!tm) tm = setTimeout(run, 30);
+  }).observe(D.documentElement, { childList: true, subtree: true });
+  run();
 })();
 </script>
 </body></html>
