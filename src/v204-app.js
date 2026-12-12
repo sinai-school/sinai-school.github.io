@@ -148,7 +148,7 @@ html{-webkit-tap-highlight-color:transparent}button,a,.btn,.gsi,select,label,[on
   function audience(n) {
     let S = []; try { S = STA(); } catch (e) { }
     const sc = n.scope, t = String(n.target || "");
-    const stu = sc == "sec" ? S.filter(x => x.s == t) : sc == "allS" || sc == "all" ? S : sc == "one" && /^s:/.test(t) ? S.filter(x => x.id == t.slice(2)) : sc == "exg" ? S.filter(x => t.split("|").some(g => x.s == g || String(x.s).startsWith(g + " "))) : sc == "exs" ? S.filter(x => t.split("|").includes(x.id)) : [];
+    const stu = sc == "sec" ? S.filter(x => x.s == t) : sc == "allS" || sc == "all" ? S : sc == "one" && /^s:/.test(t) ? S.filter(x => x.id == t.slice(2)) : sc == "exg" ? S.filter(x => t.split("|").some(g => x.s == g || String(x.s).startsWith(g + " "))) : sc == "exs" ? S.filter(x => t.split("|").includes(x.id)) : sc == "grd" ? S.filter(x => t.split("+").some(g => x.s == g || String(x.s).startsWith(g + " "))) : [];
     const tch = sc == "allT" || sc == "all" ? staffNow() : sc == "one" && /^t:/.test(t) ? staffNow().filter(f => f.id == t.slice(2)) : [];
     return { stu, tch };
   }
@@ -198,8 +198,9 @@ html{-webkit-tap-highlight-color:transparent}button,a,.btn,.gsi,select,label,[on
       const S2 = ((PS.b.private || {}).studs2 || []), nm = {}; S2.forEach(x => { nm[String(x[0])] = x[1]; });
       const row = n => {
         const who = new Set((n.who || []).map(String));
-        const to = n.scope == "one" ? (nm[String(n.target).replace(/^s:/, "")] || "طالب") : n.target;
-        const aud = n.scope == "one" ? S2.filter(x => "s:" + x[0] == n.target || x[0] == String(n.target).replace(/^s:/, "")) : S2.filter(x => x[2] == n.target);
+        const X = window.aud298 && window.aud298(n);
+        const to = X ? X.to : n.scope == "one" ? (nm[String(n.target).replace(/^s:/, "")] || "طالب") : n.scope == "grd" ? window.grd298(n.target) : n.scope == "all" ? "الجميع" : n.scope == "allS" ? "كل الطلاب" : n.scope == "allT" ? "كل المدرسين" : n.target;
+        const aud = X ? X.aud : n.scope == "grd" ? S2.filter(x => String(n.target).split("+").includes(x[2])) : n.scope == "one" ? S2.filter(x => "s:" + x[0] == n.target || x[0] == String(n.target).replace(/^s:/, "")) : S2.filter(x => x[2] == n.target);
         const seen = aud.filter(x => who.has(String(x[0]))), not = aud.filter(x => !who.has(String(x[0])));
         const tot = aud.length || n.tot || 0, pc = tot ? Math.round(seen.length * 100 / tot) : 0;
         return `<div class="note1 st90"><div class="vh"><b>${E(n.title || "")}</b><span class="chip ${seen.length ? "good" : ""}">${I("eye")} شافه ${A(seen.length || n.n || 0)}${tot ? " من " + A(tot) : ""}</span></div>

@@ -508,7 +508,7 @@ input,select,textarea{max-width:100%;min-width:0}
     const N = (D0.notes || []).filter(n => n.cat == "tch").slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
     if (!N.length) return `<div class="box"><h3>${I("mail")} تبليغات المدرسين للطلاب ومرفقاتها</h3><p class="muted" style="margin:0">ما أرسل أي مدرس تبليغ بعد.</p></div>`;
     const seen = D0.seen || {};
-    const to = n => n.scope == "sec" ? "شعبة " + n.target : n.scope == "one" ? sName(String(n.target || "").replace(/^s:/, "")) : n.scope == "allS" ? "كل الطلاب" : n.scope == "all" ? "الكل" : (n.target || "");
+    const to = n => n.scope == "sec" ? "شعبة " + n.target : n.scope == "one" ? sName(String(n.target || "").replace(/^s:/, "")) : n.scope == "allS" ? "كل الطلاب" : n.scope == "grd" ? (window.grd298 || String)(n.target) : n.scope == "all" ? "الكل" : (n.target || "");
     return `<div class="box"><h3>${I("mail")} تبليغات المدرسين للطلاب ومرفقاتها (${AD(N.length)})</h3>${N.slice(0, 150).map(n => `<div class="tg215n"><div class="tg215nh"><b>${E(n.title)}</b><span class="chip">${E(n.from || "")}</span></div><p class="sub" style="margin:2px 0">إلى: ${E(to(n))} — ${E(FD(n.date))} — شافه ${AD((seen[n.id] || []).length)}</p>${n.body ? `<p style="margin:4px 0;white-space:pre-line">${E(n.body)}</p>` : ""}${attHTML(n.files)}</div>`).join("")}</div>`;
   }
   on(() => {

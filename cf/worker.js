@@ -325,11 +325,13 @@ async function notesAll_() {
   const R = G.L;
   return MEMO.notes = gcSet('notes', R.map(n => ({ id: String(n.id), scope: n.scope, target: n.target, from: n.frm, title: n.title, body: n.body, date: n.date, cat: n.cat || 'adm', files: fu_(fl_(n.files)) })));
 }
+/* v298: نطاق grd — صف كامل («الرابع العلمي») أو عدة شعب مفصولة بـ + بتبليغ واحد */
+const grdHit_ = (t, secs) => String(t || '').split('+').some(g => g && secs.some(x => x === g || String(x).startsWith(g + ' ')));
 async function notesFor_(kind, key, secs, pub) {
   const o = [];
   for (const n of await notesAll_()) {
     const t = n.target, sc = n.scope;
-    const ok = sc === 'all' || (sc === 'allS' && kind === 's') || (sc === 'allT' && kind === 't') || (sc === 'sec' && kind === 's' && secs.includes(t)) || (!pub && sc === 'one' && t === kind + ':' + key)
+    const ok = sc === 'all' || (sc === 'allS' && kind === 's') || (sc === 'allT' && kind === 't') || (sc === 'sec' && kind === 's' && secs.includes(t)) || (sc === 'grd' && kind === 's' && grdHit_(t, secs)) || (!pub && sc === 'one' && t === kind + ':' + key)
       || (sc === 'exg' && kind === 's' && String(t || '').split('|').some(g => g && secs.some(x => x === g || String(x).startsWith(g + ' ')))) || (!pub && sc === 'exs' && kind === 's' && String(t || '').split('|').includes(key));
     if (ok) o.push({ id: n.id, from: n.from, title: n.title, body: n.body, date: n.date, cat: n.cat, files: n.files || [] });
   }
@@ -339,16 +341,21 @@ async function notesFor_(kind, key, secs, pub) {
 }
 const noteAdd_ = async o => { const r = await run('insert into notes(id,scope,target,frm,title,body,date,cat,files) values(?,?,?,?,?,?,?,?,?)', o.id, o.scope, o.target, o.from, o.title, o.body, o.date, o.cat, o.files); MEMO.notes = null; gcDel('notes'); try { await pushNote205_(o); } catch (e) { } return r; };
 const noteHas_ = async id => !!id && !!(await one('select id from notes where id=?', id));
+const GMFROM298 = 'مدير المدرسة — ';
 async function sentFor_(name) {
   name = String(name || '').replace(/\s+/g, ' ').trim(); if (!name) return [];
   const P = await private_(), M = {};
-  for (const r of (await seenAll_()).filter(x => x.kind === 's')) (M[r.id] = M[r.id] || []).push(r.key);
+  const MT = {}; for (const r of await seenAll_()) { const X = r.kind === 's' ? M : r.kind === 't' ? MT : null; if (X) (X[r.id] = X[r.id] || []).push(r.key); }
   const cnt = {}; for (const k in (P.s || {})) { if (/^tst-/.test(k)) continue; const v = P.s[k] || {}; for (const s of (v.secs || (v.s ? [v.s] : []))) cnt[s] = (cnt[s] || 0) + 1; }
+  const secsOf = k => { const v = (P.s || {})[k] || {}; return v.secs || (v.s ? [v.s] : []); };
+  const stuIds = Object.keys(P.s || {}).filter(k => !/^tst-/.test(k)), tchN = Object.keys(P.t || {}).filter(k => !/^tst-/.test(k)).length;
   const o = [];
   for (const n of await notesAll_()) {
-    if (String(n.from || '').replace(/\s+/g, ' ').trim() !== name || n.cat !== 'tch') continue;
-    const who = M[n.id] || [];
-    o.push({ id: n.id, title: n.title, date: n.date, scope: n.scope, target: n.target, nf: (n.files || []).length, n: who.length, tot: n.scope === 'one' ? 1 : (cnt[n.target] || 0), who: who.slice(0, 200) });
+    const fr = String(n.from || '').replace(/\s+/g, ' ').trim(), gm = fr === GMFROM298 + name; /* v298: تبليغات مدير المدرسة */
+    if (!gm && (fr !== name || n.cat !== 'tch')) continue;
+    const sc = n.scope, tg = String(n.target || '');
+    const who = (M[n.id] || []).concat(sc === 'all' || sc === 'allT' || (sc === 'one' && /^t:/.test(tg)) ? (MT[n.id] || []) : []);
+    o.push({ id: n.id, title: n.title, date: n.date, scope: n.scope, target: n.target, nf: (n.files || []).length, n: who.length, tot: sc === 'one' ? 1 : sc === 'sec' ? (cnt[tg] || 0) : sc === 'grd' ? stuIds.filter(k => grdHit_(tg, secsOf(k))).length : (sc === 'allS' ? stuIds.length : sc === 'allT' ? tchN : sc === 'all' ? stuIds.length + tchN : 0), who: who.slice(0, 200) });
   }
   return o.reverse().slice(0, 40);
 }
@@ -844,14 +851,27 @@ async function handle(b) {
     if (a === 'notify') {
       if (y.kind !== 't') return { err: 'role' };
       const P = await private_(), me = (P.t || {})[y.key] || {}, secs = me.secs || [], studs = me.studs || [];
-      const sc = String(b.scope), tg = String(b.target);
-      if (sc === 'sec' && !secs.includes(tg)) return { err: 'scope' };
-      if (sc === 'one' && !studs.includes(tg.replace(/^s:/, ''))) return { err: 'scope' };
-      if (sc !== 'sec' && sc !== 'one') return { err: 'scope' };
+      /* v298 (طلب المستخدم): مدير المدرسة (GV257) يرسل من بوابته لمدرس/كل المدرسين/طالب/صف/كل الطلاب/الجميع */
+      const gm = (await kvJ('GV257', ['st001'])).includes(y.key);
+      if (b.op === 'list298') {
+        if (!gm) return { err: 'role' };
+        const L = k => Object.keys(P[k] || {}).filter(x => !/^tst-/.test(x));
+        return { ok: 1, gm: 1, t: L('t').map(k => [k, P.t[k].n || '']), s: L('s').map(k => [k, P.s[k].n || '', P.s[k].s || '']) };
+      }
+      const sc = String(b.scope), tg = String(b.target || ''), parts = tg.split('+').filter(Boolean);
+      if (gm) {
+        const okOne = /^s:/.test(tg) ? !!(P.s || {})[tg.slice(2)] : /^t:/.test(tg) && !!(P.t || {})[tg.slice(2)];
+        if (!(['all', 'allS', 'allT'].includes(sc) || ((sc === 'sec' || sc === 'grd') && parts.length) || (sc === 'one' && okOne))) return { err: 'scope' };
+      } else {
+        if (sc === 'sec' && !secs.includes(tg)) return { err: 'scope' };
+        if (sc === 'grd' && (!parts.length || !parts.every(x => secs.includes(x)))) return { err: 'scope' };
+        if (sc === 'one' && !studs.includes(tg.replace(/^s:/, ''))) return { err: 'scope' };
+        if (sc !== 'sec' && sc !== 'one' && sc !== 'grd') return { err: 'scope' };
+      }
       const ci = cid_(b); if (await noteHas_(ci)) return { ok: 1, dup: 1, nf: -1 };
       if (await noteDup_(sc, tg, b.title, b.body)) return { ok: 1, dup: 1, nf: -1 };
       const F = await allFiles_(b);
-      await noteAdd_({ id: ci || uid().slice(0, 8), scope: sc, target: tg, from: y.a.name, title: String(b.title || '').slice(0, 120), body: String(b.body || '').slice(0, 8000), date: now(), cat: 'tch', files: F.out.length ? JSON.stringify(F.out) : '' });
+      await noteAdd_({ id: ci || uid().slice(0, 8), scope: sc, target: tg, from: gm ? GMFROM298 + y.a.name : y.a.name, title: String(b.title || '').slice(0, 120), body: String(b.body || '').slice(0, 8000), date: now(), cat: gm ? 'adm' : 'tch', files: F.out.length ? JSON.stringify(F.out) : '' });
       return { ok: 1, nf: F.n, ferr: F.err };
     }
     if (a === 'inbox') { const P = await private_(), pv = (P[y.kind] || {})[y.key] || {}, secs = pv.secs || (pv.s ? [pv.s] : []); const o = { ok: 1, notes: await notesFor_(y.kind, y.key, secs), at: now(), sa: (await kvGet('snapat')) || '' }; try { o.rv277 = await rv277_(); } catch (e) { } try { const pr = await profGet_(y.kind, y.key); if (pr) { o.pu = String(pr.updated || ''); if (String(b.pu || '') !== o.pu) o.profile = JSON.parse(pr.json || '{}'); } } catch (e) { } /* v217: المعلومات الخاصة (شعب المدرس وطلابه، معلومات الطالب) توصل بالفحص الخفيف إذا تغيّرت */ if ('pvh' in b) { try { const rl = y.kind === 's' ? ((gcGet('rel217', 15000) || gcSet('rel217', await kvJ('REL', { c: [] }))).c || []) : 0, uv = y.kind === 's' && !schoolNid_(gcGet('nf217', 15000) || gcSet('nf217', await kvJ('NIDFIX', {})), P, y.kind, y.key); o.pvh = h217_(JSON.stringify([pv, rl, uv ? 1 : 0])).toString(36); if (String(b.pvh || '') !== o.pvh) { o.private = pv; o.pvch = 1; } } catch (e) { } } await extra202_(o, y); try { await extra204_(o, y); } catch (e) { } /* v271: مدير المدرسة (GV257) — الجهاز يعرف إن عنده «درجات المدرسين» و«نظام المدرسة» حتى لو تأخر الطلب الثاني */ if (y.kind === 't') { try { const GV = gcGet('gv271', 60000) || gcSet('gv271', await kvJ('GV257', ['st001'])); if ((GV || []).includes(y.key)) o.gv = 1; } catch (e) { } } return gate_(o, y); }
@@ -2066,6 +2086,7 @@ async function pushNote205_(o) {
     if (sc === 'allT') return x.kind === 't';
     if (sc === 'one') return t === x.kind + ':' + x.key;
     if (sc === 'sec') return x.kind === 's' && secsOf('s', x.key).includes(t);
+    if (sc === 'grd') return x.kind === 's' && grdHit_(t, secsOf('s', x.key));
     if (sc === 'exg') return x.kind === 's' && t.split('|').some(g => g && secsOf('s', x.key).some(s => s === g || String(s).startsWith(g + ' ')));
     if (sc === 'exs') return x.kind === 's' && t.split('|').includes(x.key);
     return false;
@@ -2594,17 +2615,18 @@ async function nt296_(b, a) {
   const q = String(b.q || ''), from = a.own ? 'إدارة المدرسة' : 'إدارة المدرسة — ' + (a.name || '');
   if (q === 'list') {
     const R = await all("select id,kind,key,name,text,date,status,files,reply,rdate from reports where tgt='adm' and kind in ('s','t') order by date desc limit 400");
-    const N = await all("select id,scope,title,date from notes where frm=? order by date desc limit 60", from);
+    const N = await all("select id,scope,target,title,date from notes where frm=? order by date desc limit 60", from);
     return { ok: 1, rep: R.map(r => ({ id: r.id, k: r.kind, n: r.name || '', t: r.text || '', d: r.date, st: r.status || 'new', f: fl_(r.files).map(z => ({ n: z.n, u: z.u || (z.id ? ORIGIN + '/f/' + z.id : '') })), r: r.reply || '', rd: r.rdate || '' })), sent: N };
   }
   if (q === 'send') {
-    const sc = String(b.scope || ''); if (!['all', 'allS', 'allT'].includes(sc)) return { err: 'scope' };
+    const sc = String(b.scope || ''); const tg = sc === 'grd' ? String(b.target || '').slice(0, 120) : '';
+    if (!['all', 'allS', 'allT'].includes(sc) && !tg) return { err: 'scope' };
     const title = String(b.title || '').trim().slice(0, 120), body = String(b.body || '').trim().slice(0, 8000);
     if (!title && !body) return { err: 'text' };
     const ci = cid_(b); if (ci && await noteHas_(ci)) return { ok: 1, dup: 1 };
-    if (await noteDup_(sc, '', title, body)) return { ok: 1, dup: 1 };
+    if (await noteDup_(sc, tg, title, body)) return { ok: 1, dup: 1 };
     const F = await allFiles_({ files: (Array.isArray(b.files) ? b.files : []).slice(0, 5) });
-    await noteAdd_({ id: ci || uid().slice(0, 8), scope: sc, target: '', from, title: title || 'تبليغ', body, date: now(), cat: 'adm', files: F.out.length ? JSON.stringify(F.out) : '' });
+    await noteAdd_({ id: ci || uid().slice(0, 8), scope: sc, target: tg, from, title: title || 'تبليغ', body, date: now(), cat: 'adm', files: F.out.length ? JSON.stringify(F.out) : '' });
     return { ok: 1, nf: F.n, ferr: F.err };
   }
   if (q === 'reply' || q === 'status') {

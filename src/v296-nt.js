@@ -95,7 +95,7 @@
     const reps = `<div class="box"><h3>${I("mail")} البلاغات من الطلاب والمدرسين ${nn ? `<span class="chip bad">${AD(nn)} جديد</span>` : ""}</h3>
       <div class="tools"><button class="btn ${S.f == "new" ? "" : "ghost"} sm" onclick="nt296F('new')">الجديدة (${AD(nn)})</button><button class="btn ${S.f == "all" ? "" : "ghost"} sm" onclick="nt296F('all')">كل البلاغات (${AD((S.rep || []).length)})</button><button class="btn ghost sm" onclick="nt296Load()">تحديث</button></div>
       ${S.err == "role" ? '<p class="muted">لا تملك صلاحية هذا القسم.</p>' : S.err == "net" && !S.rep ? '<p class="muted">تعذّر الاتصال — حاول مرة أخرى.</p>' : !S.rep ? '<p class="muted">جارٍ التحميل…</p>' : L.length ? L.map(card).join("") : `<p class="muted">${S.f == "new" ? "لا توجد بلاغات جديدة." : "لا توجد بلاغات."}</p>`}</div>`;
-    const sent = S.sent.length ? `<details class="box"><summary><b>تبليغاتي المرسلة (${AD(S.sent.length)})</b></summary><div class="tw"><table><tr><th class="l">العنوان</th><th>إلى</th><th>التاريخ</th></tr>${S.sent.map(n => `<tr><td class="l">${E(n.title)}</td><td>${{ all: "الجميع", allS: "كل الطلاب", allT: "كل المدرسين" }[n.scope] || ""}</td><td>${DT(n.date)}</td></tr>`).join("")}</table></div></details>` : "";
+    const sent = S.sent.length ? `<details class="box"><summary><b>تبليغاتي المرسلة (${AD(S.sent.length)})</b></summary><div class="tw"><table><tr><th class="l">العنوان</th><th>إلى</th><th>التاريخ</th></tr>${S.sent.map(n => `<tr><td class="l">${E(n.title)}</td><td>${{ all: "الجميع", allS: "كل الطلاب", allT: "كل المدرسين" }[n.scope] || (n.scope == "grd" && W.grd298 ? E(W.grd298(n.target)) : "")}</td><td>${DT(n.date)}</td></tr>`).join("")}</table></div></details>` : "";
     return `<div class="vh"><h2>التبليغات والبلاغات</h2><span class="sub">إرسال تبليغ ومتابعة بلاغات الطلاب والمدرسين والرد عليها</span></div>${notifBan()}${ro ? "" : send}${reps}${sent}`;
   }
 
@@ -114,11 +114,11 @@
   W.nt296Send = async () => {
     const to = D.getElementById("nt_to").value, t = D.getElementById("nt_t").value.trim(), b = D.getElementById("nt_b").value.trim();
     if (!t && !b) return T("اكتب عنوان التبليغ أو نصه", "err");
-    const who = { allT: "كل المدرسين", allS: "كل الطلاب", all: "الجميع (المدرسين والطلاب)" }[to];
+    const [scope, target] = to.split("|"), who = { allT: "كل المدرسين", allS: "كل الطلاب", all: "الجميع (المدرسين والطلاب)" }[scope] || D.getElementById("nt_to").selectedOptions[0].textContent;
     if (!confirm("سيُرسل التبليغ إلى " + who + ". هل تريد المتابعة؟")) return;
     const btn = D.getElementById("nt_go"); if (btn) { btn.disabled = true; btn.textContent = "⏳ جارٍ الإرسال…"; }
     try {
-      const r = await call({ q: "send", scope: to, title: t, body: b, files: S.files, cid: "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) });
+      const r = await call({ q: "send", scope, target: target || "", title: t, body: b, files: S.files, cid: "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) });
       if (r && r.ok) { T(r.dup ? "أُرسل هذا التبليغ سابقاً" : "أُرسل التبليغ إلى " + who); S.files = []; D.getElementById("nt_t").value = ""; D.getElementById("nt_b").value = ""; await load(1); render(); return; }
       T(r && r.err == "role" ? "لا تملك صلاحية الإرسال" : "لم يُرسل التبليغ — حاول مرة أخرى", "err");
     } catch (e) { T("لم يُرسل التبليغ — تحقق من الإنترنت", "err"); }
