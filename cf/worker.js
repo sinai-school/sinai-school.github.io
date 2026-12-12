@@ -528,6 +528,14 @@ async function repReply202_(b, y) {
 /* v233: مادة الدرجة يجب أن تكون مادة المدرس في شعبة الطالب حسب الجدول.
    السبب: قائمة «المادة» في بوابة المدرس كانت تعرض كل مواده لكل الشعب، فأُرسلت درجات الخامس الأدبي باسم «اجتماع» (مادة الرابع). */
 async function tgId233_(tkey, label, subj, sk) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(tkey + '|' + label + '|' + subj + '|' + sk)))].slice(0, 12).map(x => x.toString(16).padStart(2, '0')).join(''); }
+/* v299: كل درجات طالب واحد (بحث «درجات المدرسين») — صفوفه فقط بفهرس tgr_s، مع مواد شعبته ومدرسيها */
+async function stuGr299_(sk) {
+  sk = String(sk || ''); if (!sk) return { err: 'sk' };
+  const rows = await all('select tkey,tname,subj,label,val,note,date,x from tgr where skey=? order by date desc limit 1000', sk);
+  const PT = ((await private_()) || {}).t || {}, subs = [];
+  try { const M = await tsj233_(); if (M) for (const [k, L] of M) { const i = k.indexOf('|'); if (k.slice(i + 1) !== sk) continue; const t = k.slice(0, i); for (const sj of L) subs.push([sj, (PT[t] || {}).n || '']); } } catch (e) { }
+  return { ok: 1, rows: rows.map(r => ({ subj: r.subj, label: r.label, val: r.val, note: r.note, date: r.date, x: r.x, t: (PT[r.tkey] || {}).n || r.tname || '' })), subs };
+}
 async function tsj233_() {
   let S = null; try { S = await snObj226_(); } catch (e) { S = null; }
   if (!S || !Array.isArray(S.J.cells) || !Array.isArray(S.J.sid) || !Array.isArray(S.J.subj)) return null;
@@ -927,6 +935,8 @@ async function handle(b) {
         const R = await all('select tkey,count(*) n,max(date) d from tgr group by tkey');
         /* v259: بس الملاك الحالي اللي يدرّس (عنده شعب بالجدول أو تكليف) */ const cur = k => !/^tst-/.test(k) && PT[k] && ((PT[k].secs || []).length > 0); return { ok: 1, list: R.filter(r => cur(r.tkey)).map(r => ({ k: r.tkey, n: r.n, d: r.d, nm: (PT[r.tkey] || {}).n || '' })), t: Object.keys(PT).filter(cur).map(k => [k, (PT[k] || {}).n || k]) };
       }
+      if (b.op === 'stu') return stuGr299_(b.skey);
+      if (b.op === 'studs') { const M = new Map(); for (const k in PT) for (const x of (PT[k].studs2 || [])) if (x && x[0] && !/^tst-/.test(x[0])) M.set(x[0], [x[0], x[1] || '', x[2] || '']); return { ok: 1, studs: [...M.values()] }; }
       if (b.op === 'rows') {
         const rows = await all('select subj,label,skey,val,note,date,x from tgr where tkey=? order by date desc limit 6000', String(b.tkey || ''));
         const st = {}; rows.forEach(r => { const s = PSS[r.skey]; if (s && !st[r.skey]) st[r.skey] = [s.n || '', s.s || '']; });
@@ -1048,6 +1058,7 @@ async function admin_(b) {
   /* v215b: تفاصيل الدرجات اللي أرسلها المدرس (لكل طالب) */
   if (b.op === 'ga244') { if ('ga' in b) { const P0 = await kvJ('priv', { t: {} }), L = (Array.isArray(b.ga) ? b.ga : []).filter(r => Array.isArray(r) && P0.t && P0.t[String(r[0])] && String(r[1] || '').trim() && String(r[2] || '').trim()).slice(0, 200).map(r => [String(r[0]), String(r[1]).trim().slice(0, 60), String(r[2]).trim().slice(0, 60)]); await kvPut('GA244', L); await privBump_(); if (G_SN226) G_SN226.sj233 = null; return { ok: 1, ga: L }; } return { ok: 1, ga: await ga244_() }; }
   /* v247: كل درجات مدرس واحد (لعرض «درجات المدرسين» حسب المدرس ← المادة والشعبة) */
+  if (b.op === 'tgrS') return stuGr299_(b.skey);
   if (b.op === 'tgrT') return { ok: 1, rows: await all('select subj,label,skey,val,note,date,x from tgr where tkey=? order by date desc limit 6000', String(b.tkey || '')) };
   if (b.op === 'devs274') { await ens274_(); return { ok: 1, rows: (await all('select os,kind,key,first,last from appdev')).map(r => [r.os, r.kind || '', r.key || '', +r.first || 0, +r.last || 0]) }; }
   if (b.op === 'tgrDet') return { ok: 1, rows: await all('select skey,val,note,date,x from tgr where tkey=? and subj=? and label=? order by date desc limit 400', String(b.tkey || ''), String(b.subj || ''), String(b.label || '')) };
