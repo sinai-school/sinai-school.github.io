@@ -30,7 +30,7 @@
   const busyUI = () => {
     if (typing()) return true;
     try { if (W.__holdRL && W.__holdRL()) return true; } catch (e) { }
-    if (D.querySelector("#lb206, .av207, #snd206, .prfb")) return true;          /* عارض صور / إرسال */
+    if (D.querySelector("#av297, #lb206, .av207, #snd206, .prfb")) return true;          /* عارض صور / إرسال */
     if (D.querySelector('input[type=file]:focus')) return true;
     return false;
   };

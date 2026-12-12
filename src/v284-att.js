@@ -56,7 +56,11 @@
     const u = norm(h), im = a.querySelector("img"), txt = (a.textContent || "").trim();
     const name = (im && im.getAttribute("alt")) || txt || a.getAttribute("download") || "مرفق";
     e.preventDefault(); e.stopPropagation();
-    if (im || a.classList.contains("pf70i") || IMGX.test(name)) showImg(u, name);
-    else saveIt(u, name);
+    if (im || a.classList.contains("pf70i") || IMGX.test(name)) return showImg(u, name);
+    if (typeof W.v204View != "function") return saveIt(u, name);
+    const box = a.closest(".pf70, .fls, .fl, .note1, .rc") || a.parentElement;
+    const L = [...box.querySelectorAll("a[href]")].filter(x => isFile(x.getAttribute("href")));
+    const F = L.map((x, j) => ({ u: norm(x.getAttribute("href")), n: x === a ? name : (x.textContent || "").trim() || "مرفق " + (j + 1) }));
+    W.v204View(F, Math.max(0, L.indexOf(a)));
   }, true);
 })();

@@ -230,7 +230,7 @@
     };
   }
   const canBack = () => {
-    if (D.getElementById("lb206") || D.getElementById("nm206")) return true;
+    if (D.getElementById("av297") || D.getElementById("lb206") || D.getElementById("nm206")) return true;
     if (portalOn()) return typeof PVH != "undefined" && PVH.length > 0;
     const app = D.getElementById("app"); if (!app || app.hidden) return false;
     if (typeof NAVH != "undefined" && NAVH.length) return true;
@@ -243,6 +243,7 @@
     TRAP = 0;
     /* v248: عارض صور بوابة الأرشفة (ومحرر القص) يسدّ نفسه بالرجوع — لا نرجع قسم (كان يطلع من الأرشيف كله) */
     if (D.getElementById("ar238v") || D.getElementById("ar238c")) { setTimeout(trap, 80); return; }
+    const av = D.getElementById("av297"); if (av) { av.remove(); trap(); return; }
     const lb = D.getElementById("lb206"); if (lb) { lb.remove(); trap(); return; }
     const nm = D.getElementById("nm206"); if (nm) { nm.remove(); NM = 0; trap(); return; }
     if (!canBack()) return;
