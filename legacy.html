@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v300b-12130705";
+<script>window.APP_VER = "2k7v300c-12130720";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -53644,6 +53644,77 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   new MutationObserver(() => {
     if (!tm) tm = setTimeout(run, 40);
   }).observe(D.documentElement, { childList: true, subtree: true });
+})();
+(function() {
+  "use strict";
+  const W = window, G = (n) => {
+    try {
+      return (0, eval)(n);
+    } catch (e) {
+      return void 0;
+    }
+  };
+  const LOG = [], ERR = [];
+  const push = (o) => {
+    const g = G("GX"), d = G("DLG");
+    if (!d || W.GXOWN || !g || !g.tok) return;
+    LOG.push(o);
+    if (LOG.length > 6) LOG.shift();
+    clearTimeout(push.t);
+    push.t = setTimeout(send, 1500);
+  };
+  async function send() {
+    const g = G("GX");
+    if (!g || !g.tok || !LOG.length) return;
+    const L = LOG.splice(0);
+    try {
+      await (W.__api300 || G("api"))({ a: "stf", op: "clog300", tok: g.tok, log: JSON.stringify({ v: W.APP_VER, ua: navigator.userAgent.slice(0, 160), L, E: ERR.slice(-6) }).slice(0, 6e3) }, g.url);
+    } catch (e) {
+    }
+  }
+  W.addEventListener("error", (e) => {
+    ERR.push(String(e.message || "").slice(0, 160) + " @" + String(e.filename || "").split("/").pop() + ":" + e.lineno);
+    if (ERR.length > 10) ERR.shift();
+  });
+  W.addEventListener("unhandledrejection", (e) => {
+    ERR.push("rej " + String(e.reason && (e.reason.message || e.reason) || "").slice(0, 160));
+    if (ERR.length > 10) ERR.shift();
+  });
+  let last = { v: "", t: 0 };
+  const hook = () => {
+    const v0 = G("view");
+    if (typeof v0 != "function") return false;
+    if (v0.__c300) return true;
+    const w = function(v2) {
+      const want = v2, d = G("DLG");
+      let thrown = null, r;
+      try {
+        r = v0.apply(this, arguments);
+      } catch (e) {
+        thrown = String(e && e.message || e).slice(0, 200);
+      }
+      try {
+        const cur = G("cur");
+        if (want && want != "h") last = { v: want, t: Date.now() };
+        if (d && want && want != "h" && cur == "h") push({ k: "blocked", want, secs: (d.secs || []).includes(want), n: (d.secs || []).length, thrown });
+        else if (d && want == "h" && last.v && Date.now() - last.t < 4e3) push({ k: "back", from: last.v, cur, st: String(new Error().stack || "").split("\n").slice(2, 7).map((s) => s.trim().slice(0, 90)).join(" | ") });
+        else if (thrown) push({ k: "throw", want, thrown });
+      } catch (e) {
+      }
+      if (thrown) throw new Error(thrown);
+      return r;
+    };
+    w.__c300 = 1;
+    W.__view300 = w;
+    (0, eval)("view = window.__view300");
+    return true;
+  };
+  if (!hook()) {
+    let n = 0;
+    const t = setInterval(() => {
+      if (hook() || ++n > 60) clearInterval(t);
+    }, 500);
+  }
 })();
 </script>
 </body></html>
