@@ -148,6 +148,40 @@ if REQ.get('gvchk270'):
                 except Exception as e: _o[nm] = 'ERR ' + repr(e)[:150]
     except Exception as e: _o['err'] = repr(e)[:200]
     log['gvchk270'] = _o
+# v302: فحص «تبليغاتي المرسلة» بالخادم الجديد — لكل مدرس مسجّل: inbox الحي مقابل الحساب القديم (قراءة كاملة) — بدون أسماء بالسجل
+if REQ.get('chk302'):
+    import urllib.request as _u8
+    def _api8(b):
+        r = _u8.Request('https://sinai.7svyn82yzr.workers.dev/', data=json.dumps(b).encode(), headers={'Content-Type': 'text/plain', 'User-Agent': 'sinai-ops'})
+        return json.loads(_u8.urlopen(r, timeout=40).read())
+    _o = {'tch': 0, 'ok': 0, 'same': 0, 'diff': [], 'err': []}
+    try:
+        _N = q("select id,scope,target,frm,cat from notes order by seq")
+        _S = {}
+        for r in q("select id,kind,key from seen where key not like 'tst-%'"): _S.setdefault((r['id'], r['kind']), []).append(r['key'])
+        _ws = lambda x: re.sub(r'\s+', ' ', str(x or '')).strip()
+        def _exp(name):
+            name = _ws(name); o = []
+            for n in _N:
+                fr = _ws(n['frm']); gm = fr in ('مدير المدرسة — ' + name, 'إدارة المدرسة — ' + name)
+                if not gm and (fr != name or (n['cat'] or 'adm') != 'tch'): continue
+                sc, tg = n['scope'], str(n['target'] or '')
+                who = _S.get((str(n['id']), 's'), []) + (_S.get((str(n['id']), 't'), []) if sc in ('all', 'allT') or (sc == 'one' and tg.startswith('t:')) else [])
+                o.append([str(n['id']), len(who)])
+            return o[::-1][:40]
+        for a in q("select key,name,phone,nid from acc where kind='t' and key not like 'tst-%'")[:45]:
+            _o['tch'] += 1
+            try:
+                r = _api8({'a': 'inbox', 'kind': 't', 'key': a['key'], 'phone': a['phone'], 'nid': a['nid'] or ''})
+                if not r.get('ok'): _o['err'].append(str(r.get('err'))[:30]); continue
+                _o['ok'] += 1
+                got = [[str(x.get('id')), x.get('n')] for x in (r.get('sent') or [])]
+                ex = _exp(a['name'])
+                if got == ex: _o['same'] += 1
+                else: _o['diff'].append({'got': len(got), 'exp': len(ex), 'idsame': [g[0] for g in got] == [e[0] for e in ex]})
+            except Exception as e: _o['err'].append(repr(e)[:60])
+    except Exception as e: _o['fatal'] = repr(e)[:200]
+    log['chk302'] = _o
 # v226: فحص حي للخادم — النسخة العامة بدون أسماء للصفحة الجديدة (بدون ما يطبع أي اسم)
 if REQ.get('chk226'):
     import urllib.request as _u, gzip as _gz, base64 as _b
