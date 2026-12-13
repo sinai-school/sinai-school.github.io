@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v300d-12130725";
+<script>window.APP_VER = "2k7v300e-12130735";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -40194,7 +40194,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       DET[k] = "…";
       redraw();
       try {
-        const x = await api({ a: "admin", secret: APIK.secret, op: "tgrDet", tkey: r.tkey, subj: r.subj, label: r.label }, APIK.url);
+        const x = await api({ a: "admin", secret: (APIK || {}).secret, op: "tgrDet", tkey: r.tkey, subj: r.subj, label: r.label }, (APIK || {}).url);
         DET[k] = x && x.ok ? x.rows : "err";
       } catch (e) {
         DET[k] = "err";
@@ -40273,7 +40273,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     if (!quiet) box247();
     for (let k = 0; k < 2; k++) {
       try {
-        const x = await api({ a: "admin", secret: APIK.secret, op: "tgrT", tkey: t }, APIK.url);
+        const x = await api({ a: "admin", secret: (APIK || {}).secret, op: "tgrT", tkey: t }, (APIK || {}).url);
         if (x && x.ok) {
           R247[t] = x.rows || [];
           break;
@@ -40447,7 +40447,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     if (!F.length) return "";
     const base = () => {
       try {
-        return String(APIK && APIK.url || "https://sinai.7svyn82yzr.workers.dev").replace(/\/$/, "");
+        return String(APIK && (APIK || {}).url || "https://sinai.7svyn82yzr.workers.dev").replace(/\/$/, "");
       } catch (e) {
         return "https://sinai.7svyn82yzr.workers.dev";
       }
@@ -53297,7 +53297,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     const n = typeof nid133K == "function" && typeof lsG == "function" ? lsG(nid133K(PS.kind, PS.key)) || "" : "";
     return { kind: PS.kind, key: PS.key, phone: PS.phone, nid: n };
   };
-  const call = (m, b) => m == "a" ? api(Object.assign({ a: "admin", secret: APIK.secret, op: b.op == "stu" ? "tgrS" : b.op }, b.skey ? { skey: b.skey } : {}), APIK.url) : (typeof api71 == "function" ? api71 : api)(Object.assign({ a: "tgv257" }, b, cred()), 45e3);
+  const call = (m, b) => m == "a" ? api(Object.assign({ a: "admin", secret: (APIK || {}).secret, op: b.op == "stu" ? "tgrS" : b.op }, b.skey ? { skey: b.skey } : {}), (APIK || {}).url) : (typeof api71 == "function" ? api71 : api)(Object.assign({ a: "tgv257" }, b, cred()), 45e3);
   const students = (m) => {
     if (m == "a") {
       let L = [];
