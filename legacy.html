@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v300e-12130735";
+<script>window.APP_VER = "2k7v300f-12130745";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -8031,7 +8031,12 @@ lPrint = function() {
 };
 const AWL = ["", "إنذار أولي", "إنذار نهائي", "إنذار بالفصل"], AWC = ["", "#946300", "#c2410c", "#b3261e"];
 const awLvl = (n) => n >= 21 ? 3 : n >= 14 ? 2 : n >= 7 ? 1 : 0;
-const holList = () => ydCfg().hol || [];
+const holList = () => {
+  const h = ydCfg().hol;
+  if (Array.isArray(h)) return h;
+  if (h && typeof h == "object") return Object.keys(h).sort().map((d) => ({ d, t: h[d] }));
+  return [];
+};
 const holSet = () => new Set(holList().map((h) => h.d));
 const isOffDay = (d, H) => {
   const w = (/* @__PURE__ */ new Date(d + "T12:00")).getDay();
@@ -8080,14 +8085,14 @@ function holAdd() {
     n++;
   }
   L.sort((x, y) => x.d < y.d ? -1 : 1);
-  YD.hol = L;
+  YD.hol = Object.fromEntries(L.map((h) => [h.d, h.t]));
   P.cfg();
   toast("أضيفت العطلة");
   render();
 }
 function holDel(d) {
   if (guard()) return;
-  YD.hol = holList().filter((h) => h.d != d);
+  YD.hol = Object.fromEntries(holList().filter((h) => h.d != d).map((h) => [h.d, h.t]));
   P.cfg();
   render();
 }
@@ -51886,7 +51891,17 @@ var __spreadValues = (a, b) => {
 };
 var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 (function() {
-  const HOL = (c) => c && c.hol || {};
+  const HOL = (c) => {
+    const h = c && c.hol;
+    if (Array.isArray(h)) {
+      const o = {};
+      h.forEach((x) => {
+        if (x && x.d) o[x.d] = x.t || "عطلة رسمية";
+      });
+      return o;
+    }
+    return h && typeof h == "object" ? h : {};
+  };
   const isoOf = (c, w, d) => isoD(new Date(ydStart(c).getTime() + (w * 7 + d) * dayMs));
   const holOf = (c, w, d) => HOL(c)[isoOf(c, w, d)] || "";
   window.ydHol291 = holOf;
@@ -51959,7 +51974,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     const S = _bs(...a);
     try {
       if (S && S.yd) {
-        const H = YD && YD.hol || {};
+        const H = HOL(YD);
         S.yd.hol = H;
         if (Object.keys(H).length) S.ver = hash(S.ver + "|hol|" + JSON.stringify(H));
       }
@@ -51975,7 +51990,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     const a = /* @__PURE__ */ new Date(f + "T12:00"), b = /* @__PURE__ */ new Date(t + "T12:00");
     if (b < a) return toast("تاريخ «إلى» قبل تاريخ «من»", "err");
     if ((b - a) / dayMs > 120) return toast("المدة طويلة جداً (أكثر من ٤ أشهر)", "err");
-    const H = __spreadValues({}, YD.hol || {});
+    const H = __spreadValues({}, HOL(YD));
     let k = 0;
     for (let d = new Date(a); d <= b; d = new Date(d.getTime() + dayMs)) if (d.getDay() <= 4) {
       H[isoD(d)] = n;
@@ -51988,7 +52003,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   };
   window.ydHolDel = function(iso) {
     if (guard()) return;
-    const H = __spreadValues({}, YD.hol || {});
+    const H = __spreadValues({}, HOL(YD));
     delete H[iso];
     YD.hol = H;
     ydSave();
