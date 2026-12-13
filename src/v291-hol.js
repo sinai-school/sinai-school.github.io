@@ -1,7 +1,7 @@
 /* ===== v291 (2026-12-05، طلب المستخدم: «بجدول مراقبة الساحة احدد يوم معين بيه عطلة رسمية واكتبها، مثلاً عطلة يوم النصر») =====
    YD.hol = {"YYYY-MM-DD": "اسم العطلة"} — اسمها يُكتب بيوم العطلة والجدول يزحف يوماً (طلب المستخدم). */
 (function () {
-  const HOL = c => (c && c.hol) || {};
+  const HOL = c => { const h = c && c.hol; if (Array.isArray(h)) { const o = {}; h.forEach(x => { if (x && x.d) o[x.d] = x.t || "عطلة رسمية"; }); return o; } return h && typeof h == "object" ? h : {}; }; /* v300f: القديم (v18) چان قائمة */
   const isoOf = (c, w, d) => isoD(new Date(ydStart(c).getTime() + (w * 7 + d) * dayMs));
   const holOf = (c, w, d) => HOL(c)[isoOf(c, w, d)] || "";
   window.ydHol291 = holOf;
@@ -59,7 +59,7 @@
   const _bs = buildSnap;
   buildSnap = function (...a) {
     const S = _bs(...a);
-    try { if (S && S.yd) { const H = (YD && YD.hol) || {}; S.yd.hol = H; if (Object.keys(H).length) S.ver = hash(S.ver + "|hol|" + JSON.stringify(H)) } } catch (e) { }
+    try { if (S && S.yd) { const H = HOL(YD); S.yd.hol = H; if (Object.keys(H).length) S.ver = hash(S.ver + "|hol|" + JSON.stringify(H)) } } catch (e) { }
     return S
   };
 
@@ -72,12 +72,12 @@
     const a = new Date(f + "T12:00"), b = new Date(t + "T12:00");
     if (b < a) return toast("تاريخ «إلى» قبل تاريخ «من»", "err");
     if ((b - a) / dayMs > 120) return toast("المدة طويلة جداً (أكثر من ٤ أشهر)", "err");
-    const H = { ...(YD.hol || {}) }; let k = 0;
+    const H = { ...HOL(YD) }; let k = 0;
     for (let d = new Date(a); d <= b; d = new Date(d.getTime() + dayMs)) if (d.getDay() <= 4) { H[isoD(d)] = n; k++ }
     if (!k) return toast("اليوم المختار جمعة أو سبت — لا توجد مراقبة فيه", "err");
     YD.hol = H; ydSave(); toast("أُضيفت العطلة: " + n + (k > 1 ? " (" + toAr(k) + " أيام دوام)" : ""));
   };
-  window.ydHolDel = function (iso) { if (guard()) return; const H = { ...(YD.hol || {}) }; delete H[iso]; YD.hol = H; ydSave() };
+  window.ydHolDel = function (iso) { if (guard()) return; const H = { ...HOL(YD) }; delete H[iso]; YD.hol = H; ydSave() };
   window.ydHolPick = function (iso) {
     const f = $("hol_f"), t = $("hol_t"), n = $("hol_n"); if (!f) return;
     f.value = iso; if (t) t.value = ""; f.closest(".box").scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => n && n.focus(), 350);

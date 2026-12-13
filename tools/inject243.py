@@ -20,6 +20,9 @@ R=[
  ('<span ${CE("subj")} data-ph="الموضوع">${esc(L.subj)}<', '<span ${CE("subj")} data-ph="الموضوع">${(typeof lMark70=="function"?lMark70(esc(L.subj)):esc(L.subj))}<'),
  ('sl.forEach((t,i)=>x2.fillText(t,lm+(rm-lm)*.3,y0+i*lhs+lhs/2,(rm-lm)*.32));', '(window.sigDraw265||((c,a,xr,y,h,mw)=>a.forEach((t,i)=>c.fillText(t,xr,y+i*h+h/2,mw))))(x2,sl,lm+(rm-lm)*.3,y0,lhs,(rm-lm)*.32,L.date?fmtD(L.date):"");'),
  ('${sl.length?sl.map((t,i)=>{const p=P3(t,{sz:14,jc:"right",a:60});', '${sl.length?sl.map((t,i)=>{const p=P3(t,{sz:14,jc:"right",a:60,...(window.sigRi265?sigRi265(sl,i,L.date?fmtD(L.date):""):{})});'),
+ ('const holList=()=>ydCfg().hol||[];', 'const holList=()=>{const h=ydCfg().hol;if(Array.isArray(h))return h;if(h&&typeof h=="object")return Object.keys(h).sort().map(d=>({d,t:h[d]}));return[]};'),
+ ('YD.hol=L;', 'YD.hol=Object.fromEntries(L.map(h=>[h.d,h.t]));'),
+ ('YD.hol=holList().filter(h=>h.d!=d);', 'YD.hol=Object.fromEntries(holList().filter(h=>h.d!=d).map(h=>[h.d,h.t]));'),
 ]
 for a,b in R:
     n=s.count(a)
