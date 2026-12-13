@@ -1046,6 +1046,14 @@ async function admin_(b) {
   if (b.op === 'snapPut') return snapPut_(b);
   if (b.op === 'snapAdd295') return { ok: 1, n: await snapAdd295_() };
   if (b.op === 'gv300') return gv300_(b);
+  if (b.op === 'gv300chk') { /* v300b: فحص صلاحيات حساب (بدون معلومات شخصية): مفاتيح المدرسين المطابقة، GV257، حسابات الصلاحيات المطابقة وأقسامها */
+    const nm = nz300_(b.name), P = await private_(), T = P.t || {}, ks = Object.keys(T).filter(k => (nz300_(T[k].n) + ' ').startsWith(nm + ' '));
+    const R = (await droles_()).filter(x => x && !x.own && (ks.includes(x.sid) || (nz300_(x.name) + ' ').startsWith(nm + ' '))).map(x => ({ id: x.id, u: x.u, sid: x.sid || '', ro: x.ro ? 1 : 0, on: x.on === 0 ? 0 : 1, secs: x.secs || [] }));
+    const A = {}; for (const k of ks) { const ac = await accGet_('t', k); A[k] = { n: (T[k].n || '').split(' ').length, portal: ac && ac.phone ? 1 : 0 }; }
+    let GV = []; try { GV = await kvJ('GV257', ['st001']); } catch (e) { }
+    let tk = 0; try { tk = (await one("select count(*) n from toks where v like ?", '%' + (R[0] ? R[0].id : 'zz') + '%')).n; } catch (e) { }
+    return { ok: 1, ks: A, gv: GV, roles: R, toks: tk };
+  }
   if (b.op === 'bkput') return bkput_(b);
   if (b.op === 'bklist') return { ok: 1, list: await bklist_() };
   if (b.op === 'bkget') return bkget_(b);
