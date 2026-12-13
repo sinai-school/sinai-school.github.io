@@ -35,6 +35,7 @@ final class Offline {
     };
     private static final Pattern VER = Pattern.compile("window\\.APP_VER=\"([^\"]*)\"");
     private static volatile boolean busy = false;
+    static boolean isBusy() { return busy; } /* v301: PollWorker ينتظر انتهاء التحديث بالخلفية */
     private static volatile long lastRun = 0;
 
     static File dir(Context c) { File d = new File(c.getFilesDir(), "site"); d.mkdirs(); return d; }

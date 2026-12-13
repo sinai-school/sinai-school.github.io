@@ -5,7 +5,7 @@
   var W = window, D = document, UA = navigator.userAgent || "";
   if (!/Chrome\//.test(UA) || /iPhone|iPad|iPod/.test(UA)) return; // سفاري/آيفون وفايرفوكس: عرضهم مختلف
   var st = D.createElement("style");
-  st.textContent = "input.d295::-webkit-datetime-edit{opacity:0}";
+  st.textContent = "input.d295::-webkit-datetime-edit,input.d295::-webkit-date-and-time-value{opacity:0}"; /* v301: أندرويد يرسم التاريخ بـ date-and-time-value فكان يطلع فوق تاريخنا */
   (D.head || D.documentElement).appendChild(st);
   var AR = "٠١٢٣٤٥٦٧٨٩", ar = function (n) { return String(n).replace(/[0-9]/g, function (d) { return AR[d]; }); };
   var cv = D.createElement("canvas"), cx = cv.getContext("2d"), CACHE = {};

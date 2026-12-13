@@ -82,6 +82,9 @@ public class PollWorker extends Worker {
     @Override
     public Result doWork() {
         Context c = getApplicationContext();
+        /* v301 (طلب المستخدم: «التحديث إجباري يوصل للكل حتى لو سادّين التطبيق»): كل ربع ساعة بالخلفية تنزل آخر نسخة من النظام
+           للجهاز، فأول ما ينفتح التطبيق ينفتح على الأحدث. */
+        try { Offline.refresh(c, true, null); long t0 = System.currentTimeMillis(); Thread.sleep(300); while (Offline.isBusy() && System.currentTimeMillis() - t0 < 150000) Thread.sleep(500); } catch (Exception e) { }
         SharedPreferences p = prefs(c);
         String url = p.getString("url", null), body = p.getString("body", null);
         if (url == null || body == null) return Result.success();

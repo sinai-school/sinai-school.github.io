@@ -364,6 +364,30 @@ async function sentFor_(name) {
    بس درجاته ونتائجه وتبليغاته الخاصة ما توصله لحد ما الإدارة تأكد رقم بطاقته (NIDFIX) */
 const schoolNid_ = (F, P, kind, key) => { const fx = nid_(F[kind + ':' + key]); if (fx) return fx; const pv = (P[kind] || {})[key] || {}; return nid_(pv.pre && pv.pre.nid) || nid_(pv.nid2) || ''; };
 async function unv_(kind, key) { if (kind !== 's') return false; return !schoolNid_(await kvJ('NIDFIX', {}), await private_(), kind, key); }
+/* v301: نسخة الصفحة لكل حساب بوابة (تشخيص من ما تطلعله صفحة رفع المستمسكات) — كتابة بالأكثر كل ٣٠ دقيقة لكل حساب */
+const PV301 = new Map();
+async function pver301_(y, b) {
+  const v = String((b && b.pv) || 'old').slice(0, 40), k = y.kind + '|' + y.key, t = Date.now(), o = PV301.get(k);
+  if (o && o.v === v && t - o.t < 1800000) return; PV301.set(k, { v, t });
+  await run('create table if not exists pver (kind text, key text, v text, ua text, at integer, primary key(kind,key))');
+  await run('insert into pver(kind,key,v,ua,at) values(?,?,?,?,?) on conflict(kind,key) do update set v=excluded.v,ua=excluded.ua,at=excluded.at', y.kind, y.key, v, String((b && b.ua) || '').slice(0, 40), t);
+}
+async function rv301_() {
+  const rv = await rv277_(); const A = await all("select kind,key from acc where kind in ('s','t') and key not like 'tst-%'");
+  let PV = []; try { PV = await all('select kind,key,v,ua,at from pver'); } catch (e) { }
+  const pm = new Map(PV.map(r => [r.kind + '|' + r.key, r]));
+  const P = await private_(); const out = { rv, acc: A.length, done: 0, need: 0, needBy: {}, needVer: {}, doneVer: {}, needSeen7: 0 };
+  for (const a of A) {
+    if (a.kind === 's' && P.s && P.s[a.key] && P.s[a.key].x) continue;
+    const pr = await profGet_(a.kind, a.key); let j = {}; try { j = JSON.parse((pr && pr.json) || '{}'); } catch (e) { }
+    const miss = []; if (!(pr && pr.photo)) miss.push('ph'); for (const sd of ['f', 'b', 'r']) if (!String(j['c277' + sd] || '').split('|')[0]) miss.push('c' + sd);
+    if (!(rv && j.rv277at && String(j.rv277at) >= rv && j.v3 === '1')) miss.push('rv');
+    const r = pm.get(a.kind + '|' + a.key), ver = r ? (r.v === 'old' ? 'old' : r.v.replace(/-.*/, '')) + '|' + (r.ua || '') : 'none';
+    if (miss.length) { out.need++; for (const m of miss) out.needBy[m] = (out.needBy[m] || 0) + 1; out.needVer[ver] = (out.needVer[ver] || 0) + 1; if (r && Date.now() - r.at < 7 * 864e5) out.needSeen7++; }
+    else { out.done++; out.doneVer[ver] = (out.doneVer[ver] || 0) + 1; }
+  }
+  return out;
+}
 async function gate_(o, x) {
   if (!(await unv_(x.kind, x.key))) return o;
   const pv = o.private || {};
@@ -883,6 +907,7 @@ async function handle(b) {
       await noteAdd_({ id: ci || uid().slice(0, 8), scope: sc, target: tg, from: gm ? gmFrom300_(y.key) + y.a.name : y.a.name, title: String(b.title || '').slice(0, 120), body: String(b.body || '').slice(0, 8000), date: now(), cat: gm ? 'adm' : 'tch', files: F.out.length ? JSON.stringify(F.out) : '' });
       return { ok: 1, nf: F.n, ferr: F.err };
     }
+    if (a === 'inbox' || a === 'bundle') { try { await pver301_(y, b); } catch (e) { } }
     if (a === 'inbox') { const P = await private_(), pv = (P[y.kind] || {})[y.key] || {}, secs = pv.secs || (pv.s ? [pv.s] : []); const o = { ok: 1, notes: await notesFor_(y.kind, y.key, secs), at: now(), sa: (await kvGet('snapat')) || '' }; try { o.rv277 = await rv277_(); } catch (e) { } try { const pr = await profGet_(y.kind, y.key); if (pr) { o.pu = String(pr.updated || ''); if (String(b.pu || '') !== o.pu) o.profile = JSON.parse(pr.json || '{}'); } } catch (e) { } /* v217: المعلومات الخاصة (شعب المدرس وطلابه، معلومات الطالب) توصل بالفحص الخفيف إذا تغيّرت */ if ('pvh' in b) { try { const rl = y.kind === 's' ? ((gcGet('rel217', 15000) || gcSet('rel217', await kvJ('REL', { c: [] }))).c || []) : 0, uv = y.kind === 's' && !schoolNid_(gcGet('nf217', 15000) || gcSet('nf217', await kvJ('NIDFIX', {})), P, y.kind, y.key); o.pvh = h217_(JSON.stringify([pv, rl, uv ? 1 : 0])).toString(36); if (String(b.pvh || '') !== o.pvh) { o.private = pv; o.pvch = 1; } } catch (e) { } } await extra202_(o, y); try { await extra204_(o, y); } catch (e) { } /* v271: مدير المدرسة (GV257) — الجهاز يعرف إن عنده «درجات المدرسين» و«نظام المدرسة» حتى لو تأخر الطلب الثاني */ if (y.kind === 't') { try { const GV = gcGet('gv271', 60000) || gcSet('gv271', await kvJ('GV257', ['st001'])); if ((GV || []).includes(y.key)) o.gv = 1; } catch (e) { } } return gate_(o, y); }
     if (a === 'repReply') return repReply202_(b, y);
     if (a === 'tgrade') return tgrade202_(b, y);
@@ -1047,6 +1072,7 @@ async function admin_(b) {
   if (b.op === 'snapAdd295') return { ok: 1, n: await snapAdd295_() };
   if (b.op === 'gv300') return gv300_(b);
   if (b.op === 'clog300') return { ok: 1, log: await kvJ('CLOG300', []) };
+  if (b.op === 'rv301') return rv301_();
   if (b.op === 'tgrStest') { const r0 = await one('select skey from tgr where skey like ? order by date desc limit 1', '%'); const t0 = Date.now(); let r; try { r = await stuGr299_(r0 && r0.skey); } catch (e) { return { ok: 0, err: String(e && e.message || e).slice(0, 300) }; } return { ok: 1, ms: Date.now() - t0, res: r && r.ok, err: r && r.err, rows: r && r.rows ? r.rows.length : -1 }; }
   if (b.op === 'gv300chk') { /* v300b: فحص صلاحيات حساب (بدون معلومات شخصية): مفاتيح المدرسين المطابقة، GV257، حسابات الصلاحيات المطابقة وأقسامها */
     const nm = nz300_(b.name), P = await private_(), T = P.t || {}, ks = Object.keys(T).filter(k => (nz300_(T[k].n) + ' ').startsWith(nm + ' '));

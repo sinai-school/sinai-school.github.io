@@ -111,3 +111,19 @@
   };
   if (!hook()) { let n = 0; const t = setInterval(() => { if (hook() || ++n > 60) clearInterval(t); }, 500); }
 })();
+
+/* v301: كل طلب inbox/bundle من البوابة يحمل نسخة الصفحة ونوع الجهاز (للتشخيص بالخادم: pver) */
+(function () {
+  "use strict";
+  const W = window, G = n => { try { return (0, eval)(n); } catch (e) { return undefined; } };
+  const UA = navigator.userAgent || "";
+  const dev = () => { let v = ""; try { v = W.SinaiApp && W.SinaiApp.ver ? String(W.SinaiApp.ver()) : ""; } catch (e) { } return /SinaiIOS/.test(UA) ? "ios" : /SinaiSchoolApp/.test(UA) ? "and" + v : /iPhone|iPad/.test(UA) ? "iweb" : /Android/.test(UA) ? "aweb" : "web"; };
+  let n = 0;
+  const hook = () => {
+    const a0 = G("api"); if (typeof a0 != "function") return false; if (a0.__p301) return true;
+    const w = function (b, ...x) { try { if (b && (b.a == "inbox" || b.a == "bundle") && !b.pv) { b.pv = W.APP_VER || ""; b.ua = dev(); } } catch (e) { } return a0.call(this, b, ...x); };
+    for (const k in a0) try { w[k] = a0[k]; } catch (e) { }
+    w.__p301 = 1; W.__api301 = w; (0, eval)("api = window.__api301"); return true;
+  };
+  const t = setInterval(() => { if (hook() && ++n > 6) clearInterval(t); }, 5000); hook();
+})();
