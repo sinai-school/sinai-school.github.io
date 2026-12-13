@@ -1,1 +1,1 @@
-{"id": "clog1213", "noapply": true, "admop": [{"op": "clog300"}]}
+{"id": "ts1213", "noapply": true, "admop": [{"op": "tgrStest"}, {"op": "clog300"}]}
