@@ -1360,6 +1360,16 @@ async function stf_(b) {
   const rv = +(await kvGet('DREV')) || 0;
   if (op === 'ar238') return ar238_(b, a);
   if (op === 'nt296') return nt296_(b, a);
+  /* v300: «درجات المدرسين» لحسابات الصلاحيات (قسم tg300) — للاطلاع فقط */
+  if (op === 'tg300') {
+    if (!(a.own || (a.secs || []).includes('tg300'))) return { err: 'role' };
+    const q = String(b.q || '');
+    if (q === 'tgc') return { ok: 1, tgc: gcGet('tgc217', 60000) || gcSet('tgc217', await all('select tkey,label,subj,tname,count(*) n,max(date) d from tgr group by tkey,label,subj order by d desc limit 300')) };
+    if (q === 'tgrS') return stuGr299_(b.skey);
+    if (q === 'tgrT') return { ok: 1, rows: await all('select subj,label,skey,val,note,date,x from tgr where tkey=? order by date desc limit 6000', String(b.tkey || '')) };
+    if (q === 'tgrDet') return { ok: 1, rows: await all('select skey,val,note,date,x from tgr where tkey=? and subj=? and label=? order by date desc limit 400', String(b.tkey || ''), String(b.subj || ''), String(b.label || '')) };
+    return { err: 'op' };
+  }
   if (op === 'get') {
     if (a.own) await rolesDoc_();
     const since = +b.since || 0;
@@ -2616,7 +2626,8 @@ const NT296 = 'nt296';
 const nt296ok_ = a => !!a && (a.own || (!a.ro && (a.secs || []).includes(NT296)));
 async function nt296Ids_() { const S = new Set(); try { for (const x of await droles_()) if (x.on !== 0 && !x.own && (x.secs || []).includes(NT296)) S.add(x.id); } catch (e) { } return S; }
 const NTX296 = {
-  nt296: 'التبليغات والبلاغات: يمكنك إرسال تبليغ إلى كل المدرسين أو كل الطلاب أو الجميع، ومتابعة البلاغات التي يرسلها الطلاب والمدرسون إلى الإدارة والرد عليها، ويصلك إشعار عند وصول بلاغ جديد. تجده في النظام: البوابة والإعدادات ← التبليغات والبلاغات.'
+  nt296: 'التبليغات والبلاغات: يمكنك إرسال تبليغ إلى كل المدرسين أو كل الطلاب أو الجميع، ومتابعة البلاغات التي يرسلها الطلاب والمدرسون إلى الإدارة والرد عليها، ويصلك إشعار عند وصول بلاغ جديد. تجده في النظام: البوابة والإعدادات ← التبليغات والبلاغات.',
+  tg300: 'درجات المدرسين: الاطلاع على درجات كل المدرسين، والبحث باسم أي طالب لعرض درجاته الشهرية واليومية لكل مادة، مع الطباعة. تجده في النظام: الدرجات والنتائج ← درجات المدرسين.',
 };
 /* v300 (طلب المستخدم 13/12): إعطاء موظف (مثل المعاون) صلاحيات مدير المدرسة بالبوابة (kv GV257: درجات المدرسين، البحث عن طالب،
    نظام المدرسة للاطلاع، إرسال التبليغات) + إضافة أقسام لحساب صلاحياته (مثلاً «a» الغياب اليومي). بالسر فقط (ops admop):
@@ -2630,7 +2641,8 @@ async function gv300_(b) {
   const k = ks[0], out = { ok: 1, key: k };
   const ac = await accGet_('t', k); out.portal = ac && ac.phone ? 1 : 0;
   let GV = ['st001']; try { GV = await kvJ('GV257', ['st001']); } catch (e) { }
-  if (!GV.includes(k)) { GV = GV.concat(k); await kvPut('GV257', JSON.stringify(GV)); out.gvAdded = 1; } out.gv = GV;
+  if (b.ungv) { if (k !== 'st001' && GV.includes(k)) { GV = GV.filter(x => x !== k); await kvPut('GV257', JSON.stringify(GV)); out.gvRemoved = 1; } try { if (await noteHas_('gv300' + k)) { await run('delete from notes where id=?', 'gv300' + k); await notesDel234_(); out.noteDel = 1; } } catch (e) { } }
+  else if (!b.nogv && !GV.includes(k)) { GV = GV.concat(k); await kvPut('GV257', JSON.stringify(GV)); out.gvAdded = 1; } out.gv = GV;
   try { delete GC.gv271; } catch (e) { }
   const add = (Array.isArray(b.secs) ? b.secs : []).map(String).filter(x => /^[a-z0-9_]{1,14}$/.test(x));
   const O = await droles_(), L = JSON.parse(JSON.stringify(O));
@@ -2679,7 +2691,9 @@ async function nt296_(b, a) {
     return { ok: 1, rep: R.map(r => ({ id: r.id, k: r.kind, n: r.name || '', t: r.text || '', d: r.date, st: r.status || 'new', f: fl_(r.files).map(z => ({ n: z.n, u: z.u || (z.id ? ORIGIN + '/f/' + z.id : '') })), r: r.reply || '', rd: r.rdate || '' })), sent: N };
   }
   if (q === 'send') {
-    const sc = String(b.scope || ''); const tg = sc === 'grd' ? String(b.target || '').slice(0, 120) : '';
+    const sc = String(b.scope || ''); let tg = ['grd', 'sec', 'one'].includes(sc) ? String(b.target || '').slice(0, 120) : '';
+    /* v300: شعبة واحدة أو مدرس/طالب واحد */
+    if (sc === 'one') { const P = await private_(), m = tg.match(/^([st]):(.+)$/); if (!m || !(P[m[1]] || {})[m[2]]) return { err: 'scope' }; }
     if (!['all', 'allS', 'allT'].includes(sc) && !tg) return { err: 'scope' };
     const title = String(b.title || '').trim().slice(0, 120), body = String(b.body || '').trim().slice(0, 8000);
     if (!title && !body) return { err: 'text' };

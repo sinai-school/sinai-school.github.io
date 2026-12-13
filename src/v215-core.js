@@ -424,7 +424,7 @@ input,select,textarea{max-width:100%;min-width:0}
     const el = D.querySelector(".tg247"); if (!el) { redraw(); return; }
     const at = S247.t || PREV247; PREV247 = S247.t;
     const a0 = cardOf(el, at), sc = scroller(el), y0 = a0 ? a0.getBoundingClientRect().top : el.getBoundingClientRect().top;
-    let h = ""; on(() => { h = grBox((typeof APID != "undefined" && APID) || {}); });
+    let h = ""; on(() => { h = grBox((typeof APID != "undefined" && APID) || W.APID300 || {}); });
     const t = D.createElement("div"); t.innerHTML = h; const nb = t.firstElementChild; if (!nb) { redraw(); return; }
     el.replaceWith(nb);
     on(() => { const a1 = cardOf(nb, at) || nb; const d = a1.getBoundingClientRect().top - y0; if (Math.abs(d) > 1) sc.scrollTop += d; });
@@ -443,6 +443,7 @@ input,select,textarea{max-width:100%;min-width:0}
   const lOrd = l => { const i = LORD.indexOf(l); if (i >= 0) return [0, i, ""]; const d = (String(l).match(/\d{4}-\d{2}-\d{2}/) || [""])[0]; return [d ? 1 : 2, 0, d + l]; };
   const cmpL = (a, b) => { const A1 = lOrd(a), B1 = lOrd(b); return A1[0] - B1[0] || A1[1] - B1[1] || A1[2].localeCompare(B1[2]); };
   const q = s => E(s).replace(/'/g, "&#39;");
+  W.grBox300 = D0 => grBox(D0); /* v300: قسم «درجات المدرسين» لحسابات الصلاحيات */
   function grBox(D0) {
     const tgc = D0.tgc || [];
     const by = {}; tgc.forEach(r => { if (!r.tkey) return; const o = by[r.tkey] = by[r.tkey] || { n: 0, d: "", name: r.tname }; o.n += +r.n || 0; if (String(r.d) > o.d) o.d = String(r.d); });
