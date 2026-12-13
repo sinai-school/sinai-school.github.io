@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v301-12130900";
+<script>window.APP_VER = "2k7v301b-12140208";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -50374,6 +50374,30 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       return false;
     }
   };
+  async function offOpen(body) {
+    let s = null;
+    try {
+      s = JSON.parse(localStorage.getItem(LK) || "null");
+    } catch (x) {
+    }
+    let saved = null;
+    try {
+      saved = JSON.parse(localStorage.getItem("stf") || "null");
+    } catch (x) {
+    }
+    const same = saved && saved.u == body.u && saved.h == body.h;
+    if (s && s.u == body.u && s.acc && same && await hasCache(s.u)) {
+      W.__off281 = 1;
+      setTimeout(() => {
+        try {
+          setSync("off", "يعمل من النسخة المحفوظة — التعديلات تُحفظ على جهازك وتُرسل تلقائياً");
+        } catch (x) {
+        }
+      }, 300);
+      return { ok: 1, tok: s.tok, acc: s.acc, off281: 1 };
+    }
+    return null;
+  }
   const hook = () => {
     if (typeof W.api != "function" || W.api.v281) return !!(W.api && W.api.v281);
     const _api = W.api;
@@ -50388,29 +50412,15 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
           }
           W.__off281 = 0;
         }
+        if (isLogin && r && r.err == "server") {
+          const o = await offOpen(body);
+          if (o) return o;
+        }
         return r;
       } catch (e) {
-        if (isLogin && e && e.code == "net") {
-          let s = null;
-          try {
-            s = JSON.parse(localStorage.getItem(LK) || "null");
-          } catch (x) {
-          }
-          let saved = null;
-          try {
-            saved = JSON.parse(localStorage.getItem("stf") || "null");
-          } catch (x) {
-          }
-          if (s && s.u == body.u && s.acc && saved && saved.u == body.u && saved.h == body.h && await hasCache(s.u)) {
-            W.__off281 = 1;
-            setTimeout(() => {
-              try {
-                setSync("off", "بدون إنترنت — التعديلات تُحفظ على جهازك وتُرسل تلقائياً");
-              } catch (x) {
-              }
-            }, 300);
-            return { ok: 1, tok: s.tok, acc: s.acc, off281: 1 };
-          }
+        if (isLogin && e && (e.code == "net" || e.code == "server" || /server|D1_ERROR|5\d\d/.test(String(e && e.message || "")))) {
+          const o = await offOpen(body);
+          if (o) return o;
         }
         throw e;
       }
