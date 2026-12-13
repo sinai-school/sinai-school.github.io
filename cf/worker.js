@@ -342,6 +342,7 @@ async function notesFor_(kind, key, secs, pub) {
 const noteAdd_ = async o => { const r = await run('insert into notes(id,scope,target,frm,title,body,date,cat,files) values(?,?,?,?,?,?,?,?,?)', o.id, o.scope, o.target, o.from, o.title, o.body, o.date, o.cat, o.files); MEMO.notes = null; gcDel('notes'); try { await pushNote205_(o); } catch (e) { } return r; };
 const noteHas_ = async id => !!id && !!(await one('select id from notes where id=?', id));
 const GMFROM298 = 'مدير المدرسة — ';
+const GMFROM300 = 'إدارة المدرسة — '; const gmFrom300_ = k => k === 'st001' ? GMFROM298 : GMFROM300; /* v300: غير مدير المدرسة (مثل المعاون) بـ GV257 يظهر «إدارة المدرسة — الاسم» */
 async function sentFor_(name) {
   name = String(name || '').replace(/\s+/g, ' ').trim(); if (!name) return [];
   const P = await private_(), M = {};
@@ -351,7 +352,7 @@ async function sentFor_(name) {
   const stuIds = Object.keys(P.s || {}).filter(k => !/^tst-/.test(k)), tchN = Object.keys(P.t || {}).filter(k => !/^tst-/.test(k)).length;
   const o = [];
   for (const n of await notesAll_()) {
-    const fr = String(n.from || '').replace(/\s+/g, ' ').trim(), gm = fr === GMFROM298 + name; /* v298: تبليغات مدير المدرسة */
+    const fr = String(n.from || '').replace(/\s+/g, ' ').trim(), gm = fr === GMFROM298 + name || fr === GMFROM300 + name; /* v298: تبليغات مدير المدرسة */
     if (!gm && (fr !== name || n.cat !== 'tch')) continue;
     const sc = n.scope, tg = String(n.target || '');
     const who = (M[n.id] || []).concat(sc === 'all' || sc === 'allT' || (sc === 'one' && /^t:/.test(tg)) ? (MT[n.id] || []) : []);
@@ -879,7 +880,7 @@ async function handle(b) {
       const ci = cid_(b); if (await noteHas_(ci)) return { ok: 1, dup: 1, nf: -1 };
       if (await noteDup_(sc, tg, b.title, b.body)) return { ok: 1, dup: 1, nf: -1 };
       const F = await allFiles_(b);
-      await noteAdd_({ id: ci || uid().slice(0, 8), scope: sc, target: tg, from: gm ? GMFROM298 + y.a.name : y.a.name, title: String(b.title || '').slice(0, 120), body: String(b.body || '').slice(0, 8000), date: now(), cat: gm ? 'adm' : 'tch', files: F.out.length ? JSON.stringify(F.out) : '' });
+      await noteAdd_({ id: ci || uid().slice(0, 8), scope: sc, target: tg, from: gm ? gmFrom300_(y.key) + y.a.name : y.a.name, title: String(b.title || '').slice(0, 120), body: String(b.body || '').slice(0, 8000), date: now(), cat: gm ? 'adm' : 'tch', files: F.out.length ? JSON.stringify(F.out) : '' });
       return { ok: 1, nf: F.n, ferr: F.err };
     }
     if (a === 'inbox') { const P = await private_(), pv = (P[y.kind] || {})[y.key] || {}, secs = pv.secs || (pv.s ? [pv.s] : []); const o = { ok: 1, notes: await notesFor_(y.kind, y.key, secs), at: now(), sa: (await kvGet('snapat')) || '' }; try { o.rv277 = await rv277_(); } catch (e) { } try { const pr = await profGet_(y.kind, y.key); if (pr) { o.pu = String(pr.updated || ''); if (String(b.pu || '') !== o.pu) o.profile = JSON.parse(pr.json || '{}'); } } catch (e) { } /* v217: المعلومات الخاصة (شعب المدرس وطلابه، معلومات الطالب) توصل بالفحص الخفيف إذا تغيّرت */ if ('pvh' in b) { try { const rl = y.kind === 's' ? ((gcGet('rel217', 15000) || gcSet('rel217', await kvJ('REL', { c: [] }))).c || []) : 0, uv = y.kind === 's' && !schoolNid_(gcGet('nf217', 15000) || gcSet('nf217', await kvJ('NIDFIX', {})), P, y.kind, y.key); o.pvh = h217_(JSON.stringify([pv, rl, uv ? 1 : 0])).toString(36); if (String(b.pvh || '') !== o.pvh) { o.private = pv; o.pvch = 1; } } catch (e) { } } await extra202_(o, y); try { await extra204_(o, y); } catch (e) { } /* v271: مدير المدرسة (GV257) — الجهاز يعرف إن عنده «درجات المدرسين» و«نظام المدرسة» حتى لو تأخر الطلب الثاني */ if (y.kind === 't') { try { const GV = gcGet('gv271', 60000) || gcSet('gv271', await kvJ('GV257', ['st001'])); if ((GV || []).includes(y.key)) o.gv = 1; } catch (e) { } } return gate_(o, y); }
@@ -1044,6 +1045,7 @@ async function admin_(b) {
   if (b.op === 'osync') return osync_(b);
   if (b.op === 'snapPut') return snapPut_(b);
   if (b.op === 'snapAdd295') return { ok: 1, n: await snapAdd295_() };
+  if (b.op === 'gv300') return gv300_(b);
   if (b.op === 'bkput') return bkput_(b);
   if (b.op === 'bklist') return { ok: 1, list: await bklist_() };
   if (b.op === 'bkget') return bkget_(b);
@@ -2608,6 +2610,45 @@ async function nt296Ids_() { const S = new Set(); try { for (const x of await dr
 const NTX296 = {
   nt296: 'التبليغات والبلاغات: يمكنك إرسال تبليغ إلى كل المدرسين أو كل الطلاب أو الجميع، ومتابعة البلاغات التي يرسلها الطلاب والمدرسون إلى الإدارة والرد عليها، ويصلك إشعار عند وصول بلاغ جديد. تجده في النظام: البوابة والإعدادات ← التبليغات والبلاغات.'
 };
+/* v300 (طلب المستخدم 13/12): إعطاء موظف (مثل المعاون) صلاحيات مدير المدرسة بالبوابة (kv GV257: درجات المدرسين، البحث عن طالب،
+   نظام المدرسة للاطلاع، إرسال التبليغات) + إضافة أقسام لحساب صلاحياته (مثلاً «a» الغياب اليومي). بالسر فقط (ops admop):
+   {op:"gv300", name:"<الاسم الثلاثي أو أكثر>", secs:["a"], secn:{a:"…"}} — الاسم لازم يطابق مدرساً واحداً بالضبط. ما يرجّع معلومات شخصية. */
+const nz300_ = s => String(s || '').replace(/[إأآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[ً-ْـ]/g, '').replace(/\s+/g, ' ').trim();
+async function gv300_(b) {
+  const nm = nz300_(b.name); if (nm.split(' ').length < 3) return { err: 'name' };
+  const P = await private_(), T = P.t || {};
+  const ks = Object.keys(T).filter(k => !/^tst-/.test(k) && (nz300_(T[k].n) + ' ').startsWith(nm + ' '));
+  if (ks.length !== 1) return { err: 'match', n: ks.length };
+  const k = ks[0], out = { ok: 1, key: k };
+  const ac = await accGet_('t', k); out.portal = ac && ac.phone ? 1 : 0;
+  let GV = ['st001']; try { GV = await kvJ('GV257', ['st001']); } catch (e) { }
+  if (!GV.includes(k)) { GV = GV.concat(k); await kvPut('GV257', JSON.stringify(GV)); out.gvAdded = 1; } out.gv = GV;
+  try { delete GC.gv271; } catch (e) { }
+  const add = (Array.isArray(b.secs) ? b.secs : []).map(String).filter(x => /^[a-z0-9_]{1,14}$/.test(x));
+  const O = await droles_(), L = JSON.parse(JSON.stringify(O));
+  const R = L.filter(x => x && !x.own && x.on !== 0 && (x.sid === k || (nz300_(x.name) + ' ').startsWith(nm + ' ')));
+  out.roles = R.length;
+  if (add.length && R.length === 1) {
+    const r = R[0], had = new Set(r.secs || []), nw = add.filter(x => !had.has(x));
+    out.ro = r.ro ? 1 : 0; out.had = (r.secs || []).length; out.added = nw;
+    if (b.rw && r.ro) { r.ro = 0; out.roOff = 1; }
+    if (nw.length || out.roOff) {
+      r.secs = [...(r.secs || []), ...nw]; if (!r.sid) r.sid = k;
+      if (b.secn && typeof b.secn === 'object') { const T2 = r.secn && typeof r.secn === 'object' ? r.secn : {}; for (const x in b.secn) T2[x] = String(b.secn[x]).slice(0, 300); r.secn = T2; }
+      await dput_('__roles', JSON.stringify({ list: L }), '', 'o', ''); MEMO.roles = null;
+      const e = await dmeta_('school/roles'); let doc = {}; try { doc = JSON.parse((await dget_(e)) || '{}') || {}; } catch (x) { doc = {}; }
+      let inner = {}; try { inner = JSON.parse(doc.json || '{}') || {}; } catch (x) { inner = {}; }
+      inner.list = L; doc.json = JSON.stringify(inner);
+      const t = canon_(doc); await dput_('school/roles', t, syH_(t), 'o', syH_(t));
+      try { await grant296_(O, L); } catch (x) { }
+    }
+  }
+  if (out.gvAdded && b.note !== 0 && !(await noteHas_('gv300' + k))) {
+    const body = 'أُعطيت صلاحيات مدير المدرسة في بوابة المدرسة، وهي كالآتي:\n• «درجات المدرسين»: الاطلاع على درجات كل المدرسين، والبحث باسم أي طالب لعرض درجاته الشهرية واليومية لكل مادة.\n• «نظام المدرسة (مشاهدة)»: الاطلاع على أقسام نظام المدرسة من دون تعديل.\n• إرسال تبليغ إلى مدرس أو كل المدرسين أو طالب أو شعبة أو صف أو كل الطلاب أو الجميع.\n• يصلك إشعار عند تعديل أي درجة بعد نشرها.\nتجدها في البوابة بحسابك نفسه (أغلق التطبيق وافتحه إذا لم تظهر).';
+    await noteAdd_({ id: 'gv300' + k, scope: 'one', target: 't:' + k, from: 'إدارة المدرسة', title: 'تم إعطاؤك صلاحيات مدير المدرسة في البوابة', body, date: now(), cat: 'adm', files: '' });
+  }
+  return out;
+}
 async function grant296_(O, L) {
   const M = new Map((O || []).map(x => [x.id, x]));
   for (const r of L || []) {
