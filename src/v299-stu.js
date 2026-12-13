@@ -12,7 +12,7 @@
   let FOCUS = "";
 
   const cred = () => { const n = (typeof nid133K == "function" && typeof lsG == "function") ? (lsG(nid133K(PS.kind, PS.key)) || "") : ""; return { kind: PS.kind, key: PS.key, phone: PS.phone, nid: n }; };
-  const call = (m, b) => m == "a" ? api(Object.assign({ a: "admin", secret: APIK.secret, op: b.op == "stu" ? "tgrS" : b.op }, b.skey ? { skey: b.skey } : {}), APIK.url)
+  const call = (m, b) => m == "a" ? api(Object.assign({ a: "admin", secret: (APIK || {}).secret, op: b.op == "stu" ? "tgrS" : b.op }, b.skey ? { skey: b.skey } : {}), (APIK || {}).url)
     : (typeof api71 == "function" ? api71 : api)(Object.assign({ a: "tgv257" }, b, cred()), 45e3);
 
   const students = m => {

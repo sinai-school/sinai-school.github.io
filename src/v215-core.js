@@ -400,7 +400,7 @@ input,select,textarea{max-width:100%;min-width:0}
     const k = kOf(r); OPEN[k] = !OPEN[k];
     if (OPEN[k] && !DET[k] && r.tkey) {
       DET[k] = "…"; redraw();
-      try { const x = await api({ a: "admin", secret: APIK.secret, op: "tgrDet", tkey: r.tkey, subj: r.subj, label: r.label }, APIK.url); DET[k] = x && x.ok ? x.rows : "err"; } catch (e) { DET[k] = "err"; }
+      try { const x = await api({ a: "admin", secret: (APIK || {}).secret, op: "tgrDet", tkey: r.tkey, subj: r.subj, label: r.label }, (APIK || {}).url); DET[k] = x && x.ok ? x.rows : "err"; } catch (e) { DET[k] = "err"; }
     }
     redraw();
   };
@@ -432,7 +432,7 @@ input,select,textarea{max-width:100%;min-width:0}
   const load247 = async (t, quiet) => {
     R247[t] = "…"; if (!quiet) box247();
     for (let k = 0; k < 2; k++) {
-      try { const x = await api({ a: "admin", secret: APIK.secret, op: "tgrT", tkey: t }, APIK.url); if (x && x.ok) { R247[t] = x.rows || []; break; } R247[t] = "err"; } catch (e) { R247[t] = "err"; }
+      try { const x = await api({ a: "admin", secret: (APIK || {}).secret, op: "tgrT", tkey: t }, (APIK || {}).url); if (x && x.ok) { R247[t] = x.rows || []; break; } R247[t] = "err"; } catch (e) { R247[t] = "err"; }
       if (k == 0) await new Promise(r => setTimeout(r, 1200));
     }
     box247();
@@ -502,7 +502,7 @@ input,select,textarea{max-width:100%;min-width:0}
   function attHTML(files) {
     let F = []; try { F = typeof files == "string" ? JSON.parse(files || "[]") : (files || []); } catch (e) { F = []; }
     if (!F.length) return "";
-    const base = () => { try { return String((APIK && APIK.url) || "https://sinai.7svyn82yzr.workers.dev").replace(/\/$/, ""); } catch (e) { return "https://sinai.7svyn82yzr.workers.dev"; } };
+    const base = () => { try { return String((APIK && (APIK || {}).url) || "https://sinai.7svyn82yzr.workers.dev").replace(/\/$/, ""); } catch (e) { return "https://sinai.7svyn82yzr.workers.dev"; } };
     return `<div class="tg215f">${F.map(f => { const u = f.id ? base() + "/f/" + f.id : (f.u || ""); const img = /^image\//.test(f.m || "") || /\.(jpe?g|png|webp|gif)$/i.test(f.n || ""); return img ? `<a href="${E(u)}" target="_blank" rel="noopener" class="tg215im"><img src="${E(u)}" alt="${E(f.n || "صورة")}" loading="lazy"></a>` : `<a class="btn ghost sm" href="${E(u)}" target="_blank" rel="noopener">${I("doc")} ${E(f.n || "ملف")}</a>`; }).join("")}</div>`;
   }
   function ntBox(D0) {
