@@ -1046,6 +1046,7 @@ async function admin_(b) {
   if (b.op === 'snapPut') return snapPut_(b);
   if (b.op === 'snapAdd295') return { ok: 1, n: await snapAdd295_() };
   if (b.op === 'gv300') return gv300_(b);
+  if (b.op === 'clog300') return { ok: 1, log: await kvJ('CLOG300', []) };
   if (b.op === 'gv300chk') { /* v300b: فحص صلاحيات حساب (بدون معلومات شخصية): مفاتيح المدرسين المطابقة، GV257، حسابات الصلاحيات المطابقة وأقسامها */
     const nm = nz300_(b.name), P = await private_(), T = P.t || {}, ks = Object.keys(T).filter(k => (nz300_(T[k].n) + ' ').startsWith(nm + ' '));
     const R = (await droles_()).filter(x => x && !x.own && (ks.includes(x.sid) || (nz300_(x.name) + ' ').startsWith(nm + ' '))).map(x => ({ id: x.id, u: x.u, sid: x.sid || '', ro: x.ro ? 1 : 0, on: x.on === 0 ? 0 : 1, secs: x.secs || [] }));
@@ -1360,6 +1361,10 @@ async function stf_(b) {
   const rv = +(await kvGet('DREV')) || 0;
   if (op === 'ar238') return ar238_(b, a);
   if (op === 'nt296') return nt296_(b, a);
+  if (op === 'clog300') { /* v300c: تشخيص الرجوع للرئيسية (بدون معلومات شخصية) */
+    let L = []; try { L = await kvJ('CLOG300', []); } catch (e) { }
+    L.push({ at: now(), u: a.u, d: String(b.log || '').slice(0, 6000) }); await kvPut('CLOG300', JSON.stringify(L.slice(-25))); return { ok: 1 };
+  }
   /* v300: «درجات المدرسين» لحسابات الصلاحيات (قسم tg300) — للاطلاع فقط */
   if (op === 'tg300') {
     if (!(a.own || (a.secs || []).includes('tg300'))) return { err: 'role' };
