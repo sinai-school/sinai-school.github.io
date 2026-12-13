@@ -47,6 +47,18 @@
   "use strict";
   const W = window, LK = "stf281";
   const hasCache = async u => { try { const c = W.IDB207 && await W.IDB207.get("gx_" + u); return !!(c && c.docs && c.rev); } catch (e) { return false; } };
+  async function offOpen(body) {
+    let s = null; try { s = JSON.parse(localStorage.getItem(LK) || "null"); } catch (x) { }
+    let saved = null; try { saved = JSON.parse(localStorage.getItem("stf") || "null"); } catch (x) { }
+    /* v302: يكفي نفس المستخدم ونفس كلمة المرور المحفوظة (h) — حتى لو انكتبت باليد بشاشة الدخول */
+    const same = saved && saved.u == body.u && saved.h == body.h;
+    if (s && s.u == body.u && s.acc && same && await hasCache(s.u)) {
+      W.__off281 = 1;
+      setTimeout(() => { try { setSync("off", "يعمل من النسخة المحفوظة — التعديلات تُحفظ على جهازك وتُرسل تلقائياً"); } catch (x) { } }, 300);
+      return { ok: 1, tok: s.tok, acc: s.acc, off281: 1 };
+    }
+    return null;
+  }
   const hook = () => {
     if (typeof W.api != "function" || W.api.v281) return !!(W.api && W.api.v281);
     const _api = W.api;
@@ -55,16 +67,12 @@
       try {
         const r = await _api.apply(this, arguments);
         if (isLogin && r && r.ok && r.tok) { try { localStorage.setItem(LK, JSON.stringify({ u: body.u, tok: r.tok, acc: r.acc || null, at: Date.now() })); } catch (e) { } W.__off281 = 0; }
+        /* v302: الخادم نفسه متوقف مؤقتاً (حد Cloudflare اليومي، err:"server") — نفس حالة «بدون إنترنت»: يفتح من النسخة المحفوظة */
+        if (isLogin && r && r.err == "server") { const o = await offOpen(body); if (o) return o; }
         return r;
       } catch (e) {
-        if (isLogin && e && e.code == "net") {
-          let s = null; try { s = JSON.parse(localStorage.getItem(LK) || "null"); } catch (x) { }
-          let saved = null; try { saved = JSON.parse(localStorage.getItem("stf") || "null"); } catch (x) { }
-          if (s && s.u == body.u && s.acc && saved && saved.u == body.u && saved.h == body.h && await hasCache(s.u)) {
-            W.__off281 = 1;
-            setTimeout(() => { try { setSync("off", "بدون إنترنت — التعديلات تُحفظ على جهازك وتُرسل تلقائياً"); } catch (x) { } }, 300);
-            return { ok: 1, tok: s.tok, acc: s.acc, off281: 1 };
-          }
+        if (isLogin && e && (e.code == "net" || e.code == "server" || /server|D1_ERROR|5\d\d/.test(String(e && e.message || "")))) {
+          const o = await offOpen(body); if (o) return o;
         }
         throw e;
       }
