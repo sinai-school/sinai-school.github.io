@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v300f-12130745";
+<script>window.APP_VER = "2k7v301-12130900";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -52367,7 +52367,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   var W = window, D = document, UA = navigator.userAgent || "";
   if (!/Chrome\//.test(UA) || /iPhone|iPad|iPod/.test(UA)) return;
   var st = D.createElement("style");
-  st.textContent = "input.d295::-webkit-datetime-edit{opacity:0}";
+  st.textContent = "input.d295::-webkit-datetime-edit,input.d295::-webkit-date-and-time-value{opacity:0}";
   (D.head || D.documentElement).appendChild(st);
   var AR = "٠١٢٣٤٥٦٧٨٩", ar = function(n) {
     return String(n).replace(/[0-9]/g, function(d) {
@@ -53738,6 +53738,53 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       if (hook() || ++n > 60) clearInterval(t);
     }, 500);
   }
+})();
+(function() {
+  "use strict";
+  const W = window, G = (n2) => {
+    try {
+      return (0, eval)(n2);
+    } catch (e) {
+      return void 0;
+    }
+  };
+  const UA = navigator.userAgent || "";
+  const dev = () => {
+    let v = "";
+    try {
+      v = W.SinaiApp && W.SinaiApp.ver ? String(W.SinaiApp.ver()) : "";
+    } catch (e) {
+    }
+    return /SinaiIOS/.test(UA) ? "ios" : /SinaiSchoolApp/.test(UA) ? "and" + v : /iPhone|iPad/.test(UA) ? "iweb" : /Android/.test(UA) ? "aweb" : "web";
+  };
+  let n = 0;
+  const hook = () => {
+    const a0 = G("api");
+    if (typeof a0 != "function") return false;
+    if (a0.__p301) return true;
+    const w = function(b, ...x) {
+      try {
+        if (b && (b.a == "inbox" || b.a == "bundle") && !b.pv) {
+          b.pv = W.APP_VER || "";
+          b.ua = dev();
+        }
+      } catch (e) {
+      }
+      return a0.call(this, b, ...x);
+    };
+    for (const k in a0) try {
+      w[k] = a0[k];
+    } catch (e) {
+    }
+    w.__p301 = 1;
+    W.__api301 = w;
+    (0, eval)("api = window.__api301");
+    return true;
+  };
+  const t = setInterval(() => {
+    if (hook() && ++n > 6) clearInterval(t);
+  }, 5e3);
+  hook();
 })();
 </script>
 </body></html>
