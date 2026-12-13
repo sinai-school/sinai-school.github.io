@@ -345,20 +345,29 @@ const GMFROM298 = 'مدير المدرسة — ';
 const GMFROM300 = 'إدارة المدرسة — '; const gmFrom300_ = k => k === 'st001' ? GMFROM298 : GMFROM300; /* v300: غير مدير المدرسة (مثل المعاون) بـ GV257 يظهر «إدارة المدرسة — الاسم» */
 async function sentFor_(name) {
   name = String(name || '').replace(/\s+/g, ' ').trim(); if (!name) return [];
-  const P = await private_(), M = {};
-  const MT = {}; for (const r of await seenAll_()) { const X = r.kind === 's' ? M : r.kind === 't' ? MT : null; if (X) (X[r.id] = X[r.id] || []).push(r.key); }
+  /* v302: كان يقرأ جدولي seen وnotes كاملين لكل مدرس مع كل فحص للبوابة (كل بضع ثوانٍ) — أكبر سبب لنفاد حد القراءات اليومي
+     (١٣‏/‏١٢: ٢٫٥ مليون صف من seen وحده). الآن: تبليغات هذا المدرس فقط (فهرس notes_frm) ومشاهداتها فقط (المفتاح الأساسي لـ seen). */
+  const ck = 'sent302|' + name, c0 = gcGet(ck, 20000); if (c0) return c0;
+  const P = await private_(), M = {}, MT = {};
+  const NR = await all("select id,scope,target,frm,title,date,cat,files from notes where (frm=? and cat='tch') or frm=? or frm=? order by seq desc limit 40", name, GMFROM298 + name, GMFROM300 + name);
+  const ids = NR.map(n => String(n.id));
+  for (let i = 0; i < ids.length; i += 40) {
+    const part = ids.slice(i, i + 40);
+    for (const r of await all('select id,kind,key from seen where id in (' + part.map(() => '?').join(',') + ")", ...part)) { if (/^tst-/.test(r.key)) continue; const X = r.kind === 's' ? M : r.kind === 't' ? MT : null; if (X) (X[r.id] = X[r.id] || []).push(r.key); }
+  }
   const cnt = {}; for (const k in (P.s || {})) { if (/^tst-/.test(k)) continue; const v = P.s[k] || {}; for (const s of (v.secs || (v.s ? [v.s] : []))) cnt[s] = (cnt[s] || 0) + 1; }
   const secsOf = k => { const v = (P.s || {})[k] || {}; return v.secs || (v.s ? [v.s] : []); };
   const stuIds = Object.keys(P.s || {}).filter(k => !/^tst-/.test(k)), tchN = Object.keys(P.t || {}).filter(k => !/^tst-/.test(k)).length;
   const o = [];
-  for (const n of await notesAll_()) {
+  for (const r0 of NR.slice().reverse()) {
+    const n = { id: String(r0.id), scope: r0.scope, target: r0.target, from: r0.frm, title: r0.title, date: r0.date, cat: r0.cat || 'adm', files: fl_(r0.files) };
     const fr = String(n.from || '').replace(/\s+/g, ' ').trim(), gm = fr === GMFROM298 + name || fr === GMFROM300 + name; /* v298: تبليغات مدير المدرسة */
     if (!gm && (fr !== name || n.cat !== 'tch')) continue;
     const sc = n.scope, tg = String(n.target || '');
     const who = (M[n.id] || []).concat(sc === 'all' || sc === 'allT' || (sc === 'one' && /^t:/.test(tg)) ? (MT[n.id] || []) : []);
     o.push({ id: n.id, title: n.title, date: n.date, scope: n.scope, target: n.target, nf: (n.files || []).length, n: who.length, tot: sc === 'one' ? 1 : sc === 'sec' ? (cnt[tg] || 0) : sc === 'grd' ? stuIds.filter(k => grdHit_(tg, secsOf(k))).length : (sc === 'allS' ? stuIds.length : sc === 'allT' ? tchN : sc === 'all' ? stuIds.length + tchN : 0), who: who.slice(0, 200) });
   }
-  return o.reverse().slice(0, 40);
+  return gcSet(ck, o.reverse().slice(0, 40));
 }
 /* v204j: طالب ما عنده رقم بطاقة بسجلات المدرسة — حسابه «بانتظار تأكيد الإدارة»: يسجّل ويكمّل معلوماته،
    بس درجاته ونتائجه وتبليغاته الخاصة ما توصله لحد ما الإدارة تأكد رقم بطاقته (NIDFIX) */
@@ -671,6 +680,13 @@ async function ens246_() {
   try { await run('alter table tgr add column x text'); } catch (e) { }
   await kvPut('E246', '1');
 }
+let E302 = 0;
+async function ens302_() {
+  if (E302) return; E302 = 1;
+  if ((await kvGet('E302')) === '1') return;
+  for (const q of ['create index if not exists notes_frm on notes(frm)']) { try { await run(q); } catch (e) { } }
+  await kvPut('E302', '1');
+}
 async function ens234_() {
   if (E234) return; E234 = 1;
   if ((await kvGet('E234')) === '1') return;
@@ -789,7 +805,7 @@ async function handle(b) {
   /* v222: محاولات دخول غلط كثيرة من نفس العنوان (لأي حساب) — قفل ساعة. يحمي من تجربة أرقام/كلمات مرور على حسابات كثيرة */
   const lg222 = /^(login|reg)$/.test(a) || (a === 'stf' && b.op === 'login') || (a === 'admin' && !String(b.secret || '').startsWith('own:'));
   if (lg222 && RL215IP) { const f = await one('select n,exp from fails where k=?', 'ip_' + RL215IP); if (f && f.exp > Date.now() && f.n >= 120) return { err: 'many' }; }
-  await ens202_(); await ens205_(); try { await ens206_(); } catch (e) { } try { await ens215_(); } catch (e) { } try { await ens233_(); } catch (e) { E233 = 0; } try { await ens234_(); } catch (e) { E234 = 0; } try { await ens246_(); } catch (e) { E246 = 0; } try { await ens258_(); } catch (e) { E258 = 0; } try { await ens268_(); } catch (e) { E268 = 0; }
+  await ens202_(); await ens205_(); try { await ens206_(); } catch (e) { } try { await ens215_(); } catch (e) { } try { await ens233_(); } catch (e) { E233 = 0; } try { await ens234_(); } catch (e) { E234 = 0; } try { await ens302_(); } catch (e) { E302 = 0; } try { await ens246_(); } catch (e) { E246 = 0; } try { await ens258_(); } catch (e) { E258 = 0; } try { await ens268_(); } catch (e) { E268 = 0; }
   if (a === 'status') return { ok: 1, reg: !!(await accGet_(b.kind, b.key)) };
   if (a === 'login') {
     const x = await auth_(b); if (x.err) return x;
@@ -991,7 +1007,7 @@ async function pullFull_() {
       seen, reports: (await all('select id,kind,key,name,text,date,status,tgt,files,reply,rdate from reports order by date')).map(r => ({ ...r, files: fl_(r.files) })),
       unv: await (async () => { const F = await kvJ('NIDFIX', {}), P = await private_(); const U = (await all("select key,nid from acc where kind='s' and key not like 'tst-%'")).filter(r => !schoolNid_(F, P, 's', r.key)).map(r => ({ key: r.key, nid: r.nid || '' })); for (const u of U) { const d = u.nid && await dupNid260_(u.key, nid_(u.nid)); if (d) u.dup = d.n; } return U; })(),
       nids: Object.fromEntries((await all("select kind,key,nid from acc where nid<>''")).map(r => [r.kind + ':' + r.key, r.nid])),
-      rel: await kvJ('REL', { c: [] }), tgc: gcGet('tgc217', 60000) || gcSet('tgc217', await all('select tkey,label,subj,tname,count(*) n,max(date) d from tgr group by tkey,label,subj order by d desc limit 300')) });
+      rel: await kvJ('REL', { c: [] }), tgc: gcGet('tgc217', 300000) || gcSet('tgc217', await all('select tkey,label,subj,tname,count(*) n,max(date) d from tgr group by tkey,label,subj order by d desc limit 300')) });
 }
 
 /* ---------- v217: سحب لوحة البوابة بالفرق فقط (الجهاز يرسل بصمات اللي عنده، والخادم يرجع بس اللي تغيّر) ---------- */
@@ -1396,7 +1412,7 @@ async function stf_(b) {
   if (op === 'tg300') {
     if (!(a.own || (a.secs || []).includes('tg300'))) return { err: 'role' };
     const q = String(b.q || '');
-    if (q === 'tgc') return { ok: 1, tgc: gcGet('tgc217', 60000) || gcSet('tgc217', await all('select tkey,label,subj,tname,count(*) n,max(date) d from tgr group by tkey,label,subj order by d desc limit 300')) };
+    if (q === 'tgc') return { ok: 1, tgc: gcGet('tgc217', 300000) || gcSet('tgc217', await all('select tkey,label,subj,tname,count(*) n,max(date) d from tgr group by tkey,label,subj order by d desc limit 300')) };
     if (q === 'tgrS') return stuGr299_(b.skey);
     if (q === 'tgrT') return { ok: 1, rows: await all('select subj,label,skey,val,note,date,x from tgr where tkey=? order by date desc limit 6000', String(b.tkey || '')) };
     if (q === 'tgrDet') return { ok: 1, rows: await all('select skey,val,note,date,x from tgr where tkey=? and subj=? and label=? order by date desc limit 400', String(b.tkey || ''), String(b.subj || ''), String(b.label || '')) };
