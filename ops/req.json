@@ -1,1 +1,1 @@
-{"id": "rv1213", "noapply": true, "admop": [{"op": "rv301"}, {"op": "clog300"}]}
+{"id": "rv1213b", "noapply": true, "admop": [{"op": "rvnag277", "dry": 1}, {"op": "rv301"}]}
