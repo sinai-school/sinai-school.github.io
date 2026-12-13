@@ -100,7 +100,7 @@
       try {
         const cur = G("cur");
         if (want && want != "h") last = { v: want, t: Date.now() };
-        if (d && want && want != "h" && cur == "h") push({ k: "blocked", want, secs: (d.secs || []).includes(want), n: (d.secs || []).length, thrown });
+        if (d && want && want != "h" && cur == "h") { let re = ""; try { const V = G("V"); if (V && V[want]) V[want](); } catch (e) { re = String(e && e.message || e).slice(0, 200) + " || " + String(e && e.stack || "").split("\n").slice(0, 6).map(x => x.trim().slice(0, 110)).join(" | "); } push({ k: "blocked", want, secs: (d.secs || []).includes(want), n: (d.secs || []).length, thrown, re }); }
         else if (d && want == "h" && last.v && Date.now() - last.t < 4000) push({ k: "back", from: last.v, cur, st: String(new Error().stack || "").split("\n").slice(2, 7).map(s => s.trim().slice(0, 90)).join(" | ") });
         else if (thrown) push({ k: "throw", want, thrown });
       } catch (e) { }
