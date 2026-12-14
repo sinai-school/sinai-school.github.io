@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v302e-12140913";
+<script>window.APP_VER = "2k7v302f-12140934";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -54310,6 +54310,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       localStorage.setItem(KEY + "_" + GX.u, String(Date.now()));
     } catch (e) {
     }
+    W.heal302r = { at: Date.now(), n: P.length, bad };
     if (bad.length) {
       try {
         console.warn("v302e: نسخة قديمة بالجهاز", bad.length);
@@ -54333,6 +54334,70 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   setInterval(() => {
     if (!done && !document.hidden) run();
   }, 15e3);
+})();
+(function() {
+  "use strict";
+  const W = window, G = (n) => {
+    try {
+      return (0, eval)(n);
+    } catch (e) {
+      return void 0;
+    }
+  };
+  let sent = 0, healed = 0;
+  async function diag() {
+    if (sent) return;
+    const g = G("GX");
+    if (!g || !g.tok || !g.M) return;
+    if (G("cur") != "fx_zw302") return;
+    if (!healed) {
+      healed = 1;
+      try {
+        if (W.heal302) await W.heal302();
+      } catch (e) {
+      }
+      await new Promise((r) => setTimeout(r, 6e3));
+    }
+    sent = 1;
+    const STF = G("STF") || [], P = W.zw302 && W.zw302.pool() || [], inP = new Set(P.map((f) => f.id));
+    const st = {};
+    STF.forEach((f) => {
+      st[f.id] = String(f.status || "") + (inP.has(f.id) ? "" : "!X") + (f.name ? "" : "!N");
+    });
+    const gm = {};
+    [...g.M.keys()].filter((p) => /^staff\/[^/]+$/.test(p)).forEach((p) => {
+      const e = g.M.get(p) || {};
+      let d = e.d;
+      try {
+        d = typeof d == "string" ? JSON.parse(d) : d;
+      } catch (x) {
+      }
+      gm[p.slice(6)] = [e.rev || 0, d ? String(d.status || "") : "null"];
+    });
+    const sid = {};
+    STF.forEach((f) => {
+      sid[f.id] = String(f.status || "");
+    });
+    const st2 = {}, gm2 = {};
+    Object.keys(st).forEach((k) => {
+      if (st[k] != "مستمر") st2[k] = st[k];
+    });
+    Object.keys(gm).forEach((k) => {
+      if (sid[k] === void 0 || gm[k][1] != sid[k]) gm2[k] = gm[k];
+    });
+    const miss = Object.keys(gm).filter((k) => sid[k] === void 0);
+    const log = JSON.stringify({ zw: 1, v: W.APP_VER, u: g.u, stf: STF.length, pool: P.length, gmn: Object.keys(gm).length, st: st2, gm: gm2, miss, heal: W.heal302r || null, rev: g.rev }).slice(0, 6e3);
+    try {
+      await G("api")({ a: "stf", op: "clog300", tok: g.tok, log }, g.url);
+    } catch (e) {
+    }
+  }
+  setInterval(() => {
+    try {
+      diag();
+    } catch (e) {
+    }
+  }, 4e3);
 })();
 </script>
 <script id="v302i">(function() {
