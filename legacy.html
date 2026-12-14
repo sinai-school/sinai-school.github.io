@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v302g-12141016";
+<script>window.APP_VER = "2k7v302h-12141033";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -36623,6 +36623,17 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     gxCall = async function(body, again) {
       if (!body || body.op != "get") return _gc.apply(this, arguments);
       const since = +body.since || 0;
+      if (since == 0 && body.fresh) {
+        const b2 = Object.assign({}, body);
+        delete b2.fresh;
+        const f = await _gc.call(this, b2, again);
+        if (f && f.ok) {
+          CK = { rev: 0, docs: {}, acc: f.acc };
+          merge(f);
+          saveSoon();
+        }
+        return f;
+      }
       if (since == 0) {
         const c = CK || await IDB.get(key());
         if (c && c.docs && c.rev && c.v == 1) {
@@ -54324,6 +54335,12 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       try {
         console.warn("v302e: نسخة قديمة بالجهاز", bad.length);
       } catch (e) {
+      }
+      try {
+        const f = await call({ op: "get", since: 0, fresh: 1 });
+        W.heal302r.fresh = f && f.ok ? (f.docs || []).length : "err";
+      } catch (e) {
+        W.heal302r.fresh = "err";
       }
       GX.rev = 0;
       try {
