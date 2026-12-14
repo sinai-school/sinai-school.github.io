@@ -291,8 +291,32 @@
       }
     }
     try { localStorage.setItem(KEY + "_" + GX.u, String(Date.now())); } catch (e) { }
+    W.heal302r = { at: Date.now(), n: P.length, bad };
     if (bad.length) { try { console.warn("v302e: نسخة قديمة بالجهاز", bad.length); } catch (e) { } GX.rev = 0; try { G("gxPoll")(); } catch (e) { } }
   }
   W.heal302 = () => { done = 0; try { localStorage.removeItem(KEY + "_" + (G("GX") || {}).u); } catch (e) { } return run(); };
   setInterval(() => { if (!done && !document.hidden) run(); }, 15000);
+})();
+
+/* v302f: تشخيص استمارة الزوجية — عند فتحها بجهاز مدير النظام: تصحيح ذاتي فوري + تقرير للخادم (معرّفات وحالات فقط، بدون أسماء) */
+(function () {
+  "use strict";
+  const W = window, G = n => { try { return (0, eval)(n); } catch (e) { return undefined; } };
+  let sent = 0, healed = 0;
+  async function diag() {
+    if (sent) return; const g = G("GX"); if (!g || !g.tok || !g.M) return;
+    if (G("cur") != "fx_zw302") return;
+    if (!healed) { healed = 1; try { if (W.heal302) await W.heal302(); } catch (e) { } await new Promise(r => setTimeout(r, 6000)); }
+    sent = 1;
+    const STF = G("STF") || [], P = (W.zw302 && W.zw302.pool()) || [], inP = new Set(P.map(f => f.id));
+    const st = {}; STF.forEach(f => { st[f.id] = String(f.status || "") + (inP.has(f.id) ? "" : "!X") + (f.name ? "" : "!N"); });
+    const gm = {}; [...g.M.keys()].filter(p => /^staff\/[^/]+$/.test(p)).forEach(p => { const e = g.M.get(p) || {}; let d = e.d; try { d = typeof d == "string" ? JSON.parse(d) : d; } catch (x) { } gm[p.slice(6)] = [e.rev || 0, d ? String(d.status || "") : "null"]; });
+    const sid = {}; STF.forEach(f => { sid[f.id] = String(f.status || ""); });
+    const st2 = {}, gm2 = {}; Object.keys(st).forEach(k => { if (st[k] != "مستمر") st2[k] = st[k]; });
+    Object.keys(gm).forEach(k => { if (sid[k] === undefined || gm[k][1] != sid[k]) gm2[k] = gm[k]; });
+    const miss = Object.keys(gm).filter(k => sid[k] === undefined);
+    const log = JSON.stringify({ zw: 1, v: W.APP_VER, u: g.u, stf: STF.length, pool: P.length, gmn: Object.keys(gm).length, st: st2, gm: gm2, miss, heal: W.heal302r || null, rev: g.rev }).slice(0, 6000);
+    try { await G("api")({ a: "stf", op: "clog300", tok: g.tok, log }, g.url); } catch (e) { }
+  }
+  setInterval(() => { try { diag(); } catch (e) { } }, 4000);
 })();
