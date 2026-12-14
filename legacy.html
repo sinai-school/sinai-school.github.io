@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v302b-12140848";
+<script>window.APP_VER = "2k7v302c-12140905";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -53909,8 +53909,15 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       t = x.j2Title ? x.j2Title(f) : f.jtitle || f.job || "";
     });
     const sc = (G("SCHOOL") || {}).name || "إعدادية سيناء للبنين";
+    const nl = (n) => {
+      try {
+        return W.noLaqab213 ? W.noLaqab213(n) : String(n || "");
+      } catch (e) {
+        return String(n || "");
+      }
+    }, nm0 = nl(f.name || "");
     const v = {
-      n: f.name || "",
+      n: nm0,
       ed: edu,
       sc,
       sv: svc(f),
@@ -53925,8 +53932,8 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       r3: "",
       mar: marital(f),
       spj: "",
-      sg1: f.name || "",
-      sg2: G("PRIN") || "فراس حسن كاظم حسين"
+      sg1: nm0,
+      sg2: nl(G("PRIN") || "فراس حسن كاظم حسين")
     };
     if (v.mar == "متزوج") v.spj = spJob(f);
     for (let r = 0; r < 4; r++) {
@@ -53976,19 +53983,18 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   const selSet = () => {
     if (SEL) return SEL;
     const s = doc().sel;
-    SEL = new Set(Array.isArray(s) ? s : pool().filter((f) => stOf(f) == "مستمر").map((f) => f.id));
-    return SEL;
+    if (Array.isArray(s)) return SEL = new Set(s);
+    return new Set(pool().filter((f) => stOf(f) == "مستمر").map((f) => f.id));
   };
   const saveSel = () => on(() => fxSave(ID, { sel: [...selSet()] }));
   W.zw302Pick = (id, v) => {
-    const S = selSet();
+    const S = SEL = new Set(selSet());
     v ? S.add(id) : S.delete(id);
     saveSel();
     RND();
   };
   W.zw302All = (m) => {
-    const S = selSet();
-    S.clear();
+    const S = SEL = /* @__PURE__ */ new Set();
     pool().filter((f) => m == 2 ? stOf(f) == "مستمر" : m == 1).forEach((f) => S.add(f.id));
     saveSel();
     RND();
