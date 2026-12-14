@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v302-12140213";
+<script>window.APP_VER = "2k7v302b-12140848";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -54260,6 +54260,16 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     }, 250);
   }
   W.zw302 = { auto, draw, pool, val };
+})();
+</script>
+<script id="v302i">(function() {
+  var UA = navigator.userAgent || "";
+  var m = /(?:iPhone|iPad|iPod).*? OS (\d+)_/.exec(UA);
+  if (!m || +m[1] >= 15) return;
+  var st = document.createElement("style");
+  st.id = "css302i";
+  st.textContent = "select{-webkit-appearance:none!important;appearance:none!important;line-height:1.35!important;height:auto!important;min-height:42px;padding:9px 12px 9px 30px!important;text-indent:0!important;direction:rtl;text-align:right;background-color:var(--surface,#fff)!important;background-image:url(\"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23555' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E\")!important;background-repeat:no-repeat!important;background-position:left 11px center!important;background-size:12px 8px!important;-webkit-user-drag:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}select::-ms-expand{display:none}";
+  (document.head || document.documentElement).appendChild(st);
 })();
 </script>
 </body></html>
