@@ -291,10 +291,12 @@
       }
     }
     try { localStorage.setItem(KEY + "_" + GX.u, String(Date.now())); } catch (e) { }
-    W.heal302r = { at: Date.now(), n: P.length, bad };
-    if (bad.length) { try { console.warn("v302e: نسخة قديمة بالجهاز", bad.length); } catch (e) { } GX.rev = 0; try { G("gxPoll")(); } catch (e) { } }
+    /* ملف ناقص كلياً من الجهاز (مو بس قديم) ما ينكشف بالمقارنة — سحب كامل مرة كل يوم لكل حساب */
+    let full = 0; try { const k = KEY + "f_" + GX.u; if (Date.now() - (+localStorage.getItem(k) || 0) > 20 * 3600e3) { full = 1; localStorage.setItem(k, String(Date.now())); } } catch (e) { }
+    W.heal302r = { at: Date.now(), n: P.length, bad, full };
+    if (bad.length || full) { try { console.warn("v302e: نسخة قديمة بالجهاز", bad.length); } catch (e) { } GX.rev = 0; try { G("gxPoll")(); } catch (e) { } }
   }
-  W.heal302 = () => { done = 0; try { localStorage.removeItem(KEY + "_" + (G("GX") || {}).u); } catch (e) { } return run(); };
+  W.heal302 = () => { done = 0; try { const u = (G("GX") || {}).u; localStorage.removeItem(KEY + "_" + u); localStorage.removeItem(KEY + "f_" + u); } catch (e) { } return run(); };
   setInterval(() => { if (!done && !document.hidden) run(); }, 15000);
 })();
 
