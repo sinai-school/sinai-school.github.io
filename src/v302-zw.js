@@ -272,7 +272,7 @@
 (function () {
   "use strict";
   const W = window, G = n => { try { return (0, eval)(n); } catch (e) { return undefined; } };
-  const KEY = "heal302", EVERY = 3 * 3600e3;
+  const KEY = "heal302i", EVERY = 3 * 3600e3;
   let done = 0;
   const nz = x => { try { if (x == null || x === "") return ""; return JSON.stringify(typeof x == "string" ? JSON.parse(x) : x); } catch (e) { return String(x); } };
   async function run() {
@@ -280,7 +280,7 @@
     if (!GX || !GX.on || !GX.M || typeof call != "function" || !GX.rev) return;
     done = 1;
     try { if (Date.now() - (+localStorage.getItem(KEY + "_" + GX.u) || 0) < EVERY) return; } catch (e) { }
-    const P = [...GX.M.keys()].filter(p => /^staff\/[^/]+$|^school\/(students|config|timetable)$|^stuinfo\/g[456]$/.test(p));
+    const P = [...new Set([...GX.M.keys()].filter(p => /^staff\/[^/]+$|^school\/(students|config|timetable)$|^stuinfo\/g[456]$/.test(p)).concat(["school/students", "school/config", "school/timetable", "stuinfo/g4", "stuinfo/g5", "stuinfo/g6"]))];
     let bad = [];
     for (let i = 0; i < P.length; i += 6) {
       const R = await Promise.all(P.slice(i, i + 6).map(p => call({ op: "one", p }).then(r => [p, r]).catch(() => [p, null])));

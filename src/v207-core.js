@@ -401,13 +401,25 @@
       }
       CK.rev = Math.max(CK.rev || 0, +r.rev || 0);
     };
+    /* v302i: ملف بدون محتوى برد الخادم (رد كبير ينقطع) — يُجلب لوحده بـ op:"one" بدل ما ينحفظ فارغ ويمسح الملف من الجهاز */
+    const fill = async (r) => {
+      try {
+        if (!r || !r.ok) return r;
+        const miss = (r.docs || []).filter(x => x && !x.del && !x.lazy && (x.d == null || x.d === ""));
+        for (let i = 0; i < miss.length; i += 6) {
+          await Promise.all(miss.slice(i, i + 6).map(async x => { try { const o = await _gc({ op: "one", p: x.p }); if (o && o.ok && o.d) x.d = o.d; else if (o && o.ok && o.del) x.del = 1; } catch (e) { } }));
+        }
+        if ((r.docs || []).some(x => x && !x.del && !x.lazy && (x.d == null || x.d === ""))) return { ok: 0, err: "net" };
+      } catch (e) { }
+      return r;
+    };
     gxCall = async function (body, again) {
       if (!body || body.op != "get") return _gc.apply(this, arguments);
       const since = +body.since || 0;
       if (since == 0 && body.fresh) {
         /* v302h: سحب كامل حقيقي من الخادم (يتجاوز النسخة المحفوظة) ويبني النسخة المحفوظة من جديد — ملفات ناقصة من الجهاز ترجع */
         const b2 = Object.assign({}, body); delete b2.fresh;
-        const f = await _gc.call(this, b2, again);
+        const f = await fill(await _gc.call(this, b2, again));
         if (f && f.ok) { CK = { rev: 0, docs: {}, acc: f.acc }; merge(f); saveSoon(); }
         return f;
       }
@@ -419,11 +431,11 @@
           setTimeout(() => { try { if (typeof gxPoll == "function") gxPoll(); } catch (e) { } }, 50);
           return { ok: 1, rev: CK.rev, docs: Object.values(CK.docs), acc: c.acc || undefined };
         }
-        const f = await _gc.apply(this, arguments);
+        const f = await fill(await _gc.apply(this, arguments));
         if (f && f.ok) { CK = { rev: 0, docs: {}, acc: f.acc }; merge(f); saveSoon(); }
         return f;
       }
-      const r = await _gc.apply(this, arguments);
+      const r = await fill(await _gc.apply(this, arguments));
       try {
         if (r && r.ok && CK && since > 0 && (+r.rev || 0) < since) { CK = { rev: 0, docs: {} }; IDB.del(key()); setTimeout(() => { try { GX.rev = 0; gxPoll(); } catch (e) { } }, 100); return r; }
         if (r && r.ok && CK && (r.docs || []).length) { merge(r); saveSoon(); } else if (r && r.ok && CK) CK.rev = Math.max(CK.rev, +r.rev || 0);
