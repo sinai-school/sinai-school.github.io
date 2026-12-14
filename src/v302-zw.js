@@ -265,3 +265,34 @@
   if (!reg()) { let n = 0; const t = setInterval(() => { if (reg() || ++n > 40) clearInterval(t); }, 250); }
   W.zw302 = { auto, draw, pool, val };
 })();
+
+/* v302e: تصحيح ذاتي لنسخة الجهاز — ملفات الملاك وملفات المدرسة الأساسية.
+   إذا نسخة ملف بالجهاز مو نفس نسخة الخادم (ملف ثبت قديم بالذاكرة المحفوظة)، يسحب كل البيانات من جديد مرة وحدة.
+   (بلاغ ١٤‏/‏١٢: ٣ مدرسين ناقصين من استمارة الزوجية بجهاز المدير، وعلى الخادم موجودين مستمرين) */
+(function () {
+  "use strict";
+  const W = window, G = n => { try { return (0, eval)(n); } catch (e) { return undefined; } };
+  const KEY = "heal302", EVERY = 3 * 3600e3;
+  let done = 0;
+  const nz = x => { try { if (x == null || x === "") return ""; return JSON.stringify(typeof x == "string" ? JSON.parse(x) : x); } catch (e) { return String(x); } };
+  async function run() {
+    if (done) return; const GX = G("GX"), call = G("gxCall");
+    if (!GX || !GX.on || !GX.M || typeof call != "function" || !GX.rev) return;
+    done = 1;
+    try { if (Date.now() - (+localStorage.getItem(KEY + "_" + GX.u) || 0) < EVERY) return; } catch (e) { }
+    const P = [...GX.M.keys()].filter(p => /^staff\/[^/]+$|^school\/(students|config|timetable)$|^stuinfo\/g[456]$/.test(p));
+    let bad = [];
+    for (let i = 0; i < P.length; i += 6) {
+      const R = await Promise.all(P.slice(i, i + 6).map(p => call({ op: "one", p }).then(r => [p, r]).catch(() => [p, null])));
+      for (const [p, r] of R) {
+        if (!r || !r.ok) continue; const e = GX.M.get(p) || {};
+        if (GX.pend && GX.pend[p]) continue;
+        if (r.del ? !!e.d : nz(r.d) !== nz(e.d)) bad.push(p);
+      }
+    }
+    try { localStorage.setItem(KEY + "_" + GX.u, String(Date.now())); } catch (e) { }
+    if (bad.length) { try { console.warn("v302e: نسخة قديمة بالجهاز", bad.length); } catch (e) { } GX.rev = 0; try { G("gxPoll")(); } catch (e) { } }
+  }
+  W.heal302 = () => { done = 0; try { localStorage.removeItem(KEY + "_" + (G("GX") || {}).u); } catch (e) { } return run(); };
+  setInterval(() => { if (!done && !document.hidden) run(); }, 15000);
+})();
