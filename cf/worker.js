@@ -304,11 +304,17 @@ async function upOne_(b) {
 /* v234: قراءة «seen» و«notes» تدريجياً — كانت تُقرأ كاملة (٦ آلاف صف) مئات المرات يومياً وتأكل ثلث حد القراءات المجاني (٥ مليون/يوم).
    الآن: صف واحد (أكبر رقم) لمعرفة الجديد، ثم الصفوف الجديدة فقط؛ وقراءة كاملة كل ساعة احتياطاً. */
 let G_SE234 = null, G_NT234 = null;
+/* v303: الخادم يفتح نسخاً جديدة كثيرة (isolates) وكل نسخة جديدة كانت تقرأ جدولي notes وseen كاملين (١٤‏/‏١٢: ٧٤٦ مرة ≈ ٩٢٠ ألف صف).
+   الآن: لقطة بذاكرة Cloudflare المؤقتة (Cache API، مجانية) تبدأ منها النسخة الجديدة ثم تقرأ الجديد فقط. */
+const snap303Get_ = async k => { try { const r = await caches.default.match('https://sinai.cache/' + k); return r ? await r.json() : null; } catch (e) { return null; } };
+const snap303Put_ = (k, v) => { try { const p = caches.default.put('https://sinai.cache/' + k, new Response(JSON.stringify(v), { headers: { 'content-type': 'application/json', 'cache-control': 'max-age=3600' } })); if (CTX303 && CTX303.waitUntil) CTX303.waitUntil(p.catch(() => { })); else p.catch(() => { }); } catch (e) { } };
+let CTX303 = null;
 async function seenAll_() {
   const c = gcGet('seen', 30000); if (c) return c;
   const m = await one('select max(rowid) m from seen'), mx = +(m && m.m || 0);
   let G = G_SE234;
-  if (!G || mx < G.mx || Date.now() - G.full > 3600e3) G = { mx, full: Date.now(), L: await all("select id,kind,key from seen where key not like 'tst-%' and rowid<=?", mx) };
+  if (!G) { const S = await snap303Get_('se303'); if (S && S.mx <= mx && Date.now() - S.full < 3600e3 && Array.isArray(S.L)) G = S; }
+  if (!G || mx < G.mx || Date.now() - G.full > 3600e3) { G = { mx, full: Date.now(), L: await all("select id,kind,key from seen where key not like 'tst-%' and rowid<=?", mx) }; snap303Put_('se303', G); }
   else if (mx > G.mx) { G.L = G.L.concat(await all("select id,kind,key from seen where rowid>? and rowid<=? and key not like 'tst-%'", G.mx, mx)); G.mx = mx; }
   G_SE234 = G;
   return gcSet('seen', G.L.slice());
@@ -319,7 +325,8 @@ async function notesAll_() {
   const c = gcGet('notes', 15000); if (c) return MEMO.notes = c;
   const m = await one('select max(seq) m from notes'), mx = +(m && m.m || 0), v = String((await kvGet('NOTESV')) || '0');
   let G = G_NT234;
-  if (!G || G.v !== v || mx < G.mx || Date.now() - G.full > 3600e3) G = { v, mx, full: Date.now(), L: await all('select * from notes where seq<=? order by seq', mx) };
+  if (!G) { const S = await snap303Get_('nt303'); if (S && S.v === v && S.mx <= mx && Date.now() - S.full < 3600e3 && Array.isArray(S.L)) G = S; }
+  if (!G || G.v !== v || mx < G.mx || Date.now() - G.full > 3600e3) { G = { v, mx, full: Date.now(), L: await all('select * from notes where seq<=? order by seq', mx) }; snap303Put_('nt303', G); }
   else if (mx > G.mx) { G.L = G.L.concat(await all('select * from notes where seq>? and seq<=? order by seq', G.mx, mx)); G.mx = mx; }
   G_NT234 = G;
   const R = G.L;
@@ -349,7 +356,10 @@ async function sentFor_(name) {
      (١٣‏/‏١٢: ٢٫٥ مليون صف من seen وحده). الآن: تبليغات هذا المدرس فقط (فهرس notes_frm) ومشاهداتها فقط (المفتاح الأساسي لـ seen). */
   const ck = 'sent302|' + name, c0 = gcGet(ck, 20000); if (c0) return c0;
   const P = await private_(), M = {}, MT = {};
-  const NR = await all("select id,scope,target,frm,title,date,cat,files from notes where (frm=? and cat='tch') or frm=? or frm=? order by seq desc limit 40", name, GMFROM298 + name, GMFROM300 + name);
+  /* v303: «or» كان يمنع الفهرس فيقرأ جدول التبليغات كله (١٥‏/‏١٢: ٨٣٠ ألف صف) — ثلاث قراءات بالفهرس (frm,seq) */
+  const C303 = 'select id,scope,target,frm,title,date,cat,files,seq from notes where frm=? ';
+  const NR = [].concat(await all(C303 + "and cat='tch' order by seq desc limit 40", name), await all(C303 + 'order by seq desc limit 40', GMFROM298 + name), await all(C303 + 'order by seq desc limit 40', GMFROM300 + name))
+    .sort((a, b) => b.seq - a.seq).slice(0, 40);
   const ids = NR.map(n => String(n.id));
   for (let i = 0; i < ids.length; i += 40) {
     const part = ids.slice(i, i + 40);
@@ -684,8 +694,15 @@ let E302 = 0;
 async function ens302_() {
   if (E302) return; E302 = 1;
   if ((await kvGet('E302')) === '1') return;
-  for (const q of ['create index if not exists notes_frm on notes(frm)']) { try { await run(q); } catch (e) { } }
+  for (const q of ['create index if not exists notes_fs on notes(frm,seq)']) { try { await run(q); } catch (e) { } }
   await kvPut('E302', '1');
+}
+let E303 = 0;
+async function ens303_() {
+  if (E303) return; E303 = 1;
+  if ((await kvGet('E303')) === '1') return;
+  for (const q of ['create index if not exists notes_fs on notes(frm,seq)', 'drop index if exists notes_frm']) { try { await run(q); } catch (e) { } }
+  await kvPut('E303', '1');
 }
 async function ens234_() {
   if (E234) return; E234 = 1;
@@ -805,7 +822,7 @@ async function handle(b) {
   /* v222: محاولات دخول غلط كثيرة من نفس العنوان (لأي حساب) — قفل ساعة. يحمي من تجربة أرقام/كلمات مرور على حسابات كثيرة */
   const lg222 = /^(login|reg)$/.test(a) || (a === 'stf' && b.op === 'login') || (a === 'admin' && !String(b.secret || '').startsWith('own:'));
   if (lg222 && RL215IP) { const f = await one('select n,exp from fails where k=?', 'ip_' + RL215IP); if (f && f.exp > Date.now() && f.n >= 120) return { err: 'many' }; }
-  await ens202_(); await ens205_(); try { await ens206_(); } catch (e) { } try { await ens215_(); } catch (e) { } try { await ens233_(); } catch (e) { E233 = 0; } try { await ens234_(); } catch (e) { E234 = 0; } try { await ens302_(); } catch (e) { E302 = 0; } try { await ens246_(); } catch (e) { E246 = 0; } try { await ens258_(); } catch (e) { E258 = 0; } try { await ens268_(); } catch (e) { E268 = 0; }
+  await ens202_(); await ens205_(); try { await ens206_(); } catch (e) { } try { await ens215_(); } catch (e) { } try { await ens233_(); } catch (e) { E233 = 0; } try { await ens234_(); } catch (e) { E234 = 0; } try { await ens302_(); } catch (e) { E302 = 0; } try { await ens303_(); } catch (e) { E303 = 0; } try { await ens246_(); } catch (e) { E246 = 0; } try { await ens258_(); } catch (e) { E258 = 0; } try { await ens268_(); } catch (e) { E268 = 0; }
   if (a === 'status') return { ok: 1, reg: !!(await accGet_(b.kind, b.key)) };
   if (a === 'login') {
     const x = await auth_(b); if (x.err) return x;
@@ -2228,7 +2245,8 @@ async function apnsOne270_(sid, tok, m) {
 /* ---------- الدخول ---------- */
 export default {
   async scheduled(ev, env, ctx) { DB = env.DB; ENV = env; MEMO = {}; ORIGIN = ''; try { const sv = +(await kvGet('SAVER') || 0), m = new Date(ev.scheduledTime || Date.now()).getUTCMinutes(); if ((sv >= 2 && m % 10) || (sv >= 1 && m % 3)) return; } catch (e) { } try { await mvblob_(6); } catch (e) { } try { if (env.ARC) await arMv238_(4); } catch (e) { } try { await pushSend205_(40); } catch (e) { } try { await applyAll_(); } catch (e) { } },
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
+    CTX303 = ctx || null;
     DB = env.DB; ENV = env; MEMO = {}; const u = new URL(req.url); ORIGIN = u.origin; HDR_ORIGIN = req.headers.get('Origin') || ''; RL215IP = req.headers.get('CF-Connecting-IP') || '';
     if (req.method === 'OPTIONS') return new Response(null, { headers: J });
     try {
@@ -2735,7 +2753,7 @@ async function nt296_(b, a) {
   const q = String(b.q || ''), from = a.own ? 'إدارة المدرسة' : 'إدارة المدرسة — ' + (a.name || '');
   if (q === 'list') {
     const R = await all("select id,kind,key,name,text,date,status,files,reply,rdate from reports where tgt='adm' and kind in ('s','t') order by date desc limit 400");
-    const N = await all("select id,scope,target,title,date from notes where frm=? order by date desc limit 60", from);
+    const N = await all("select id,scope,target,title,date from notes where frm=? order by seq desc limit 60", from); /* v303: بالفهرس (frm,seq) */
     return { ok: 1, rep: R.map(r => ({ id: r.id, k: r.kind, n: r.name || '', t: r.text || '', d: r.date, st: r.status || 'new', f: fl_(r.files).map(z => ({ n: z.n, u: z.u || (z.id ? ORIGIN + '/f/' + z.id : '') })), r: r.reply || '', rd: r.rdate || '' })), sent: N };
   }
   if (q === 'send') {
