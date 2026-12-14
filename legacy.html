@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v302h-12141033";
+<script>window.APP_VER = "2k7v302i-12141036";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -36620,13 +36620,32 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       }
       CK.rev = Math.max(CK.rev || 0, +r.rev || 0);
     };
+    const fill = async (r) => {
+      try {
+        if (!r || !r.ok) return r;
+        const miss = (r.docs || []).filter((x) => x && !x.del && !x.lazy && (x.d == null || x.d === ""));
+        for (let i = 0; i < miss.length; i += 6) {
+          await Promise.all(miss.slice(i, i + 6).map(async (x) => {
+            try {
+              const o = await _gc({ op: "one", p: x.p });
+              if (o && o.ok && o.d) x.d = o.d;
+              else if (o && o.ok && o.del) x.del = 1;
+            } catch (e) {
+            }
+          }));
+        }
+        if ((r.docs || []).some((x) => x && !x.del && !x.lazy && (x.d == null || x.d === ""))) return { ok: 0, err: "net" };
+      } catch (e) {
+      }
+      return r;
+    };
     gxCall = async function(body, again) {
       if (!body || body.op != "get") return _gc.apply(this, arguments);
       const since = +body.since || 0;
       if (since == 0 && body.fresh) {
         const b2 = Object.assign({}, body);
         delete b2.fresh;
-        const f = await _gc.call(this, b2, again);
+        const f = await fill(await _gc.call(this, b2, again));
         if (f && f.ok) {
           CK = { rev: 0, docs: {}, acc: f.acc };
           merge(f);
@@ -36646,7 +36665,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
           }, 50);
           return { ok: 1, rev: CK.rev, docs: Object.values(CK.docs), acc: c.acc || void 0 };
         }
-        const f = await _gc.apply(this, arguments);
+        const f = await fill(await _gc.apply(this, arguments));
         if (f && f.ok) {
           CK = { rev: 0, docs: {}, acc: f.acc };
           merge(f);
@@ -36654,7 +36673,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         }
         return f;
       }
-      const r = await _gc.apply(this, arguments);
+      const r = await fill(await _gc.apply(this, arguments));
       try {
         if (r && r.ok && CK && since > 0 && (+r.rev || 0) < since) {
           CK = { rev: 0, docs: {} };
@@ -54287,7 +54306,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       return void 0;
     }
   };
-  const KEY = "heal302", EVERY = 3 * 36e5;
+  const KEY = "heal302i", EVERY = 3 * 36e5;
   let done = 0;
   const nz = (x) => {
     try {
@@ -54306,7 +54325,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       if (Date.now() - (+localStorage.getItem(KEY + "_" + GX.u) || 0) < EVERY) return;
     } catch (e) {
     }
-    const P = [...GX.M.keys()].filter((p) => /^staff\/[^/]+$|^school\/(students|config|timetable)$|^stuinfo\/g[456]$/.test(p));
+    const P = [...new Set([...GX.M.keys()].filter((p) => /^staff\/[^/]+$|^school\/(students|config|timetable)$|^stuinfo\/g[456]$/.test(p)).concat(["school/students", "school/config", "school/timetable", "stuinfo/g4", "stuinfo/g5", "stuinfo/g6"]))];
     let bad = [];
     for (let i = 0; i < P.length; i += 6) {
       const R = await Promise.all(P.slice(i, i + 6).map((p) => call({ op: "one", p }).then((r) => [p, r]).catch(() => [p, null])));
