@@ -404,6 +404,13 @@
     gxCall = async function (body, again) {
       if (!body || body.op != "get") return _gc.apply(this, arguments);
       const since = +body.since || 0;
+      if (since == 0 && body.fresh) {
+        /* v302h: سحب كامل حقيقي من الخادم (يتجاوز النسخة المحفوظة) ويبني النسخة المحفوظة من جديد — ملفات ناقصة من الجهاز ترجع */
+        const b2 = Object.assign({}, body); delete b2.fresh;
+        const f = await _gc.call(this, b2, again);
+        if (f && f.ok) { CK = { rev: 0, docs: {}, acc: f.acc }; merge(f); saveSoon(); }
+        return f;
+      }
       if (since == 0) {
         const c = CK || await IDB.get(key());
         if (c && c.docs && c.rev && c.v == 1) {
