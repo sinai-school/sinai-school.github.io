@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v302f-12140934";
+<script>window.APP_VER = "2k7v302g-12141016";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -54310,8 +54310,17 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       localStorage.setItem(KEY + "_" + GX.u, String(Date.now()));
     } catch (e) {
     }
-    W.heal302r = { at: Date.now(), n: P.length, bad };
-    if (bad.length) {
+    let full = 0;
+    try {
+      const k = KEY + "f_" + GX.u;
+      if (Date.now() - (+localStorage.getItem(k) || 0) > 20 * 36e5) {
+        full = 1;
+        localStorage.setItem(k, String(Date.now()));
+      }
+    } catch (e) {
+    }
+    W.heal302r = { at: Date.now(), n: P.length, bad, full };
+    if (bad.length || full) {
       try {
         console.warn("v302e: نسخة قديمة بالجهاز", bad.length);
       } catch (e) {
@@ -54326,7 +54335,9 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   W.heal302 = () => {
     done = 0;
     try {
-      localStorage.removeItem(KEY + "_" + (G("GX") || {}).u);
+      const u = (G("GX") || {}).u;
+      localStorage.removeItem(KEY + "_" + u);
+      localStorage.removeItem(KEY + "f_" + u);
     } catch (e) {
     }
     return run();
