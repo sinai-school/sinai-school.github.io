@@ -92,6 +92,18 @@ if isinstance(REQ.get('ga244'), list):
     q("insert into kv(k,v) values('GA244','%s') on conflict(k) do update set v=excluded.v" % _v)
     q("insert into kv(k,v) values('PRIVV','ga%d') on conflict(k) do update set v=excluded.v" % int(time.time()))
     log['ga244'] = _ga
+# v302: إضافة تكليفات على الموجود (بدون مسح القديم) — {"ga244add":[[مفتاح, مادة, شعبة], …]}
+if isinstance(REQ.get('ga244add'), list):
+    _cur = q("select v from kv where k='GA244'")
+    try: _L = json.loads(_cur[0]['v']) if _cur else []
+    except Exception: _L = []
+    _have = {tuple(r) for r in _L if isinstance(r, list) and len(r) == 3}
+    _add = [[str(r[0]), str(r[1]).strip(), str(r[2]).strip()] for r in REQ['ga244add'] if isinstance(r, list) and len(r) == 3]
+    _new = _L + [r for r in _add if tuple(r) not in _have]
+    _v = json.dumps(_new, ensure_ascii=False).replace("'", "''")
+    q("insert into kv(k,v) values('GA244','%s') on conflict(k) do update set v=excluded.v" % _v)
+    q("insert into kv(k,v) values('PRIVV','ga%d') on conflict(k) do update set v=excluded.v" % int(time.time()))
+    log['ga244add'] = {'before': len(_L), 'after': len(_new), 'list': _new}
 # v259: فحص تبليغات «تعديل درجات بعد نشرها» لمدير المدرسة (بدون أسماء طلاب)
 if REQ.get('gvchk259'):
     log['gv_notes'] = q("select target,count(*) n,max(date) d from notes where id like 'gc%' group by target")
