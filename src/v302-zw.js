@@ -62,10 +62,12 @@
     const edu = [f.edu || "", f.gradYear ? AR(String(f.gradYear).match(/\d{4}/) ? String(f.gradYear).match(/\d{4}/)[0] : f.gradYear) : ""].filter(Boolean).join(" / ");
     let t = ""; on(() => { t = x.j2Title ? x.j2Title(f) : (f.jtitle || f.job || ""); });
     const sc = ((G("SCHOOL") || {}).name) || "إعدادية سيناء للبنين";
+    /* v302d: بدون اللقب (طلب المستخدم) — الاسم الرباعي، والرابع إذا نسبة «ال…ي» ينشال (نفس الكتب الرسمية) */
+    const nl = n => { try { return W.noLaqab213 ? W.noLaqab213(n) : String(n || ""); } catch (e) { return String(n || ""); } }, nm0 = nl(f.name || "");
     const v = {
-      n: f.name || "", ed: edu, sc, sv: svc(f), t, sl: o.base ? (x.money ? x.money(o.base) : AR(o.base)) + " دينار" : "",
+      n: nm0, ed: edu, sc, sv: svc(f), t, sl: o.base ? (x.money ? x.money(o.base) : AR(o.base)) + " دينار" : "",
       b: dd(f.birth), g: g && x.GRT ? x.GRT[g] : (o.gr || ""), ap: dd(f.appoint), st: o.st ? AR(o.st) : "",
-      r1: "", r2: "", r3: "", mar: marital(f), spj: "", sg1: f.name || "", sg2: G("PRIN") || "فراس حسن كاظم حسين"
+      r1: "", r2: "", r3: "", mar: marital(f), spj: "", sg1: nm0, sg2: nl(G("PRIN") || "فراس حسن كاظم حسين")
     };
     if (v.mar == "متزوج") v.spj = spJob(f);
     for (let r = 0; r < 4; r++) { v["kn" + r] = ""; KC.forEach(c => { v[c[0] + r] = ""; }); }
@@ -89,15 +91,17 @@
 
   /* ---------- الاختيار ---------- */
   let SEL = null, CURID = "";
+  /* v302c: الاختيار الافتراضي (كل المستمرين) يُحسب كل مرة من الملاك الحالي — كان ينحسب مرة وحدة وقت ما بيانات الملاك
+     بعدها تنزل، فيبقى ناقص (٣٨ بدل ٤١). يُحفظ فقط لما المستخدم يغيّر الاختيار بنفسه. */
   const selSet = () => {
     if (SEL) return SEL;
     const s = doc().sel;
-    SEL = new Set(Array.isArray(s) ? s : pool().filter(f => stOf(f) == "مستمر").map(f => f.id));
-    return SEL;
+    if (Array.isArray(s)) return (SEL = new Set(s));
+    return new Set(pool().filter(f => stOf(f) == "مستمر").map(f => f.id));
   };
   const saveSel = () => on(() => fxSave(ID, { sel: [...selSet()] }));
-  W.zw302Pick = (id, v) => { const S = selSet(); v ? S.add(id) : S.delete(id); saveSel(); RND(); };
-  W.zw302All = m => { const S = selSet(); S.clear(); pool().filter(f => m == 2 ? stOf(f) == "مستمر" : m == 1).forEach(f => S.add(f.id)); saveSel(); RND(); };
+  W.zw302Pick = (id, v) => { const S = (SEL = new Set(selSet())); v ? S.add(id) : S.delete(id); saveSel(); RND(); };
+  W.zw302All = m => { const S = (SEL = new Set()); pool().filter(f => m == 2 ? stOf(f) == "مستمر" : m == 1).forEach(f => S.add(f.id)); saveSel(); RND(); };
   W.zw302Cur = id => { flush(); CURID = id; RND(); };
   W.zw302In = (el) => { const f = pool().find(x => x.id == CURID); if (!f) return; const k = el.dataset.k; setEd(f.id, k, el.value); prevSoon(); };
   W.zw302Auto = () => { const f = pool().find(x => x.id == CURID); if (!f) return; if (!confirm("إرجاع كل خانات «" + f.name + "» إلى التعبئة التلقائية؟")) return; const e = edOf(f.id); Object.keys(e).forEach(k => setEd(f.id, k, null)); flush(); RND(); };
