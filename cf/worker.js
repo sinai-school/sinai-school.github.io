@@ -1934,6 +1934,11 @@ async function migrate_(b) {
   if (step === 'put205') {
     /* v205: تصحيح ملفات معيّنة (الجدول، الأسماء…): القديم ينحفظ نسخة، وإذا الملف تغيّر بعد ما انقرأ (h0) ما ينكتب فوقه */
     const L = { put: 0, same: 0, conflict: [] };
+    /* v304: m.all = الكل أو ولا واحد — إذا أي ملف تغيّر بعد ما انقرأ (h0) ما ينكتب ولا ملف (الشعب والجدول والطلاب لازم سوية) */
+    if (m.all) {
+      for (const p in (m.docs || {})) { const x = m.docs[p]; if (x.h0 === undefined) continue; const e = await dmeta_(p); if ((e && e.h !== 'DEL' ? e.h : null) !== x.h0) L.conflict.push(p); }
+      if (L.conflict.length) return { ok: 0, step, log: L, err: 'conflict', next: '' };
+    }
     for (const p in (m.docs || {})) {
       if (!OWN_RE.test(p) || p === 'school/roles') continue;
       const x = m.docs[p]; let o; try { o = JSON.parse(x.d); } catch (e) { continue; }
@@ -1944,6 +1949,8 @@ async function migrate_(b) {
       await dput_(p, t, h, 'o', h); L.put++;
     }
     if (m.snap && m.snap.z && m.snap.at) { await snapPut_(m.snap); L.snap = m.snap.at; }
+    /* v304: قوائم طلاب كل مدرس (الخاص) تتحدّث فوراً إذا تغيّرت الشعب/الجدول/الطلاب من الصيانة — مثل الحفظ العادي */
+    if (L.put && Object.keys(m.docs || {}).some(p => /^school\/(students|timetable|config)$/.test(p))) { try { L.priv = await privLite242_(); } catch (e) { L.priv = 'err'; } }
     return { ok: 1, step, log: L, next: '' };
   }
   if (step === 'roles') {
