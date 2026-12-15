@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v302i-12141036";
+<script>window.APP_VER = "2k7v304-12152215";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -23612,6 +23612,11 @@ FXR.o_dir = {
     const T2 = DXF.tables(host);
     const main = T2.filter((t) => /الصفوف والشعب/.test(DXF.text(t.rows[0])));
     if (!main.length) return;
+    main.forEach((t) => {
+      const G = DXF.grid(t), H = G[1] || [], top = G[0] || [];
+      const L2 = [...new Set(H.filter((td, c) => td && top[c] && /الصفوف والشعب/.test(DXF.text(top[c])) && t.rows[1].contains(td)))];
+      if (L2.length >= SN.length && SN.some((n2) => !L2.some((td) => fxSecKey(DXF.text(td)) == fxSecKey(n2)))) L2.forEach((td, j) => DXF.put(td, j < SN.length ? SN[j] : "-"));
+    });
     main.forEach((t) => {
       const G = DXF.grid(t), H = G[1] || [];
       const cols = [...t.querySelectorAll("colgroup col")];
