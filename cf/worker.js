@@ -1059,6 +1059,25 @@ async function admin_(b) {
   if (b.op === 'pull') return pullFull_();
 
   if (b.op === 'photo') { const q = await profGet_(String(b.kind), String(b.key)); return { ok: 1, photo: q ? await photo_(q.photo) : '' }; }
+  /* v303b (طلب المستخدم): حذف حسابات بوابة الطلاب المنقولين (x:"out") والمفصولين (x:"abs") — الحساب بس (acc)؛
+     ملف البوابة (الصورة والمعلومات) وسجلات المدرسة تبقى، ونسخة الحساب بـ kv OLD303 للإرجاع ({restore:key}). */
+  if (b.op === 'old303') {
+    const BK = await kvJ('OLD303', {});
+    if (b.restore) { const r = BK[String(b.restore)]; if (!r) return { err: 'none' }; await run('insert or ignore into acc(kind,key,name,phone,created,updated,nid) values(?,?,?,?,?,?,?)', r.kind, r.key, r.name || '', r.phone || '', r.created || now(), now(), r.nid || ''); delete BK[String(b.restore)]; await kvPut('OLD303', BK); return { ok: 1 }; }
+    const stuDoc = await docJ_('school/students'), ST = stuDoc && Array.isArray(stuDoc.list) ? stuDoc.list : null; if (!ST) return { err: 'nost' };
+    const X = {}; for (const z of ST) if (z && z.id && (z.x === 'out' || z.x === 'abs')) X[z.id] = z.x;
+    const A = (await all("select * from acc where kind='s'")).filter(r => X[r.key] && !/^tst-/.test(r.key));
+    const out = A.map(r => ({ key: r.key, x: X[r.key] }));
+    if (b.dry) return { ok: 1, dry: 1, n: out.length, L: out };
+    for (const r of A) {
+      BK[r.key] = Object.assign({}, r, { x: X[r.key], at: now() });
+      await run("delete from acc where kind='s' and key=?", r.key);
+      try { await run("delete from psub where kind='s' and key=?", r.key); } catch (e) { }
+      await run('delete from fails where k in (?,?)', 'f_s_' + r.key, FK220 + 's_' + r.key);
+    }
+    await kvPut('OLD303', BK); try { G_NI226 = null; } catch (e) { }
+    return { ok: 1, n: out.length, L: out };
+  }
   if (b.op === 'setPhone') {
     const kind = String(b.kind), key = String(b.key), ph = phone_(b.phone);
     if (!b.phone) {
