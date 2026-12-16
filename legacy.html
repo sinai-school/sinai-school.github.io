@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v304-12152215";
+<script>window.APP_VER = "2k7v305b-12162257";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -48469,6 +48469,14 @@ var __spreadValues = (a, b) => {
       const t = b.textContent, c = (t.match(/\(([^)]*)\)/) || [])[1] || "";
       o[k] = { c, hot: k === "p" && /جديد/.test(c) || k === "r" && !!c };
     });
+    if (!stuOk305()) {
+      const L = { c: "جارٍ التحميل…" };
+      o.u = L;
+      o.emis = L;
+      o.rv = L;
+      wait305();
+      return o;
+    }
     try {
       if (typeof STA === "function") o.emis = { c: AD(STA().length) };
     } catch (e) {
@@ -48489,6 +48497,35 @@ var __spreadValues = (a, b) => {
     } catch (e) {
     }
     return o;
+  }
+  const stuOk305 = () => {
+    try {
+      return typeof STA === "function" && STA().length > 0;
+    } catch (e) {
+      return false;
+    }
+  };
+  let T305 = 0;
+  function wait305() {
+    if (T305) return;
+    T305 = setInterval(() => {
+      if (typeof cur === "undefined" || cur !== "pp") {
+        clearInterval(T305);
+        T305 = 0;
+        return;
+      }
+      if (!stuOk305()) return;
+      clearInterval(T305);
+      T305 = 0;
+      try {
+        _rr48();
+      } catch (e) {
+        try {
+          render();
+        } catch (e2) {
+        }
+      }
+    }, 700);
   }
   function tiles(o) {
     return GR.map(([g, ks]) => '<div class="g273h">'.concat(g, '</div><div class="g273">') + ks.map((k) => {
@@ -49566,9 +49603,11 @@ var __spreadValues = (a, b) => {
     o.unreg = S.filter((x) => !(A.acc || []).some((a) => a.kind == "s" && a.key == x.id)).length;
     return o;
   }
+  const stuOk = () => (on(() => STA()) || []).length > 0;
   W.rv277n = () => {
     if (RV == null) return null;
     if (!RV) return { c: "متوقفة" };
+    if (!stuOk()) return { c: "جارٍ التحميل…" };
     const o = stats();
     return { c: AD(o.fullN) + " من " + AD(o.n) + " أكملوا", hot: false };
   };
@@ -49610,6 +49649,7 @@ var __spreadValues = (a, b) => {
   };
   const missTxt = (r) => [!r.ph ? "الصورة الشخصية" : "", ...SIDES.filter(([sd]) => !r.cards.includes(sd)).map(([sd]) => "صورة " + SL[sd]), !r.rv ? "الضغط على «حفظ المعلومات»" : ""].filter(Boolean).join("، ");
   function html() {
+    if (RV != null && RV && !stuOk()) return '<div class="box">جارٍ تحميل قائمة الطلاب…</div>';
     if (RV == null) return '<div class="box">'.concat(RVE ? 'تعذّر التحميل — <button class="btn ghost" onclick="rv277r()">إعادة المحاولة</button>' : "جارٍ التحميل…", "</div>");
     const o = stats(), LB = labels();
     if (!GRP[FIL]) FIL = "part";
@@ -54460,6 +54500,59 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   st.id = "css302i";
   st.textContent = "select{-webkit-appearance:none!important;appearance:none!important;line-height:1.35!important;height:auto!important;min-height:42px;padding:9px 12px 9px 30px!important;text-indent:0!important;direction:rtl;text-align:right;background-color:var(--surface,#fff)!important;background-image:url(\"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23555' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E\")!important;background-repeat:no-repeat!important;background-position:left 11px center!important;background-size:12px 8px!important;-webkit-user-drag:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}select::-ms-expand{display:none}";
   (document.head || document.documentElement).appendChild(st);
+})();
+</script>
+<script id="v305">(function() {
+  "use strict";
+  const W = window;
+  const strip = () => {
+    try {
+      if (typeof PTABS != "undefined" && PTABS.s) {
+        for (let i = PTABS.s.length - 1; i >= 0; i--) if (PTABS.s[i][0] == "b") PTABS.s.splice(i, 1);
+      }
+    } catch (e) {
+    }
+  };
+  strip();
+  if (typeof psView == "function") {
+    const _pv = psView;
+    W.psView = psView = function() {
+      try {
+        if (typeof PS != "undefined" && PS.kind == "s") {
+          strip();
+          if (PS.tab == "b") PS.tab = "n";
+        }
+      } catch (e) {
+      }
+      let h = _pv.apply(this, arguments);
+      try {
+        if (typeof PS != "undefined" && PS.kind == "s" && typeof h == "string" && h.indexOf("psReport()") > -1)
+          h = h.replace(/<div class="box"><h3>[^<]*(?:<[^>]*>[^<]*)*?تبليغ الإدارة عن خطأ بمعلوماتي<\/h3><textarea id="psrep"[^>]*><\/textarea><div class="tools"><button class="btn ghost" onclick="psReport\(\)">إرسال البلاغ<\/button><\/div><\/div>/, "");
+      } catch (e) {
+      }
+      return h;
+    };
+  }
+  if (typeof W.v202Rep == "function") {
+    const _r = W.v202Rep;
+    W.v202Rep = function() {
+      try {
+        if (PS.kind == "s") return;
+      } catch (e) {
+      }
+      return _r.apply(this, arguments);
+    };
+  }
+  if (typeof psReport == "function") {
+    const _p = psReport;
+    W.psReport = psReport = function() {
+      try {
+        if (PS.kind == "s") return;
+      } catch (e) {
+      }
+      return _p.apply(this, arguments);
+    };
+  }
 })();
 </script>
 </body></html>
