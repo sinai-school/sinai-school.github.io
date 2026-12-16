@@ -326,7 +326,9 @@ ${ps.off ? '<div class="banner warn">الإنترنت ضعيف — أكمل ال
     o.unreg = S.filter(x => !(A.acc || []).some(a => a.kind == "s" && a.key == x.id)).length;
     return o;
   }
-  W.rv277n = () => { if (RV == null) return null; if (!RV) return { c: "متوقفة" }; const o = stats(); return { c: AD(o.fullN) + " من " + AD(o.n) + " أكملوا", hot: false }; };
+  /* v305: قبل ما توصل قائمة الطلاب للجهاز كان يحسب المدرسين بس («٣٩ من ٤١») ثم يتغيّر — ننتظرها */
+  const stuOk = () => (on(() => STA()) || []).length > 0;
+  W.rv277n = () => { if (RV == null) return null; if (!RV) return { c: "متوقفة" }; if (!stuOk()) return { c: "جارٍ التحميل…" }; const o = stats(); return { c: AD(o.fullN) + " من " + AD(o.n) + " أكملوا", hot: false }; };
   const secOrd = s => { const L = (typeof SN != "undefined" && Array.isArray(SN)) ? SN : []; const i = L.indexOf(s); return i < 0 ? (s == "المدرسون والموظفون" ? 9998 : 999) : i; };
   let FIL = "part";
   const OPEN = new Set(), SHUT = new Set();
@@ -342,6 +344,7 @@ ${ps.off ? '<div class="banner warn">الإنترنت ضعيف — أكمل ال
   };
   const missTxt = r => [!r.ph ? "الصورة الشخصية" : "", ...SIDES.filter(([sd]) => !r.cards.includes(sd)).map(([sd]) => "صورة " + SL[sd]), !r.rv ? "الضغط على «حفظ المعلومات»" : ""].filter(Boolean).join("، ");
   function html() {
+    if (RV != null && RV && !stuOk()) return `<div class="box">جارٍ تحميل قائمة الطلاب…</div>`;
     if (RV == null) return `<div class="box">${RVE ? `تعذّر التحميل — <button class="btn ghost" onclick="rv277r()">إعادة المحاولة</button>` : "جارٍ التحميل…"}</div>`;
     const o = stats(), LB = labels();
     if (!GRP[FIL]) FIL = "part";

@@ -53,11 +53,25 @@
       const t = b.textContent, c = (t.match(/\(([^)]*)\)/) || [])[1] || "";
       o[k] = { c, hot: (k === "p" && /جديد/.test(c)) || (k === "r" && !!c) };
     });
+    /* v305: الأرقام اللي تعتمد على قائمة الطلاب ما تنعرض قبل ما توصل (چانت تطلع ٠ ثم تتغيّر) */
+    if (!stuOk305()) { const L = { c: "جارٍ التحميل…" }; o.u = L; o.emis = L; o.rv = L; wait305(); return o; }
     try { if (typeof STA === "function") o.emis = { c: AD(STA().length) }; } catch (e) { }
     try { const n = typeof W.dev274n === "function" ? W.dev274n() : null; if (n != null) o.dev = { c: AD(n) + " جهاز" }; } catch (e) { }
     try { const x = typeof W.rv277n === "function" ? W.rv277n() : null; if (x) o.rv = x; } catch (e) { }
     try { const g = typeof W.GA246 === "function" ? W.GA246() : null; if (g && g.length) o.ga = { c: AD(g.length) + " تكليف" }; } catch (e) { }
     return o;
+  }
+  const stuOk305 = () => { try { return typeof STA === "function" && STA().length > 0; } catch (e) { return false; } };
+  let T305 = 0;
+  /* لما توصل قائمة الطلاب نعيد الرسم مرة وحدة حتى تطلع الأرقام الصحيحة */
+  function wait305() {
+    if (T305) return;
+    T305 = setInterval(() => {
+      if (typeof cur === "undefined" || cur !== "pp") { clearInterval(T305); T305 = 0; return; }
+      if (!stuOk305()) return;
+      clearInterval(T305); T305 = 0;
+      try { _rr48(); } catch (e) { try { render(); } catch (e2) { } }
+    }, 700);
   }
   function tiles(o) {
     return GR.map(([g, ks]) => `<div class="g273h">${g}</div><div class="g273">` + ks.map(k => {
