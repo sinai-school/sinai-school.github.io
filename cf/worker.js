@@ -1386,6 +1386,7 @@ const W222 = [
   [/^school\/lcnt$/, ['l', 'lt', 'y'], 1],                                   // عدّاد أرقام الكتب
   [/^school\/qfix205$/, ['q', 'p', 'z', 'sw']],                             // سجل تصحيح أسماء القيد
   [/^school\/m70$/, ['int70', 'p', 'mh']],
+  [/^forms\/abm306$/, ['a']],                                            // v306: الغياب الشهري (تعديل يدوي) — قسم الغياب
   [/^forms\//, ['s6', 'sw', 'i', 'fx', 'gfm', 'grc', 'att207', 'seat207'], 1],  // تعديلات الاستمارات والسجلات: أي قسم استمارة/سجل
   [/^pedit207\//, null],                                                    // «تعديل قبل الطباعة» المحفوظ: أي حساب مو «عرض فقط»
   [/^brdx\//, []],                                                          // بيانات البوردات المقروءة: المالك بس يكتبها
@@ -1501,6 +1502,7 @@ async function stf_(b) {
     return { ok: 1, rows: rows.map(r => [r.skey, r.date, r.per, r.sec, r.subj, r.tkey, r.st]), st, ss, tn, days: days ? days.n : 0 };
   }
   if (op === 'absN215') return absN215_(b, a);
+  if (op === 'warn306') return warn306_(b, a);
   if (op === 'put') {
     if (a.ro) return { err: 'ro' };
     const p = String(b.p || ''); if (!reOf(a).test(p)) return { err: 'path' };
@@ -2460,6 +2462,31 @@ async function absN215_(b, a) {
   }
   if (del) await notesDel234_();
   return { ok: 1, sent, del };
+}
+
+/* v306: إنذارات الغياب — تبليغ + إشعار للطالب مرة واحدة لكل مستوى بالعام الدراسي (٧/١٤/٢١/٢٦ يوماً).
+   «إنذار بالفصل» تنبيه فقط؛ الفصل بأمر إداري من المدرسة. */
+async function warn306_(b, a) {
+  if (a.ro || !canW222_(a, 'attendance/2000-01-01')) return { err: 'role' };
+  const y = String(+b.y || 0); if (!/^20\d\d$/.test(y)) return { err: 'data' };
+  const L = Array.isArray(b.L) ? b.L.slice(0, 60) : [];
+  const ar = n => String(n).replace(/[0-9]/g, k => '٠١٢٣٤٥٦٧٨٩'[k]);
+  const days = n => n % 100 >= 3 && n % 100 <= 10 ? ar(n) + ' أيام' : ar(n) + ' يوماً';
+  const T = { 1: 'إنذار أوّلي بالغياب', 2: 'إنذار ثانٍ بالغياب', 3: 'إنذار نهائي بالغياب', 4: 'إنذار بالفصل بسبب الغياب' };
+  let PV = null; try { PV = await kvJ('priv', null); } catch (e) { }
+  let sent = 0;
+  for (const x of L) {
+    if (!Array.isArray(x)) continue;
+    const id = String(x[0] || '').slice(0, 60), lv = +x[1], n = Math.max(0, Math.min(400, +x[2] || 0));
+    if (!/^[A-Za-z0-9_\-]+$/.test(id) || !T[lv]) continue;
+    const nid = ('wn' + y + lv + id).slice(0, 80);
+    if (await noteHas_(nid)) continue;
+    const ps = PV && PV.s && PV.s[id], who = ps && ps.n ? 'الطالب: ' + ps.n + (ps.s ? ' — ' + ps.s : '') + '\n' : '';
+    const tail = lv === 4 ? 'وقد بلغت الحد الموجب للفصل حسب التعليمات. يجب مراجعة إدارة المدرسة مع ولي أمرك فوراً.' : lv === 3 ? 'هذا هو الإنذار النهائي، وأي غياب آخر قد يعرّضك للفصل. راجع إدارة المدرسة مع ولي أمرك.' : 'يُرجى الالتزام بالدوام، وإن كان لديك عذر فراجع إدارة المدرسة.';
+    await noteAdd_({ id: nid, scope: 'one', target: 's:' + id, from: 'إدارة المدرسة', title: T[lv], body: who + 'بلغ مجموع أيام غيابك في هذا العام الدراسي ' + days(n) + '.\n' + tail, date: now(), cat: 'abs', files: '' });
+    sent++;
+  }
+  return { ok: 1, sent };
 }
 
 /* =====================================================================
