@@ -351,6 +351,21 @@ if REQ.get('mailchk'):
                 if not h or h['h'] == 'DEL': bad.append({'mail': k[7:], 'k': m.get('k'), 'no': m.get('no'), 'date': m.get('date'), 'img': im, 'st': 'none' if not h else 'DEL', 'pdf': im in (m.get('pdf215') or [])})
     log['mailchk'] = {'mails': len(ms), 'imgs_known': len(have), 'missing': bad[:80], 'n_missing': len(bad)}
 
+# v306: أعداد الطلاب فقط (بدون أسماء) — {"cnt306":1}
+if REQ.get('cnt306'):
+    def getd6(p):
+        t = ''.join(r['d'] for r in q("select d from chunks where id='d_" + p + "' order by i"))
+        return json.loads(t) if t else {}
+    L = getd6('school/students').get('list') or []
+    att = lambda x: str(x.get('s') or '').startswith('السادس') and 'محاول' in (str(x.get('nt') or '') + ' ' + str(x.get('ss') or ''))
+    xs = {}; sec = {}; secA = {}
+    for x in L:
+        if x.get('x'): xs[str(x.get('x'))] = xs.get(str(x.get('x')), 0) + 1; continue
+        k = str(x.get('s') or '')
+        if att(x): secA[k] = secA.get(k, 0) + 1
+        else: sec[k] = sec.get(k, 0) + 1
+    log['cnt306'] = {'all': len(L), 'x': xs, 'sta': sum(sec.values()), 'att': sum(secA.values()), 'sec': sec, 'secAtt': secA}
+
 if REQ.get('misschk'):
     def getd(p):
         t = ''.join(r['d'] for r in q("select d from chunks where id='d_" + p + "' order by i"))
