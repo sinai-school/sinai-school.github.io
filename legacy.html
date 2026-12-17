@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v305b-12162257";
+<script>window.APP_VER = "2k7v306-12172140";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -23806,7 +23806,10 @@ FXR.o_dir = {
       }, { min: per });
       off += per;
     });
-    const n = (g2, b) => FSD.secs(g2, b).reduce((a, s) => a + FSD.stu(s).length, 0), ns = (g2, b) => FSD.secs(g2, b).length;
+    const att306 = () => typeof ATT136 == "function" ? ATT136() : [], n = (g2, b) => {
+      const S2 = FSD.secs(g2, b);
+      return S2.reduce((a, s) => a + FSD.stu(s).length, 0) + att306().filter((s) => S2.includes(s.s)).length;
+    }, ns = (g2, b) => FSD.secs(g2, b).length;
     by(/^اعداد الطلاب/).forEach((t) => {
       const G = DXF.grid(t), H = G[1] || [];
       const keyOf = (td) => DXF.text(td);
@@ -23823,7 +23826,7 @@ FXR.o_dir = {
           }
           if (/المجموع/.test(x)) {
             if (/الشعب/.test(lab)) DXF.put(cell2, SN.length);
-            if (/الطلاب/.test(lab)) DXF.put(cell2, STA().length);
+            if (/الطلاب/.test(lab)) DXF.put(cell2, STA().length + att306().length);
           }
         }
       });
