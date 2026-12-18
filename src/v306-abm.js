@@ -26,10 +26,25 @@
   const canEdit = () => { let r = true; on(() => { if (RO) r = false; else if (typeof GXOWN != "undefined" && GXOWN) r = true; else if (typeof DLG != "undefined" && DLG && Array.isArray(DLG.secs)) r = DLG.secs.includes("a"); }); return r; };
 
   /* أيام «غ» لكل طالب بكل شهر */
+  /* (بدون الجمعة والسبت والعطل الرسمية — نفس حساب absN بالنظام). كاش قصير لأن cnt/absN تنادي لكل طالب */
+  let DMc = null, DMk = null, DMt = 0;
   function dailyMap() {
-    const M = {}; on(() => { for (const d in AT) { if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue; const ym = d.slice(0, 7), m = AT[d] || {}; for (const id in m) if (m[id] == "غ") { const o = M[id] = M[id] || {}; o[ym] = (o[ym] || 0) + 1; } } });
-    return M;
+    let at = null; on(() => { at = AT; });
+    if (DMc && DMk === at && Date.now() - DMt < 1500) return DMc;
+    let H = null; on(() => { H = holSet(); });
+    const off = d => { let r = false; on(() => { r = isOffDay(d, H); }); return r; };
+    const M = {}; on(() => { for (const d in AT) { if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || off(d)) continue; const ym = d.slice(0, 7), m = AT[d] || {}; for (const id in m) if (m[id] == "غ") { const o = M[id] = M[id] || {}; o[ym] = (o[ym] || 0) + 1; } } });
+    DMc = M; DMk = at; DMt = Date.now(); return M;
   }
+  /* v306c (طلب المستخدم): التعديل اليدوي ينعكس على عدد غيابات الطالب بكل النظام والبوابة والتبليغات والإنذارات:
+     الفرق = Σ (اليدوي − التلقائي) للأشهر المعدّلة يدوياً. */
+  function delta(id) {
+    const o = ovDoc()[id]; if (!o) return 0;
+    const Dm = dailyMap(); let d = 0;
+    for (const ym in o) { const v = o[ym] && o[ym].g; if (v != null && v !== "") d += (+v) - ((Dm[id] || {})[ym] || 0); }
+    return d;
+  }
+  W.abm306d = id => { let r = 0; on(() => { r = delta(String(id)); }); return r || 0; };
   function lessonMap() {
     const M = {}; ((S.R && S.R.rows) || []).forEach(([sk, d, per, sec, subj, tk, st]) => { const ym = String(d).slice(0, 7), o = (M[sk] = M[sk] || {}), c = (o[ym] = o[ym] || { l: 0, h: 0 }); if (st == "h") c.h++; else c.l++; });
     return M;
@@ -131,7 +146,7 @@ ${M.rows.map((r, i) => { T.g += r.g; T.l += r.l; T.h += r.h; return `<tr><td>${A
       if (!Object.keys(o).length) delete cur[sid][ym]; if (!Object.keys(cur[sid]).length) delete cur[sid];
       on(() => fxSave(ID, { v: cur }));
       clearTimeout(qT); qT = setTimeout(() => { if (!(D.activeElement && D.activeElement.classList && D.activeElement.classList.contains("in306"))) box(); }, 600);
-      if (k == "g") warnSoon(3000);
+      if (k == "g") { warnSoon(3000); on(() => { if (typeof render == "function") setTimeout(() => { if (!(D.activeElement && D.activeElement.classList && D.activeElement.classList.contains("in306"))) render(); }, 1500); }); on(() => { if (W.pub205) W.pub205(); }); }
     },
     async print() {
       try {
@@ -173,4 +188,7 @@ ${M.rows.map((r, i) => { T.g += r.g; T.l += r.l; T.h += r.h; return `<tr><td>${A
   /* بعد تسجيل الغياب اليومي: افحص الإنذارات */
   const hookAtt = () => { if (typeof P == "undefined" || !P.att || P.att._v306) return !!(typeof P != "undefined" && P.att && P.att._v306); const _a = P.att; P.att = function () { const r = _a.apply(this, arguments); warnSoon(5000); return r; }; P.att._v306 = 1; return true; };
   if (!hookAtt()) { const t2 = setInterval(() => { if (hookAtt()) clearInterval(t2); }, 700); }
+  /* عدد الغيابات بالنظام (absN: الإنذارات القديمة، الكتب، البوابة، تبليغ الغياب) يشمل التعديل اليدوي */
+  const hookN = () => { if (typeof absN != "function") return false; if (absN._v306) return true; const _n = absN; absN = function (id, H) { return Math.max(0, _n(id, H) + W.abm306d(id)); }; absN._v306 = 1; return true; };
+  if (!hookN()) { const t3 = setInterval(() => { if (hookN()) clearInterval(t3); }, 700); }
 })();
