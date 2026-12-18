@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v306b-12180300";
+<script>window.APP_VER = "2k7v306c-12180310";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -1392,7 +1392,7 @@ const cnt = (id) => {
     if (v2 == "غ") a++;
     else if (v2 == "ج") e++;
   }
-  return [a, e];
+  return [Math.max(0, a + (window.abm306d ? window.abm306d(id) : 0)), e];
 };
 const nv = (x) => x !== void 0 && x !== null && x !== "";
 const yr = (r) => {
@@ -54662,11 +54662,28 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     });
     return r;
   };
+  let DMc = null, DMk = null, DMt = 0;
   function dailyMap() {
+    let at = null;
+    on(() => {
+      at = AT;
+    });
+    if (DMc && DMk === at && Date.now() - DMt < 1500) return DMc;
+    let H = null;
+    on(() => {
+      H = holSet();
+    });
+    const off = (d) => {
+      let r = false;
+      on(() => {
+        r = isOffDay(d, H);
+      });
+      return r;
+    };
     const M = {};
     on(() => {
       for (const d in AT) {
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || off(d)) continue;
         const ym = d.slice(0, 7), m = AT[d] || {};
         for (const id in m) if (m[id] == "غ") {
           const o = M[id] = M[id] || {};
@@ -54674,8 +54691,29 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         }
       }
     });
+    DMc = M;
+    DMk = at;
+    DMt = Date.now();
     return M;
   }
+  function delta(id) {
+    const o = ovDoc()[id];
+    if (!o) return 0;
+    const Dm = dailyMap();
+    let d = 0;
+    for (const ym in o) {
+      const v = o[ym] && o[ym].g;
+      if (v != null && v !== "") d += +v - ((Dm[id] || {})[ym] || 0);
+    }
+    return d;
+  }
+  W.abm306d = (id) => {
+    let r = 0;
+    on(() => {
+      r = delta(String(id));
+    });
+    return r || 0;
+  };
   function lessonMap() {
     const M = {};
     (S.R && S.R.rows || []).forEach(([sk, d, per, sec, subj, tk, st]) => {
@@ -54844,7 +54882,17 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       qT = setTimeout(() => {
         if (!(D.activeElement && D.activeElement.classList && D.activeElement.classList.contains("in306"))) box();
       }, 600);
-      if (k == "g") warnSoon(3e3);
+      if (k == "g") {
+        warnSoon(3e3);
+        on(() => {
+          if (typeof render == "function") setTimeout(() => {
+            if (!(D.activeElement && D.activeElement.classList && D.activeElement.classList.contains("in306"))) render();
+          }, 1500);
+        });
+        on(() => {
+          if (W.pub205) W.pub205();
+        });
+      }
     },
     async print() {
       try {
@@ -54930,6 +54978,21 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   if (!hookAtt()) {
     const t2 = setInterval(() => {
       if (hookAtt()) clearInterval(t2);
+    }, 700);
+  }
+  const hookN = () => {
+    if (typeof absN != "function") return false;
+    if (absN._v306) return true;
+    const _n = absN;
+    absN = function(id, H) {
+      return Math.max(0, _n(id, H) + W.abm306d(id));
+    };
+    absN._v306 = 1;
+    return true;
+  };
+  if (!hookN()) {
+    const t3 = setInterval(() => {
+      if (hookN()) clearInterval(t3);
     }, 700);
   }
 })();
