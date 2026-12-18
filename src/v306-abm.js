@@ -78,7 +78,7 @@
   }
   const chip = w => w.l ? `<span class="w306 w306_${w.l}">${w.x}</span>` : `<span class="muted">—</span>`;
   function view() {
-    let h = `<div class="box abm306"><h3>📅 الغياب والهروب الشهري للطلاب</h3><p class="sub" style="margin:0 0 8px">يتحدّث تلقائياً من «الغياب اليومي» ومن «غياب دروسي» الذي يسجّله المدرسون. الإنذار حسب مجموع أيام الغياب بالعام الدراسي: ٧ أيام أوّلي، ١٤ يوماً ثانٍ، ٢١ يوماً نهائي، ٢٦ يوماً إنذار بالفصل — ويصل الطالبَ تبليغٌ وإشعار بكل إنذار جديد.</p>`;
+    let h = `<div class="box abm306"><h3>📅 الغياب والهروب الشهري للطلاب</h3><p class="sub" style="margin:0 0 8px">يتحدّث تلقائياً من غياب الإدارة وغياب الدروس. الإنذار: ٧ أيام أوّلي، ١٤ ثانٍ، ٢١ نهائي، ٢٦ بالفصل.</p>`;
     if (S.R == null) { setTimeout(() => loadL(), 0); }
     else if (S.R && typeof S.R == "object" && Date.now() - S.at > 120000) setTimeout(() => loadL(), 0);
     const M = model(), secs = SNx();
@@ -170,16 +170,29 @@ ${M.rows.map((r, i) => { T.g += r.g; T.l += r.l; T.h += r.h; return `<tr><td>${A
   css.textContent = `.abm306 .t306 th.m306{background:#2c7560;color:#fff}.abm306 .t306 th.g306{background:#b08a2e;color:#fff}.abm306 .t306 td{text-align:center;white-space:nowrap}.abm306 .t306 td.l{text-align:right}
 .abm306 td.tot306{background:#fbf5e6;font-weight:700}.abm306 tr.sum306 td{background:#eaf2ee;font-weight:700}.abm306 td.man306{color:#1d4ed8;font-weight:700;background:#eef4ff}
 .abm306 .in306{width:3.2em;text-align:center;padding:2px;font:inherit;border:1px solid #c9d6cf;border-radius:6px}
+.more306>summary{cursor:pointer;font-weight:700;padding:6px 2px;color:#1f5c4a}.more306[open]>summary{margin-bottom:8px}
 .w306{border-radius:8px;padding:2px 8px;font-weight:700;font-size:.85em;white-space:nowrap}.w306_1{background:#fff4cc;color:#7a5b00}.w306_2{background:#ffe0c2;color:#8a3d00}.w306_3{background:#fbd3d0;color:#b3261e}.w306_4{background:#b3261e;color:#fff}`;
   D.head.appendChild(css);
 
+  /* v306d (طلب المستخدم: «شيل الهوسة — بس الجدول»): بقسم «الغياب اليومي» يظهر الجدول الشهري وحده،
+     وكل الباقي (تسجيل الغياب اليومي، غياب الدروس لليوم، الإحصائية) داخل زر واحد مطوي. */
+  const OK306 = "more306";
+  function arrange() {
+    const b = D.querySelector("#main .abm306"); if (!b) return;
+    const main = b.parentElement; if (!main) return;
+    main.insertBefore(b, (main.querySelector(":scope > .vh") || {}).nextSibling || main.firstChild);
+    let d = main.querySelector(":scope > details.more306");
+    if (!d) { d = D.createElement("details"); d.className = "more306 box"; d.innerHTML = `<summary>📝 تسجيل الغياب اليومي وتفاصيل غياب الدروس</summary><div class="in306b"></div>`; let op = 0; try { op = sessionStorage.getItem(OK306) == "1"; } catch (e) { } d.open = !!op; d.addEventListener("toggle", () => { try { sessionStorage.setItem(OK306, d.open ? "1" : "0"); } catch (e) { } }); b.after(d); }
+    const inner = d.querySelector(".in306b");
+    [...main.children].forEach(el => { if (el === b || el === d || el.classList.contains("vh") || el.tagName == "SCRIPT" || el.tagName == "STYLE") return; inner.appendChild(el); });
+  }
   /* يظهر بقسم «الغياب اليومي» تحت إحصائية الدروس (v284) */
   const hook = () => {
     if (typeof V == "undefined" || typeof V.a != "function" || !V.a._v258) return false; if (V.a._v306) return true;
     const _va = V.a;
     V.a = function () {
       let h = _va.apply(this, arguments);
-      try { h = view() + h; setTimeout(() => { const a = D.querySelector(".lab284") || D.querySelector(".ad258"), b = D.querySelector(".abm306"); if (a && b && a.nextElementSibling !== b) a.after(b); }, 0); warnSoon(6000); } catch (e) { console.warn("v306", e); }
+      try { h = view() + h; Promise.resolve().then(arrange); setTimeout(arrange, 0); warnSoon(6000); } catch (e) { console.warn("v306", e); }
       return h;
     };
     V.a._v258 = 1; if (_va._v284) V.a._v284 = 1; V.a._v306 = 1; return true;
