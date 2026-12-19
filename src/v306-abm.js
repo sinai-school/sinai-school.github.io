@@ -126,11 +126,27 @@ ${M.rows.map((r, i) => { T.g += r.g; T.l += r.l; T.h += r.h; return `<tr><td>${A
       for (let i = 0; i < L.length; i += 40) {
         const part = L.slice(i, i + 40), r = await gxCall({ op: "warn306", L: part, y: sy() });
         if (!r || !r.ok) break;
-        const d = sentGet(); part.forEach(([id, l]) => { d[id + "|" + l] = 1; }); try { localStorage.setItem(sentKey, JSON.stringify(d)); } catch (e) { }
+        const SK = new Set(r.sk || []), d = sentGet(); part.forEach(([id, l]) => { if (!SK.has(id)) d[id + "|" + l] = 1; }); try { localStorage.setItem(sentKey, JSON.stringify(d)); } catch (e) { }
       }
     } catch (e) { }
     wBusy = 0;
   }
+
+  /* v307: تشخيص (أعداد فقط): غيابات الجهاز مقارنة بالخادم، وطابور الحفظ — يُرسل مرة كل ٣ ساعات لكل حساب */
+  async function diag307() {
+    try {
+      let g = null, at = null, q = [], ro = 0, own = 0, secs = [], fx = null;
+      on(() => { g = GX; }); on(() => { at = AT; }); on(() => { q = (typeof GXQ120 != "undefined" ? GXQ120 : []).map(x => x.p + (x.err ? ":" + x.err : "")); }); on(() => { ro = RO ? 1 : 0; }); on(() => { own = typeof GXOWN != "undefined" && GXOWN ? 1 : 0; }); on(() => { secs = (DLG && DLG.secs) || []; }); on(() => { fx = fxDoc(ID); });
+      if (!g || !g.tok || !(own || secs.includes("a"))) return;
+      const k = "dg307_" + g.u; if (Date.now() - (+localStorage.getItem(k) || 0) < 3 * 36e5) return;
+      const dates = {}; let ab = 0; for (const d in at || {}) { const n = Object.values(at[d] || {}).filter(v => v == "غ").length; ab += n; const m = d.slice(0, 7); dates[m] = (dates[m] || 0) + 1; }
+      const onSrv = [...(g.M ? g.M.keys() : [])].filter(p => /^attendance\//.test(p)).length;
+      const v = (fx && fx.v) || {}; let nv = 0; for (const id in v) nv += Object.keys(v[id] || {}).length;
+      const log = JSON.stringify({ d307: 1, v: W.APP_VER, u: g.u, own, ro, secs, atDates: dates, atAbs: ab, gmAtt: onSrv, ovStu: Object.keys(v).length, ovCells: nv, ovAt: fx && fx.at || "", gmFx: g.M && g.M.has("forms/abm306") ? 1 : 0, lsFx: (() => { try { return localStorage.getItem("fx:" + ID) ? 1 : 0; } catch (e) { return -1; } })(), q, pend: Object.keys(g.pend || {}).filter(p => g.pend[p] > 0), sent: Object.keys(sentGet()).length }).slice(0, 6000);
+      const r = await gxCall({ op: "clog300", log }); if (r && r.ok) localStorage.setItem(k, Date.now());
+    } catch (e) { }
+  }
+  setTimeout(diag307, 25000);
 
   let qT = 0;
   W.ABM306 = {

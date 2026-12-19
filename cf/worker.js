@@ -2474,11 +2474,15 @@ async function warn306_(b, a) {
   const days = n => n % 100 >= 3 && n % 100 <= 10 ? ar(n) + ' أيام' : ar(n) + ' يوماً';
   const T = { 1: 'إنذار أوّلي بالغياب', 2: 'إنذار ثانٍ بالغياب', 3: 'إنذار نهائي بالغياب', 4: 'إنذار بالفصل بسبب الغياب' };
   let PV = null; try { PV = await kvJ('priv', null); } catch (e) { }
-  let sent = 0;
+  /* v307: الإنذار يتأكد من بيانات الخادم نفسه (الغياب اليومي المحفوظ + التعديل اليدوي المحفوظ) — مو من رقم الجهاز */
+  const SD = await srvDays307_(y);
+  const lvOf = d => d >= 26 ? 4 : d >= 21 ? 3 : d >= 14 ? 2 : d >= 7 ? 1 : 0;
+  let sent = 0, skip = 0; const sk = [];
   for (const x of L) {
     if (!Array.isArray(x)) continue;
-    const id = String(x[0] || '').slice(0, 60), lv = +x[1], n = Math.max(0, Math.min(400, +x[2] || 0));
+    const id = String(x[0] || '').slice(0, 60), lv = +x[1];
     if (!/^[A-Za-z0-9_\-]+$/.test(id) || !T[lv]) continue;
+    const n = SD[id] || 0; if (lvOf(n) < lv) { skip++; sk.push(id); continue; }
     const nid = ('wn' + y + lv + id).slice(0, 80);
     if (await noteHas_(nid)) continue;
     const ps = PV && PV.s && PV.s[id], who = ps && ps.n ? 'الطالب: ' + ps.n + (ps.s ? ' — ' + ps.s : '') + '\n' : '';
@@ -2486,7 +2490,25 @@ async function warn306_(b, a) {
     await noteAdd_({ id: nid, scope: 'one', target: 's:' + id, from: 'إدارة المدرسة', title: T[lv], body: who + 'بلغ مجموع أيام غيابك في هذا العام الدراسي ' + days(n) + '.\n' + tail, date: now(), cat: 'abs', files: '' });
     sent++;
   }
-  return { ok: 1, sent };
+  return { ok: 1, sent, skip, sk };
+}
+let SD307 = null, SD307t = 0, SD307y = '';
+async function srvDays307_(y) {
+  if (SD307 && SD307y === y && Date.now() - SD307t < 60000) return SD307;
+  const y0 = +y, M = {};
+  const R = await all("select p from docs where p >= ? and p < ? and h <> 'DEL'", 'attendance/' + y0 + '-09-01', 'attendance/' + (y0 + 1) + '-09-01');
+  for (const r of R) {
+    const d = String(r.p).slice(11); if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
+    const wd = new Date(d + 'T12:00:00Z').getUTCDay(); if (wd === 5 || wd === 6) continue;
+    let o = await docJ_(r.p); if (o && typeof o.json === 'string') { try { o = JSON.parse(o.json); } catch (e) { } }
+    const m = (o && o.m) || {}; const ym = d.slice(0, 7);
+    for (const id in m) if (m[id] === 'غ') { const t = (M[id] = M[id] || {}); t[ym] = (t[ym] || 0) + 1; }
+  }
+  let F = await docJ_('forms/abm306'); if (F && typeof F.json === 'string') { try { F = JSON.parse(F.json); } catch (e) { } }
+  const V = (F && F.v) || {};
+  for (const id in V) for (const ym in V[id]) { const g = V[id][ym] && V[id][ym].g; if (g != null && g !== '' && isFinite(+g)) { const t = (M[id] = M[id] || {}); t[ym] = +g; } }
+  const D = {}; for (const id in M) D[id] = Object.keys(M[id]).filter(ym => ym >= y0 + '-09' && ym < (y0 + 1) + '-09').reduce((a, ym) => a + (M[id][ym] || 0), 0);
+  SD307 = D; SD307t = Date.now(); SD307y = y; return D;
 }
 
 /* =====================================================================
