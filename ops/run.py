@@ -358,7 +358,11 @@ if REQ.get('abs307'):
     R = {}
     D = {}
     ids = [r['id'] for r in q("select distinct id from chunks where id >= 'd_attendance/' and id < 'd_attendance0'")]
-    R['nIds'] = len(ids)
+    R['nIds'] = len(ids); R['ids'] = ids
+    R['docCols'] = list((q("select * from docs limit 1") or [{}])[0].keys())
+    R['docsAtt'] = [[r.get('p'), r.get('at')] for r in q("select p, at from docs where p like 'attendance%' order by at desc limit 15")]
+    R['abIds'] = [r['id'][:14] + '|' + str(r['date'])[:16] for r in q("select id, date from notes where id like 'ab%' order by seq desc limit 8")]
+    R['laIds'] = [r['id'][:16] + '|' + str(r['date'])[:16] for r in q("select id, date from notes where id like 'la%' order by seq desc limit 5")]
     for k in range(0, len(ids), 8):
         part = ids[k:k + 8]
         for r in q("select id, i, d from chunks where id in (" + ",".join("'" + x.replace("'", "") + "'" for x in part) + ") order by id, i"):
