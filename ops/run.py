@@ -352,6 +352,73 @@ if REQ.get('mailchk'):
     log['mailchk'] = {'mails': len(ms), 'imgs_known': len(have), 'missing': bad[:80], 'n_missing': len(bad)}
 
 # v306: أعداد الطلاب فقط (بدون أسماء) — {"cnt306":1}
+# v307: فحص غيابات الأيام الأخيرة وإنذارات الغياب (أعداد فقط — بدون أسماء) {"abs307":1}
+if REQ.get('abs307'):
+    import datetime as _dt
+    R = {}
+    D = {}
+    for r in q("select id, i, d from chunks where id like 'd_attendance/%' order by id, i"):
+        D[r['id'][2:]] = D.get(r['id'][2:], '') + r['d']
+    meta = {r['p']: r for r in q("select p, rev, at, by from docs where p like 'attendance/%' or p='forms/abm306'")}
+    AT = {}
+    for p, t in D.items():
+        try: o = json.loads(t)
+        except Exception: continue
+        if isinstance(o, dict) and isinstance(o.get('json'), str):
+            try: o = json.loads(o['json'])
+            except Exception: pass
+        AT[p.split('/', 1)[1]] = o if isinstance(o, dict) else {}
+    today = _dt.date.today()
+    rec = []
+    for d in sorted(AT):
+        try: dd = _dt.date.fromisoformat(d)
+        except Exception: continue
+        if (today - dd).days <= 7:
+            m = meta.get('attendance/' + d, {})
+            rec.append({'d': d, 'absent': sum(1 for v in AT[d].values() if v == 'غ'), 'at': m.get('at'), 'by': m.get('by')})
+    R['recent'] = rec
+    ab = q("select substr(id,3,10) d, count(*) n from notes where id like 'ab2026-12-%' group by d order by d")
+    R['absNotes'] = ab
+    stu = {x.get('id') for x in (getd6('school/students').get('list') or []) if not x.get('x')} if 'getd6' in dir() else None
+    def gd(p):
+        t = ''.join(r['d'] for r in q("select d from chunks where id='d_" + p + "' order by i"))
+        try: return json.loads(t) if t else {}
+        except Exception: return {}
+    L = gd('school/students').get('list') or []
+    cur = {x.get('id') for x in L if not x.get('x')}
+    fm = gd('forms/abm306'); ov = (fm.get('v') if isinstance(fm, dict) else None) or {}
+    R['abm306'] = {'students': len(ov), 'cells': sum(len(m) for m in ov.values()), 'at': meta.get('forms/abm306', {}).get('at'), 'by': meta.get('forms/abm306', {}).get('by')}
+    cnt = {}
+    for d, m in AT.items():
+        try: dd = _dt.date.fromisoformat(d)
+        except Exception: continue
+        if dd < _dt.date(2026, 9, 1) or dd.weekday() in (4, 5): continue
+        for sid, v in m.items():
+            if v == 'غ': cnt[sid] = cnt.get(sid, 0) + 1
+    auto = {}
+    for d, m in AT.items():
+        try: dd = _dt.date.fromisoformat(d)
+        except Exception: continue
+        if dd < _dt.date(2026, 9, 1) or dd.weekday() in (4, 5): continue
+        for sid, v in m.items():
+            if v == 'غ': auto.setdefault(sid, {}); ym = d[:7]; auto[sid][ym] = auto[sid].get(ym, 0) + 1
+    for sid, mm in ov.items():
+        for ym, c in (mm or {}).items():
+            if isinstance(c, dict) and c.get('g') not in (None, ''):
+                cnt[sid] = cnt.get(sid, 0) + int(c['g']) - auto.get(sid, {}).get(ym, 0)
+    lv = lambda n: 4 if n >= 26 else 3 if n >= 21 else 2 if n >= 14 else 1 if n >= 7 else 0
+    exp = {}
+    for sid, n in cnt.items():
+        if sid in cur and lv(n): exp[sid] = lv(n)
+    sent = {}
+    for r in q("select id, date from notes where id like 'wn2026%'"):
+        sid = r['id'][7:]; l = int(r['id'][6]); sent[sid] = max(sent.get(sid, 0), l)
+    R['warn'] = {'expected': {str(k): sum(1 for v in exp.values() if v == k) for k in (1, 2, 3, 4)},
+                 'sentNotes': len(q("select id from notes where id like 'wn2026%'")),
+                 'studentsWithNote': len(sent), 'missing': sum(1 for s, l in exp.items() if sent.get(s, 0) < l),
+                 'lastSent': (q("select max(date) m from notes where id like 'wn2026%'") or [{}])[0].get('m')}
+    log['abs307'] = R
+
 if REQ.get('cnt306'):
     def getd6(p):
         t = ''.join(r['d'] for r in q("select d from chunks where id='d_" + p + "' order by i"))
