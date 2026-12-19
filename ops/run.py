@@ -358,7 +358,7 @@ if REQ.get('abs307'):
     R = {}
     D = {}
     ids = [r['id'] for r in q("select distinct id from chunks where id >= 'd_attendance/' and id < 'd_attendance0'")]
-    R['nIds'] = len(ids); R['ids'] = ids
+    R['nIds'] = len(ids)
     R['docCols'] = list((q("select * from docs limit 1") or [{}])[0].keys())
     R['docsAtt'] = [[r.get('p'), r.get('at')] for r in q("select p, at from docs where p like 'attendance%' order by at desc limit 15")]
     R['abIds'] = [r['id'][:14] + '|' + str(r['date'])[:16] for r in q("select id, date from notes where id like 'ab%' order by seq desc limit 8")]
@@ -377,6 +377,7 @@ if REQ.get('abs307'):
         if isinstance(o, dict) and isinstance(o.get('json'), str):
             try: o = json.loads(o['json'])
             except Exception: pass
+        if isinstance(o, dict) and isinstance(o.get('m'), dict): o = o['m']
         AT[p.split('/', 1)[1]] = o if isinstance(o, dict) else {}
     today = _dt.date.today()
     rec = []
@@ -427,6 +428,11 @@ if REQ.get('abs307'):
                  'sentNotes': len(q("select id from notes where id like 'wn2026%'")),
                  'studentsWithNote': len(sent), 'missing': sum(1 for s, l in exp.items() if sent.get(s, 0) < l),
                  'lastSent': (q("select max(date) m from notes where id like 'wn2026%'") or [{}])[0].get('m')}
+    R['perDay'] = {d: sum(1 for v in m.values() if v == 'غ') for d, m in sorted(AT.items())}
+    R['sentByLvl'] = {r['l']: r['n'] for r in q("select substr(id,7,1) l, count(*) n from notes where id like 'wn2026%' group by l")}
+    R['sentRange'] = q("select min(date) a, max(date) b from notes where id like 'wn2026%'")
+    R['expDist'] = sorted([n for s2, n in cnt.items() if s2 in cur], reverse=True)[:40]
+    R['sentNotExpected'] = sum(1 for s2 in sent if s2 not in exp)
     log['abs307'] = R
 
 if REQ.get('cnt306'):
