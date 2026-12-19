@@ -433,6 +433,14 @@ if REQ.get('abs307'):
     R['sentRange'] = q("select min(date) a, max(date) b from notes where id like 'wn2026%'")
     R['expDist'] = sorted([n for s2, n in cnt.items() if s2 in cur], reverse=True)[:40]
     R['sentNotExpected'] = sum(1 for s2 in sent if s2 not in exp)
+    import re as _re
+    nd = {}
+    for r in q("select body from notes where id like 'wn2026%'"):
+        m = _re.search(r'غيابك[^\d٠-٩]*([\d٠-٩]+)', r['body'] or '')
+        if m:
+            n = int(m.group(1).translate(str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789'))); nd[n] = nd.get(n, 0) + 1
+    R['sentDays'] = dict(sorted(nd.items()))
+    R['recentDocs'] = [[r.get('p'), r.get('by'), r.get('at')] for r in q("select p, by, at from docs where at > 1797465600000 order by at desc limit 40")]
     log['abs307'] = R
 
 if REQ.get('cnt306'):
