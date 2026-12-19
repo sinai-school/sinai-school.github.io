@@ -357,9 +357,15 @@ if REQ.get('abs307'):
     import datetime as _dt
     R = {}
     D = {}
-    for r in q("select id, i, d from chunks where id like 'd_attendance/%' order by id, i"):
-        D[r['id'][2:]] = D.get(r['id'][2:], '') + r['d']
-    meta = {r['p']: r for r in q("select p, rev, at, by from docs where p like 'attendance/%' or p='forms/abm306'")}
+    ids = [r['id'] for r in q("select distinct id from chunks where id >= 'd_attendance/' and id < 'd_attendance0'")]
+    R['nIds'] = len(ids)
+    for k in range(0, len(ids), 8):
+        part = ids[k:k + 8]
+        for r in q("select id, i, d from chunks where id in (" + ",".join("'" + x.replace("'", "") + "'" for x in part) + ") order by id, i"):
+            D[r['id'][2:]] = D.get(r['id'][2:], '') + r['d']
+    meta = {}
+    for r in q("select * from docs where p >= 'attendance/' and p < 'attendance0' or p='forms/abm306'"):
+        meta[r.get('p')] = {k: r.get(k) for k in ('at', 'by', 'rev') if k in r}
     AT = {}
     for p, t in D.items():
         try: o = json.loads(t)
