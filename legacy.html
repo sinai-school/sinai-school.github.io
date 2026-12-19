@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v307-12191729";
+<script>window.APP_VER = "2k7v307b-12191803";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -16069,7 +16069,7 @@ nlDocxSec = function(m, brk) {
     return h;
   };
 }
-var SY_RE = /^(school\/(config|timetable|students)|priv\/official|stuinfo\/(g4|g5|g6)|(letters|arch|archpart|grades|attendance|staff|staffphoto|mail|mailimg|qaid|qaidimg)\/[A-Za-z0-9_\-.~:@+]{1,200})$/;
+var SY_RE = /^(school\/(config|timetable|students|custom|lcnt|m70|qfix205)|priv\/official|stuinfo\/(g4|g5|g6)|(letters|arch|archpart|grades|attendance|staff|staffphoto|mail|mailimg|qaid|qaidimg|forms|pedit207|brdx)\/[A-Za-z0-9_\-.~:@+]{1,200})$/;
 const SY_BLOB = /^(archpart|mailimg|qaidimg|staffphoto)\//;
 function syH(s) {
   let h1 = 3735928559, h2 = 1103547991;
