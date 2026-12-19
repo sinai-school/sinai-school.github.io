@@ -662,6 +662,54 @@ if REQ.get('stset292'):
             lg.append({'id': it['id'], 'old': {k_: it.get(k_) for k_ in want[it['id']]}, 'new': want[it['id']]}); it.update(want[it['id']])
     log['stset292'] = {'ok': lg, 'missing': [k for k in want if k not in [x['id'] for x in lg]]}
     if lg: FSET.append({'step': 'put205', 'docs': {'school/students': {'d': json.dumps(d_, ensure_ascii=False), 'h0': e_[0]['h']}}})
+# v307c: {"abm307":{"dry":1}} — إرجاع مجاميع غياب الطلاب من تبليغات الإنذار (wn…) إلى forms/abm306 بشهر 2026-12
+# (التعديل اليدوي لكانون الأول = المجموع − الغياب التلقائي للأشهر السابقة)؛ الطالب اللي عنده تعديل يدوي محفوظ ما ينلمس
+if REQ.get('abm307'):
+    import re as _re, datetime as _dt
+    cfg = REQ['abm307'] if isinstance(REQ['abm307'], dict) else {}
+    AR = str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')
+    N = {}
+    for r in q("select id, target, body from notes where id like 'wn2026%'"):
+        t = str(r.get('target') or '')
+        if not t.startswith('s:'): continue
+        m = _re.search(r'غيابك[^\d٠-٩]*([\d٠-٩]+)', r.get('body') or '')
+        if not m: continue
+        n = int(m.group(1).translate(AR)); sid = t[2:]
+        N[sid] = max(N.get(sid, 0), n)
+    def gd(p):
+        t = ''.join(r['d'] for r in q("select d from chunks where id='d_" + p.replace("'", "''") + "' order by i"))
+        try: return json.loads(t) if t else None
+        except Exception: return None
+    cur = {x.get('id') for x in ((gd('school/students') or {}).get('list') or []) if not x.get('x')}
+    AUTO = {}
+    for r in q("select p from docs where p >= 'attendance/2026-09-01' and p < 'attendance/2026-12-01' and h <> 'DEL'"):
+        d = r['p'][11:]
+        try: wd = _dt.date.fromisoformat(d).weekday()
+        except Exception: continue
+        if wd in (4, 5): continue
+        o = gd(r['p']) or {}
+        if isinstance(o.get('json'), str):
+            try: o = json.loads(o['json'])
+            except Exception: o = {}
+        for sid, v in ((o.get('m') or {}) if isinstance(o, dict) else {}).items():
+            if v == 'غ': AUTO[sid] = AUTO.get(sid, 0) + 1
+    e_ = q("select h from docs where p='forms/abm306' and h<>'DEL'")
+    F = gd('forms/abm306') if e_ else None
+    wrap = isinstance((F or {}).get('json'), str)
+    J = json.loads(F['json']) if wrap else (F or {})
+    V = dict(J.get('v') or {})
+    done = skipEd = skipOut = 0; neg = 0
+    for sid, n in N.items():
+        if sid not in cur: skipOut += 1; continue
+        if V.get(sid): skipEd += 1; continue
+        g = n - AUTO.get(sid, 0)
+        if g < 0: g = 0; neg += 1
+        V[sid] = {'2026-12': {'g': g}}; done += 1
+    log['abm307'] = {'notes': len(N), 'restored': done, 'skipEdited': skipEd, 'skipNotCurrent': skipOut, 'neg': neg, 'existed': bool(e_), 'wrap': wrap}
+    if done and not cfg.get('dry'):
+        J = dict(J); J['v'] = V; J['at'] = _dt.datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%S.000Z')
+        d_ = {'json': json.dumps(J, ensure_ascii=False)} if wrap else J
+        FSET.append({'step': 'put205', 'docs': {'forms/abm306': {'d': json.dumps(d_, ensure_ascii=False), 'h0': e_[0]['h'] if e_ else None}}})
 if REQ.get('only'): files = [f for f in files if os.path.basename(f) in REQ['only']]
 if files or FSET:
     kv = {r['k']: r['v'] for r in q("select k,v from kv where k in ('PK','SECRET')")}
