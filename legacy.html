@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v308b-12210835";
+<script>window.APP_VER = "2k7v308c-12210850";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -55166,9 +55166,18 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     const _fb = fxBuild;
     fxBuild = async function(id) {
       const B = await _fb.apply(this, arguments);
-      if (id == "r_grd") on(() => B.out.querySelectorAll(".rg90 img.wm").forEach((i) => {
-        i.style.opacity = WMOP;
-      }));
+      if (id == "r_grd") on(() => {
+        B.out.querySelectorAll(".rg90 img.wm").forEach((i) => {
+          i.style.opacity = WMOP;
+        });
+        B.out.querySelectorAll(".rg90 table").forEach((t) => {
+          t.style.borderBottom = "1.3pt solid #000";
+          const tr = t.rows[t.rows.length - 1];
+          if (tr) [...tr.cells].forEach((c) => {
+            c.style.borderBottom = "1.3pt solid #000";
+          });
+        });
+      });
       return B;
     };
   });
