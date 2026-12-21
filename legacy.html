@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v308-12201320";
+<script>window.APP_VER = "2k7v308b-12210835";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -55172,6 +55172,42 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       return B;
     };
   });
+  const fp308 = () => {
+    let s = "";
+    on(() => {
+      s += STA().length + "|" + STA().map((x) => x.s).join("").length;
+    });
+    on(() => {
+      s += "|" + (typeof STF != "undefined" && STF ? STF.length : 0);
+    });
+    on(() => {
+      s += "|" + (typeof TT != "undefined" && TT ? (TT.sig || "") + ":" + (TT.g || []).length : "");
+    });
+    on(() => {
+      s += "|" + (typeof SN != "undefined" ? SN.length : 0);
+    });
+    return s;
+  };
+  W.fp308 = fp308;
+  on(() => {
+    const _s = fxShow;
+    fxShow = async function() {
+      const fp = fp308();
+      if (typeof FXB != "undefined" && FXB && FXB.fp != null && FXB.fp != fp) {
+        FXB = null;
+        FXP = null;
+      }
+      const r = await _s.apply(this, arguments);
+      if (typeof FXB != "undefined" && FXB && FXB.fp == null) FXB.fp = fp;
+      return r;
+    };
+    setInterval(() => on(() => {
+      if (typeof cur == "undefined" || cur != "fx" || !FXB || FXB.fp == null || D.hidden) return;
+      const a = D.activeElement;
+      if (a && (a.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(a.tagName))) return;
+      if (FXB.fp != fp308()) fxShow();
+    }), 3e3);
+  });
   const loadImg = (src) => new Promise((ok, no) => {
     const i = new Image();
     i.onload = () => ok(i);
@@ -55291,6 +55327,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       xw: [20, 44],
       brand: {
         w: 0.24,
+        keepW: 1,
         right: emb ? { img: emb, h: 27 } : { lines: [] },
         center: { lines: [{ t: "جمهورية العراق", sz: 13, b: 1 }, { t: "وزارة التربية", sz: 13, b: 1 }, { t: "المديرية العامة لتربية بغداد الرصافة الأولى", sz: 11, b: 1 }, { t: "إعدادية سيناء للبنين", sz: 11, b: 1 }] },
         left: logo ? { img: logo, h: 27 } : { lines: [] }
@@ -55323,12 +55360,13 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         sheet: (sec + " " + FSD.sjName(sj)).slice(0, 28),
         orient: "portrait",
         paper: "A4",
-        fs: L.length > 34 ? 9 : 10,
+        fs: L.length > 34 ? 10 : 12,
         hr: 2,
+        drh: Math.max(16, Math.min(28, Math.floor(600 / Math.max(L.length, 1)))),
         rows,
         ww: [3.4, 14.2, 4.3, 4.3, 4.3, 4.3, 4.3, 3.6, 5, 6.4],
         xw: [5, 30, 9, 9, 9, 9, 9, 8, 12, 14],
-        brand: { w: 0.04, right: { lines: [] }, left: { lines: [] }, center: { lines: [{ t: "سجل درجات المدرسين في المدارس المتوسطة والثانوية", sz: 14, b: 1 }, { t: "إعدادية سيناء للبنين     الصف: (" + (z.g + " " + z.b).trim() + ")     الشعبة: ( " + z.l + " )     الموضوع: " + FSD.sjName(sj) + "     العام الدراسي " + yr, sz: 11, b: 1 }] } },
+        brand: { w: 0.04, keepW: 1, right: { lines: [] }, left: { lines: [] }, center: { lines: [{ t: "سجل درجات المدرسين في المدارس المتوسطة والثانوية", sz: 14, b: 1 }, { t: "إعدادية سيناء للبنين     الصف: (" + (z.g + " " + z.b).trim() + ")     الشعبة: ( " + z.l + " )     الموضوع: " + FSD.sjName(sj) + "     العام الدراسي " + yr, sz: 11, b: 1 }] } },
         foot: ["اسم المدرس: " + I.tname, "المدير"]
       });
     });
