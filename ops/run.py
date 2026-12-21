@@ -659,7 +659,7 @@ if REQ.get('stset292'):
     d_ = json.loads(t_)
     for it in (d_.get('list') or []):
         if it.get('id') in want:
-            lg.append({'id': it['id'], 'old': {k_: it.get(k_) for k_ in want[it['id']]}, 'new': want[it['id']]}); it.update(want[it['id']])
+            lg.append({'id': it['id'], 'old': {k_: it.get(k_) for k_ in want[it['id']]}, 'new': want[it['id']]}); it.update(want[it['id']]); [it.pop(k_, None) for k_, v_ in want[it['id']].items() if v_ is None]
     log['stset292'] = {'ok': lg, 'missing': [k for k in want if k not in [x['id'] for x in lg]]}
     if lg: FSET.append({'step': 'put205', 'docs': {'school/students': {'d': json.dumps(d_, ensure_ascii=False), 'h0': e_[0]['h']}}})
 # v309b: {"grad309":{"go":0|1,"yr":"…"}} — الناجحون بالدور الثالث 2025-2026 (من brdx/b309…) ← خريجون إذا موجودين بقائمة الطلاب
