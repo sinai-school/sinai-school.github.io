@@ -78,6 +78,35 @@
     };
   });
 
+  /* ---------- (١ب) v308b: الاستمارة المعروضة تنبني من جديد إذا تغيّرت البيانات ----------
+     السبب (صورة المستخدم: «سجل درجات المدرسين» بدون طلاب): الاستمارة المعروضة محفوظة بالذاكرة (FXB) بمفتاح
+     الاستمارة + اختياراتها فقط — إذا انفتحت قبل ما توصل أسماء الطلاب/الملاك/الجدول للجهاز تبقى فارغة للجلسة كلها. */
+  const fp308 = () => {
+    let s = "";
+    on(() => { s += STA().length + "|" + STA().map(x => x.s).join("").length; });
+    on(() => { s += "|" + (typeof STF != "undefined" && STF ? STF.length : 0); });
+    on(() => { s += "|" + (typeof TT != "undefined" && TT ? (TT.sig || "") + ":" + ((TT.g || []).length) : ""); });
+    on(() => { s += "|" + (typeof SN != "undefined" ? SN.length : 0); });
+    return s;
+  };
+  W.fp308 = fp308;
+  on(() => {
+    const _s = fxShow;
+    fxShow = async function () {
+      const fp = fp308();
+      if (typeof FXB != "undefined" && FXB && FXB.fp != null && FXB.fp != fp) { FXB = null; FXP = null; }
+      const r = await _s.apply(this, arguments);
+      if (typeof FXB != "undefined" && FXB && FXB.fp == null) FXB.fp = fp;
+      return r;
+    };
+    /* إذا وصلت البيانات والاستمارة مفتوحة: إعادة رسم مرة وحدة */
+    setInterval(() => on(() => {
+      if (typeof cur == "undefined" || cur != "fx" || !FXB || FXB.fp == null || D.hidden) return;
+      const a = D.activeElement; if (a && (a.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(a.tagName))) return;
+      if (FXB.fp != fp308()) fxShow();
+    }), 3000);
+  });
+
   /* ---------- (٢) WebKit: الشعارات ترسم مباشرة على اللوحة ---------- */
   const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
   on(() => {
@@ -145,7 +174,7 @@
       rows: I.rows.map(([l, v]) => [{ v: l, b: 1, bg: "#EEF2EF", l: 1 }, { v: v || "", b: 1 }]),
       ww: [1, 2.15], xw: [20, 44],
       brand: {
-        w: .24,
+        w: .24, keepW: 1,
         right: emb ? { img: emb, h: 27 } : { lines: [] },
         center: { lines: [{ t: "جمهورية العراق", sz: 13, b: 1 }, { t: "وزارة التربية", sz: 13, b: 1 }, { t: "المديرية العامة لتربية بغداد الرصافة الأولى", sz: 11, b: 1 }, { t: "إعدادية سيناء للبنين", sz: 11, b: 1 }] },
         left: logo ? { img: logo, h: 27 } : { lines: [] },
@@ -169,9 +198,9 @@
       });
       sheets.push({
         title: "سجل درجات المدرسين في المدارس المتوسطة والثانوية", sheet: (sec + " " + FSD.sjName(sj)).slice(0, 28),
-        orient: "portrait", paper: "A4", fs: L.length > 34 ? 9 : 10, hr: 2,
+        orient: "portrait", paper: "A4", fs: L.length > 34 ? 10 : 12, hr: 2, drh: Math.max(16, Math.min(28, Math.floor(600 / Math.max(L.length, 1)))),
         rows, ww: [3.4, 14.2, 4.3, 4.3, 4.3, 4.3, 4.3, 3.6, 5, 6.4], xw: [5, 30, 9, 9, 9, 9, 9, 8, 12, 14],
-        brand: { w: .04, right: { lines: [] }, left: { lines: [] }, center: { lines: [{ t: "سجل درجات المدرسين في المدارس المتوسطة والثانوية", sz: 14, b: 1 }, { t: "إعدادية سيناء للبنين     الصف: (" + (z.g + " " + z.b).trim() + ")     الشعبة: ( " + z.l + " )     الموضوع: " + FSD.sjName(sj) + "     العام الدراسي " + yr, sz: 11, b: 1 }] } },
+        brand: { w: .04, keepW: 1, right: { lines: [] }, left: { lines: [] }, center: { lines: [{ t: "سجل درجات المدرسين في المدارس المتوسطة والثانوية", sz: 14, b: 1 }, { t: "إعدادية سيناء للبنين     الصف: (" + (z.g + " " + z.b).trim() + ")     الشعبة: ( " + z.l + " )     الموضوع: " + FSD.sjName(sj) + "     العام الدراسي " + yr, sz: 11, b: 1 }] } },
         foot: ["اسم المدرس: " + I.tname, "المدير"],
       });
     });
