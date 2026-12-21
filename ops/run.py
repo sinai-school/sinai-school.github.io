@@ -990,24 +990,25 @@ if REQ.get('att284'):
             res.append(one)
     except Exception as e: res.append('ERR ' + repr(e)[:200])
     log['att284'] = res
-# v309: {"brd309":1} بيانات البوردات (بدون أسماء): كل brdx (العام/الفرع/الدور/الأعمدة/عدد الصفوف/شكل الصف) وملفات الأرشيف sec=brd
+# v309: {"brd309":1} بيانات البوردات (بدون أسماء): كل brdx (العام/الفرع/الدور/الأعمدة/عدد الصفوف/شكل الصف) وملفات الأرشيف sec=brd — استعلامان بس
 if REQ.get('brd309'):
-    def gd9(p):
-        t = ''.join(r['d'] for r in q("select d from chunks where id='d_" + p.replace("'", "''") + "' order by i"))
-        try: return json.loads(t) if t else None
-        except Exception: return 'bad'
+    def grp9(pref):
+        live = {r['p'] for r in q("select p from docs where p like '" + pref + "%' and h<>'DEL'")}
+        D9 = {}
+        for r in q("select id,i,d from chunks where id like 'd_" + pref + "%' order by id,i"): D9[r['id'][2:]] = D9.get(r['id'][2:], '') + r['d']
+        out = {}
+        for k, t in D9.items():
+            if k not in live: continue
+            try: out[k] = json.loads(t)
+            except Exception: out[k] = 'bad'
+        return out
     bx = []
-    for r in q("select p from docs where p like 'brdx/%' and h<>'DEL'"):
-        d = gd9(r['p'])
-        if not isinstance(d, dict): bx.append({'p': r['p'], 'bad': 1}); continue
+    for k, d in sorted(grp9('brdx/').items()):
+        if not isinstance(d, dict): bx.append({'p': k, 'bad': 1}); continue
         rows = d.get('rows') or []
         r0 = rows[0] if rows else None
-        shape = [type(v).__name__ + (':' + str(v)[:8] if i not in (2,) else '') for i, v in enumerate(r0)] if isinstance(r0, list) else None
-        bx.append({'p': r['p'][5:], 'k': sorted(d.keys()), 'yr': d.get('yr'), 'br': d.get('br'), 'round': d.get('round'), 'cols': d.get('cols'), 'n': len(rows), 'r0': shape, 'x': {k: d[k] for k in d if k not in ('rows', 'yr', 'br', 'round', 'cols')}})
+        shape = [type(v).__name__ + (':' + json.dumps(v, ensure_ascii=False)[:24] if i != 2 else '') for i, v in enumerate(r0)] if isinstance(r0, list) else None
+        bx.append({'p': k[5:], 'k': sorted(d.keys()), 'yr': d.get('yr'), 'br': d.get('br'), 'round': d.get('round'), 'cols': d.get('cols'), 'n': len(rows), 'r0': shape, 'x': {kk: d[kk] for kk in d if kk not in ('rows', 'yr', 'br', 'round', 'cols')}})
     log['brdx'] = bx
-    ar = []
-    for r in q("select p from docs where p like 'arch/%' and h<>'DEL'"):
-        d = gd9(r['p'])
-        if isinstance(d, dict) and d.get('sec') == 'brd': ar.append({k: d.get(k) for k in ('id', 'yr', 'cls', 'title', 'name', 'type', 'size', 'parts', 'notes', 'src', 'n', 'pg', 'at')})
-    log['arch'] = ar
+    log['arch'] = [{kk: d.get(kk) for kk in ('id', 'yr', 'cls', 'title', 'name', 'type', 'size', 'parts', 'notes', 'src', 'n', 'pg', 'at')} for k, d in sorted(grp9('arch/').items()) if isinstance(d, dict) and d.get('sec') == 'brd']
 os.makedirs(OUT, exist_ok=True); json.dump(log, open(os.path.join(OUT, 'log.json'), 'w'), ensure_ascii=False)
