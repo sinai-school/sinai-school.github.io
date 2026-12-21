@@ -662,6 +662,36 @@ if REQ.get('stset292'):
             lg.append({'id': it['id'], 'old': {k_: it.get(k_) for k_ in want[it['id']]}, 'new': want[it['id']]}); it.update(want[it['id']])
     log['stset292'] = {'ok': lg, 'missing': [k for k in want if k not in [x['id'] for x in lg]]}
     if lg: FSET.append({'step': 'put205', 'docs': {'school/students': {'d': json.dumps(d_, ensure_ascii=False), 'h0': e_[0]['h']}}})
+# v309b: {"grad309":{"go":0|1,"yr":"…"}} — الناجحون بالدور الثالث 2025-2026 (من brdx/b309…) ← خريجون إذا موجودين بقائمة الطلاب
+# المطابقة: الرقم الامتحاني (s.en) ثم الاسم الكامل المطبّع؛ بدون أسماء بالسجل (معرّفات فقط)
+if REQ.get('grad309'):
+    import re as _re
+    cfg = REQ['grad309'] if isinstance(REQ['grad309'], dict) else {}
+    NZ9 = lambda t: _re.sub(r'(^| )(عبد|ابو) ', r'\1\2', ' '.join(str(t or '').translate(str.maketrans('أإآةىؤئ', 'اااهيوي')).replace('ـ', '').split()))
+    PASS = []
+    for bid in ('b309swpb5a5ki2g', 'b3095ibg5afqoq7', 'b309t77hrpc6372'):
+        t_ = ''.join(r['d'] for r in q("select d from chunks where id='d_brdx/" + bid + "' order by i"))
+        for r_ in (json.loads(t_).get('rows') or []) if t_ else []:
+            if r_[4] == 'ناجح': PASS.append(r_)
+    e_ = q("select h from docs where p='school/students'")
+    d_ = json.loads(''.join(r['d'] for r in q("select d from chunks where id='d_school/students' order by i")))
+    L_ = d_.get('list') or []
+    yrs = {}
+    for it in L_:
+        if it.get('x') == 'grad': y_ = (it.get('xo') or {}).get('yr', ''); yrs[y_] = yrs.get(y_, 0) + 1
+    res = []; hit = []
+    for r_ in PASS:
+        en, nm = str(r_[1]), NZ9(r_[2])
+        m = [it for it in L_ if str(it.get('en') or '') == en]; how = 'en'
+        if not m: m = [it for it in L_ if NZ9(it.get('n')) == nm]; how = 'name'
+        if not m: m = [it for it in L_ if ' '.join(NZ9(it.get('n')).split()[:4]) == ' '.join(nm.split()[:4])]; how = 'name4'
+        res.append({'en4': en[-4:], 'how': how if m else 'none', 'm': [{'id': it.get('id'), 's': it.get('s'), 'x': it.get('x'), 'ss': it.get('ss'), 'nt': it.get('nt'), 'en': str(it.get('en') or '')[-4:]} for it in m]})
+        if len(m) == 1 and not m[0].get('x'): hit.append(m[0])
+    log['grad309'] = {'pass': len(PASS), 'grad_yrs': yrs, 'res': res, 'will': len(hit)}
+    if cfg.get('go') and hit:
+        import datetime as _dt
+        for it in hit: it['x'] = 'grad'; it['xo'] = {'yr': cfg.get('yr') or '2025\u200f - \u200f2026', 'date': _dt.date.today().isoformat(), 'sec': it.get('s'), 'r': 'الدور الثالث'}
+        FSET.append({'step': 'put205', 'docs': {'school/students': {'d': json.dumps(d_, ensure_ascii=False), 'h0': e_[0]['h']}}})
 # v307c: {"abm307":{"dry":1}} — إرجاع مجاميع غياب الطلاب من تبليغات الإنذار (wn…) إلى forms/abm306 بشهر 2026-12
 # (التعديل اليدوي لكانون الأول = المجموع − الغياب التلقائي للأشهر السابقة)؛ الطالب اللي عنده تعديل يدوي محفوظ ما ينلمس
 if REQ.get('abm307'):
