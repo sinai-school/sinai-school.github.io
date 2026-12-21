@@ -73,7 +73,14 @@
     const _fb = fxBuild;
     fxBuild = async function (id) {
       const B = await _fb.apply(this, arguments);
-      if (id == "r_grd") on(() => B.out.querySelectorAll(".rg90 img.wm").forEach(i => { i.style.opacity = WMOP; }));
+      if (id == "r_grd") on(() => {
+        B.out.querySelectorAll(".rg90 img.wm").forEach(i => { i.style.opacity = WMOP; });
+        /* v308c: خط آخر الجدول كان يختفي بالشاشة (Edge مع التصغير) — خط سفلي أوضح لآخر صف وللجدول */
+        B.out.querySelectorAll(".rg90 table").forEach(t => {
+          t.style.borderBottom = "1.3pt solid #000";
+          const tr = t.rows[t.rows.length - 1]; if (tr) [...tr.cells].forEach(c => { c.style.borderBottom = "1.3pt solid #000"; });
+        });
+      });
       return B;
     };
   });
