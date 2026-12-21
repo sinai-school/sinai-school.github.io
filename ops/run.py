@@ -990,4 +990,24 @@ if REQ.get('att284'):
             res.append(one)
     except Exception as e: res.append('ERR ' + repr(e)[:200])
     log['att284'] = res
+# v309: {"brd309":1} بيانات البوردات (بدون أسماء): كل brdx (العام/الفرع/الدور/الأعمدة/عدد الصفوف/شكل الصف) وملفات الأرشيف sec=brd
+if REQ.get('brd309'):
+    def gd9(p):
+        t = ''.join(r['d'] for r in q("select d from chunks where id='d_" + p.replace("'", "''") + "' order by i"))
+        try: return json.loads(t) if t else None
+        except Exception: return 'bad'
+    bx = []
+    for r in q("select p from docs where p like 'brdx/%' and h<>'DEL'"):
+        d = gd9(r['p'])
+        if not isinstance(d, dict): bx.append({'p': r['p'], 'bad': 1}); continue
+        rows = d.get('rows') or []
+        r0 = rows[0] if rows else None
+        shape = [type(v).__name__ + (':' + str(v)[:8] if i not in (2,) else '') for i, v in enumerate(r0)] if isinstance(r0, list) else None
+        bx.append({'p': r['p'][5:], 'k': sorted(d.keys()), 'yr': d.get('yr'), 'br': d.get('br'), 'round': d.get('round'), 'cols': d.get('cols'), 'n': len(rows), 'r0': shape, 'x': {k: d[k] for k in d if k not in ('rows', 'yr', 'br', 'round', 'cols')}})
+    log['brdx'] = bx
+    ar = []
+    for r in q("select p from docs where p like 'arch/%' and h<>'DEL'"):
+        d = gd9(r['p'])
+        if isinstance(d, dict) and d.get('sec') == 'brd': ar.append({k: d.get(k) for k in ('id', 'yr', 'cls', 'title', 'name', 'type', 'size', 'parts', 'notes', 'src', 'n', 'pg', 'at')})
+    log['arch'] = ar
 os.makedirs(OUT, exist_ok=True); json.dump(log, open(os.path.join(OUT, 'log.json'), 'w'), ensure_ascii=False)
