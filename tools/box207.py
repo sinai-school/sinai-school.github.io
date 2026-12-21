@@ -7,7 +7,10 @@ from cryptography.hazmat.primitives.asymmetric import padding, rsa
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 name, src = sys.argv[1], sys.argv[2]
 st = subprocess.run(['git', 'show', 'origin/cf-status:cf-status.txt'], capture_output=True, text=True).stdout
-pk = json.loads([l for l in st.splitlines() if l.startswith('pk: ')][0][4:])['pub']
+L_ = [l for l in st.splitlines() if l.startswith('pk: ')]
+if L_: pk = json.loads(L_[0][4:])['pub']
+else:  # سطر pk: ناقص بالتقرير — المفتاح العام من الخادم نفسه (/pk)
+    import urllib.request; pk = json.load(urllib.request.urlopen(urllib.request.Request('https://sinai.7svyn82yzr.workers.dev/pk', headers={'User-Agent': 'Mozilla/5.0'}), timeout=30))['pub']
 b = lambda s: int.from_bytes(base64.urlsafe_b64decode(s + '=' * (-len(s) % 4)), 'big')
 pub = rsa.RSAPublicNumbers(b(pk['e']), b(pk['n'])).public_key()
 docs = json.load(open(src))
