@@ -114,6 +114,13 @@ if isinstance(REQ.get('ga244'), list):
     q("insert into kv(k,v) values('GA244','%s') on conflict(k) do update set v=excluded.v" % _v)
     q("insert into kv(k,v) values('PRIVV','ga%d') on conflict(k) do update set v=excluded.v" % int(time.time()))
     log['ga244'] = _ga
+# v310: تصحيح اسم منتسب بالخاص والحسابات (الملفات نفسها بصندوق put205) — {"ren310":["القديم","الجديد","st008"]}
+if isinstance(REQ.get('ren310'), list) and len(REQ['ren310']) == 3 and re.fullmatch(r'st\d{3}', str(REQ['ren310'][2])):
+    _o, _n, _k = [str(x_).replace("'", "''") for x_ in REQ['ren310']]
+    q(f"update kv set v=replace(v,'{_o}','{_n}') where k='priv'")
+    for _t in ('acc', 'prof'): q(f"update {_t} set name='{_n}' where kind='t' and key='{_k}' and name='{_o}'")
+    q("insert into kv(k,v) values('PRIVV','rn%d') on conflict(k) do update set v=excluded.v" % int(time.time()))
+    log['ren310'] = {'ok': 1, 'left': q(f"select instr(v,'{_o}') i from kv where k='priv'")}
 # v302: إضافة تكليفات على الموجود (بدون مسح القديم) — {"ga244add":[[مفتاح, مادة, شعبة], …]}
 if isinstance(REQ.get('ga244add'), list):
     _cur = q("select v from kv where k='GA244'")
