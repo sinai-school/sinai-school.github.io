@@ -792,6 +792,13 @@ if files or FSET:
             log.setdefault('fset284', []).append({'n': len(out_), 'missing': miss_})
             if not out_: res.append({'f': os.path.basename(f), 'r': {'err': 'fset-empty'}}); continue
             m = {'step': 'put205', 'docs': out_}
+        if m.get('step') == 'prof310':
+            # v310: حقول بملفات البوابة داخل صندوق مشفّر [[kind,key,field,value],…] — القيم ما تنكتب بالمستودع ولا بالسجل
+            n_ = 0; now_ = time.strftime('%Y-%m-%dT%H:%M:%S.000Z', time.gmtime()); es_ = lambda v: str(v).replace("'", "''")
+            for kd_, ky_, f_, v_ in m.get('set') or []:
+                if kd_ in ('s', 't') and re.fullmatch(r'[a-z0-9]+', ky_) and re.fullmatch(r'[A-Za-z0-9]+', f_):
+                    q(f"update prof set json=json_set(json,'$.{f_}','{es_(v_)}'), updated='{now_}' where kind='{kd_}' and key='{ky_}' and json_valid(json)"); n_ += 1
+            res.append({'f': os.path.basename(f), 'r': {'ok': 1, 'n': n_}}); continue
         if m.get('step') == 'patch221':
             m = patch221(m)
             if not m: res.append({'f': os.path.basename(f), 'r': {'err': 'patch-empty'}}); continue
