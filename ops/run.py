@@ -72,6 +72,7 @@ if REQ.get('card310'):
 if REQ.get('photos'):
     """صور طلاب البوابة (مشفّرة بمفتاح ops/me.pub) لمطابقة EMIS — نفس ملف dump.json."""
     P = q("select key,photo,updated from prof where kind='s' and photo<>'' and photo<>'gas'")
+    if isinstance(REQ['photos'], list): P = [r for r in P if r['key'] in REQ['photos']]
     ph = {}
     for i in range(0, len(P), 6):
         part = {('ph_' + r['photo']): r['key'] for r in P[i:i+6]}
