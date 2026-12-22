@@ -48,6 +48,27 @@ if REQ.get('dump'):
     os.makedirs(OUT, exist_ok=True); json.dump(box, open(os.path.join(OUT, 'dump.json'), 'w'))
     log['dump'] = {'docs': len(docs), 'prof': len(D['prof']), 'acc': len(D['acc']), 'bytes': len(raw)}
 
+# v310: صور البطاقات (وجه/ظهر) لحسابات محددة — مشفّرة بمفتاح ops/me.pub بملف dump.json، قراءة فقط، ولا شي بالسجل غير العدد
+if REQ.get('card310'):
+    _c = {}; _bad = 0
+    try:
+        _sec = q("select v from kv where k='SECRET'")[0]['v']
+        for _kk in REQ['card310']:
+            for _sd in ('f', 'b'):
+                try:
+                    _rq = urllib.request.Request(URL, data=json.dumps({'a': 'admin', 'op': 'card277', 'kind': _kk[0], 'key': _kk[2:], 'side': _sd, 'secret': _sec}).encode(), headers={'Content-Type': 'text/plain;charset=utf-8', 'User-Agent': 'sinai-ops'})
+                    with urllib.request.urlopen(_rq, timeout=60) as _rr: _j = json.loads(_rr.read().decode())
+                    if _j.get('d'): _c[_kk + ':' + _sd] = _j['d']
+                    else: _bad += 1
+                except Exception: _bad += 1
+        _raw = gzip.compress(json.dumps(_c).encode())
+        _pub = serialization.load_pem_public_key(open('ops/me.pub', 'rb').read())
+        _k = AESGCM.generate_key(256); _iv = os.urandom(12)
+        os.makedirs(OUT, exist_ok=True)
+        json.dump({'ek': base64.b64encode(_pub.encrypt(_k, oaep)).decode(), 'iv': base64.b64encode(_iv).decode(), 'ct': base64.b64encode(AESGCM(_k).encrypt(_iv, _raw, None)).decode()}, open(os.path.join(OUT, 'dump.json'), 'w'))
+        log['card310'] = {'n': len(_c), 'bad': _bad, 'bytes': len(_raw)}
+    except Exception as e: log['card310'] = 'ERR ' + type(e).__name__
+
 if REQ.get('photos'):
     """صور طلاب البوابة (مشفّرة بمفتاح ops/me.pub) لمطابقة EMIS — نفس ملف dump.json."""
     P = q("select key,photo,updated from prof where kind='s' and photo<>'' and photo<>'gas'")
