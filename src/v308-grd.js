@@ -229,6 +229,33 @@
     CURX = { name: "السجل الوسطي — الصف " + gr + " الإعدادي", sheets: () => L.map((s, i) => mWasat(s, i + 1, WS_F)) };
     try { doExp(fmt); } finally { CURX = keep; }
   };
+  /* ---------- (٥) v310: فهرست السجل الوسطي — نفس قائمة وترقيم ws308 حرفياً (gradeStu) ---------- */
+  const FH310 = 36;
+  W.fh310S = gr => {
+    const L = gradeStu(gr), n = Math.ceil(L.length / FH310), out = [];
+    const yr = AR(String(YR).replace(/\s*-\s*/, " – "));
+    for (let p = 0; p < n; p++) {
+      const rows = [["التسلسل في السجل", "اسم الطالب", "الصف", "الشعبة"].map(v => ({ v, h: 1 }))];
+      L.slice(p * FH310, (p + 1) * FH310).forEach((s, k) => {
+        const w = String(s.s || "").trim().split(/\s+/), sh = w.length > 1 ? w.pop() : "";
+        const ent = !!(s.ent || (typeof isInt == "function" && isInt(s)));
+        rows.push([{ v: AR(p * FH310 + k + 1), b: 1 }, { v: s.n, l: 1, b: 1, red: ent }, w.join(" "), sh]);
+      });
+      out.push({
+        title: "فهرست السجل الوسطي", sheet: "فهرست " + gr + " " + (p + 1), orient: "portrait", paper: "A4",
+        fs: 12, hr: 1, drh: 17, rows, ww: [2.6, 9, 3.6, 1.8], xw: [12, 42, 18, 10],
+        brand: { w: .2, keepW: 1, right: { img: LOGO_S, h: 18 }, center: { lines: [{ t: "إعدادية سيناء للبنين", sz: 13, b: 1 }, { t: "فهرست السجل الوسطي — الصف " + gr + " الإعدادي", sz: 15, b: 1 }, { t: "العام الدراسي (" + yr + ")", sz: 12, b: 1 }] }, left: { lines: [{ t: "صفحة " + AR(p + 1) + " من " + AR(n), sz: 11, b: 1 }] } },
+        foot: [],
+      });
+    }
+    return out;
+  };
+  W.fh310 = (gr, fmt) => {
+    if (!gradeStu(gr).length) return toast("لا يوجد طلاب في هذا الصف");
+    const keep = CURX;
+    CURX = { name: "فهرست السجل الوسطي — الصف " + gr + " الإعدادي", sheets: () => W.fh310S(gr) };
+    try { doExp(fmt); } finally { CURX = keep; }
+  };
   on(() => {
     if (typeof V == "undefined" || typeof V.sw != "function" || V.sw.__v308) return;
     const _v = V.sw;
@@ -238,8 +265,9 @@
         const G = [...new Set(SN.map(grOf))].filter(Boolean);
         if (!G.length) return;
         const box = `<div class="box" id="ws308"><h3 style="margin:0 0 4px">${ic("print")} طباعة صف كامل</h3><p class="sub" style="margin:0 0 8px">كل شعب الصف وفروعه بملف واحد، والتسلسل «ت» متصل لكل صف (يبدأ من ١ لكل صف)، بترتيب الشعب ثم ترتيب الطلاب في كل شعبة.</p>${G.map(g => { const n = gradeStu(g).length; return `<div class="tools" style="align-items:center"><b style="min-width:130px">الصف ${E(g)} الإعدادي</b><span class="sub">${AR(n)} ${n >= 3 && n <= 10 ? "طلاب" : "طالباً"}</span>${n ? [["pdf", "PDF", "doc"], ["html", "طباعة", "print"], ["docx", "Word", "doc"]].map(([f, t, i]) => `<button class="btn ghost sm" onclick="ws308('${E(g)}','${f}')">${ic(i)} ${t}</button>`).join("") : ""}</div>`; }).join("")}</div>`;
+        const fh = `<div class="box" id="fh310"><h3 style="margin:0 0 4px">${ic("doc")} فهرست السجل الوسطي</h3><p class="sub" style="margin:0 0 8px">التسلسل واسم الطالب وصفه وشعبته، بنفس ترتيب وتسلسل «طباعة صف كامل». اطبعه مع السجل في الوقت نفسه: إضافة طالب أو نقله بعد الطباعة تغيّر التسلسل.</p>${G.map(g => { const n = gradeStu(g).length; return `<div class="tools" style="align-items:center"><b style="min-width:130px">الصف ${E(g)} الإعدادي</b><span class="sub">${AR(n)} ${n >= 3 && n <= 10 ? "طلاب" : "طالباً"}</span>${n ? [["pdf", "PDF", "doc"], ["html", "طباعة", "print"], ["docx", "Word", "doc"]].map(([f, t, i]) => `<button class="btn ghost sm" onclick="fh310('${E(g)}','${f}')">${ic(i)} ${t}</button>`).join("") : ""}</div>`; }).join("")}</div>`;
         const k = h.indexOf('<p class="muted">التصدير أدناه');
-        h = k > 0 ? h.slice(0, k) + box + h.slice(k) : h + box;
+        h = k > 0 ? h.slice(0, k) + box + fh + h.slice(k) : h + box + fh;
       });
       return h;
     };
