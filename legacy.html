@@ -10,7 +10,7 @@ window.__LEGACY=1})()</script><meta charset=utf8><meta http-equiv="Content-Secur
 <script>window.OFFLINE_COPY = 1;
 document.documentElement.classList.add("offline");
 </script>
-<script>window.APP_VER = "2k7v310-12231500";
+<script>window.APP_VER = "2k7v311-12250316";
 if ("serviceWorker" in navigator) addEventListener("DOMContentLoaded", function() {
   navigator.serviceWorker.register("sw.js").then(function(r) {
     r.update();
@@ -36618,7 +36618,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     const saveSoon = () => {
       clearTimeout(saveT);
       saveT = setTimeout(() => {
-        if (CK) IDB.put(key(), { rev: CK.rev, docs: CK.docs, acc: CK.acc, at: Date.now(), v: 1 });
+        if (CK && okFull(Object.values(CK.docs))) IDB.put(key(), { rev: CK.rev, docs: CK.docs, acc: CK.acc, at: Date.now(), v: 1 });
       }, 1500);
     };
     const merge = (r) => {
@@ -36647,6 +36647,17 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       }
       return r;
     };
+    const okFull = (docs) => {
+      let a = 0, b = 0, c = 0;
+      for (const x of docs || []) {
+        if (!x || x.del || !x.d) continue;
+        if (x.p == "school/students") a = 1;
+        else if (x.p == "school/config") b = 1;
+        else if (/^staff\/[^/]+$/.test(x.p)) c = 1;
+      }
+      return !!(a && b && c);
+    };
+    W.okFull311 = okFull;
     gxCall = async function(body, again) {
       if (!body || body.op != "get") return _gc.apply(this, arguments);
       const since = +body.since || 0;
@@ -36654,6 +36665,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         const b2 = Object.assign({}, body);
         delete b2.fresh;
         const f = await fill(await _gc.call(this, b2, again));
+        if (f && f.ok && !okFull(f.docs)) return { ok: 0, err: "net" };
         if (f && f.ok) {
           CK = { rev: 0, docs: {}, acc: f.acc };
           merge(f);
@@ -36663,7 +36675,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       }
       if (since == 0) {
         const c = CK || await IDB.get(key());
-        if (c && c.docs && c.rev && c.v == 1) {
+        if (c && c.docs && c.rev && c.v == 1 && okFull(Object.values(c.docs))) {
           CK = c;
           setTimeout(() => {
             try {
@@ -36674,6 +36686,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
           return { ok: 1, rev: CK.rev, docs: Object.values(CK.docs), acc: c.acc || void 0 };
         }
         const f = await fill(await _gc.apply(this, arguments));
+        if (f && f.ok && !okFull(f.docs)) return { ok: 0, err: "net" };
         if (f && f.ok) {
           CK = { rev: 0, docs: {}, acc: f.acc };
           merge(f);
@@ -36684,7 +36697,8 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       const r = await fill(await _gc.apply(this, arguments));
       try {
         if (r && r.ok && CK && since > 0 && (+r.rev || 0) < since) {
-          CK = { rev: 0, docs: {} };
+          CK = null;
+          clearTimeout(saveT);
           IDB.del(key());
           setTimeout(() => {
             try {
@@ -55463,6 +55477,73 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     };
     V.sw.__v308 = 1;
   });
+})();
+</script>
+<script id="v311">(function() {
+  "use strict";
+  const W = window, D = document, G = (n) => {
+    try {
+      return (0, eval)(n);
+    } catch (e) {
+      return void 0;
+    }
+  };
+  let busy = 0, next = 0, miss = 0, bar = null;
+  const full = (g) => {
+    try {
+      return !!W.okFull311 && W.okFull311([...g.M].map(([p, e]) => ({ p, d: e && e.d ? 1 : 0 })));
+    } catch (e) {
+      return true;
+    }
+  };
+  const show = (t) => {
+    if (!t) {
+      if (bar) {
+        bar.remove();
+        bar = null;
+      }
+      return;
+    }
+    if (!bar) {
+      bar = D.createElement("div");
+      bar.id = "full311";
+      bar.setAttribute("role", "status");
+      bar.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));margin:auto;max-width:440px;z-index:99980;background:#8a6100;color:#fff;border-radius:12px;padding:9px 14px;font:14px Tahoma,Arial;text-align:center;direction:rtl;box-shadow:0 3px 10px #0003";
+      D.body.appendChild(bar);
+    }
+    if (bar.textContent != t) bar.textContent = t;
+  };
+  async function tick() {
+    const g = G("GX");
+    if (!g || !g.on || !g.M || (D.getElementById("app") || {}).hidden) {
+      miss = 0;
+      show("");
+      return;
+    }
+    if (full(g)) {
+      miss = 0;
+      next = 0;
+      show("");
+      return;
+    }
+    if (++miss < 2) return;
+    show(navigator.onLine === false ? "بيانات المدرسة غير مكتملة على هذا الجهاز — تُحمَّل فور عودة الإنترنت" : "جارٍ تحميل أسماء الطلاب والمدرسين…");
+    if (busy || D.hidden || navigator.onLine === false || Date.now() < next) return;
+    busy = 1;
+    try {
+      const r = await G("gxCall")({ op: "get", since: 0, fresh: 1 });
+      if (r && r.ok) {
+        g.rev = 0;
+        await G("gxPoll")();
+        next = Date.now() + 5e3;
+      } else next = Date.now() + 15e3;
+    } catch (e) {
+      next = Date.now() + 15e3;
+    } finally {
+      busy = 0;
+    }
+  }
+  setInterval(tick, 1500);
 })();
 </script>
 </body></html>
