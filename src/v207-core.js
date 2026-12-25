@@ -393,7 +393,7 @@
     const _gc = gxCall;
     let CK = null, saveT = 0;
     const key = () => "gx_" + ((typeof GX != "undefined" && GX.u) || "x");
-    const saveSoon = () => { clearTimeout(saveT); saveT = setTimeout(() => { if (CK) IDB.put(key(), { rev: CK.rev, docs: CK.docs, acc: CK.acc, at: Date.now(), v: 1 }); }, 1500); };
+    const saveSoon = () => { clearTimeout(saveT); saveT = setTimeout(() => { if (CK && okFull(Object.values(CK.docs))) IDB.put(key(), { rev: CK.rev, docs: CK.docs, acc: CK.acc, at: Date.now(), v: 1 }); }, 1500); };
     const merge = (r) => {
       for (const x of (r.docs || [])) {
         if (x.del) delete CK.docs[x.p];
@@ -413,6 +413,9 @@
       } catch (e) { }
       return r;
     };
+    /* v311: النسخة الكاملة لازم بيها الطلاب والإعدادات والملاك (كل الحسابات تقراها) — الناقصة ما تنعرض ولا تنحفظ أبداً */
+    const okFull = docs => { let a = 0, b = 0, c = 0; for (const x of docs || []) { if (!x || x.del || !x.d) continue; if (x.p == "school/students") a = 1; else if (x.p == "school/config") b = 1; else if (/^staff\/[^/]+$/.test(x.p)) c = 1; } return !!(a && b && c); };
+    W.okFull311 = okFull;
     gxCall = async function (body, again) {
       if (!body || body.op != "get") return _gc.apply(this, arguments);
       const since = +body.since || 0;
@@ -420,24 +423,26 @@
         /* v302h: سحب كامل حقيقي من الخادم (يتجاوز النسخة المحفوظة) ويبني النسخة المحفوظة من جديد — ملفات ناقصة من الجهاز ترجع */
         const b2 = Object.assign({}, body); delete b2.fresh;
         const f = await fill(await _gc.call(this, b2, again));
+        if (f && f.ok && !okFull(f.docs)) return { ok: 0, err: "net" };
         if (f && f.ok) { CK = { rev: 0, docs: {}, acc: f.acc }; merge(f); saveSoon(); }
         return f;
       }
       if (since == 0) {
         const c = CK || await IDB.get(key());
-        if (c && c.docs && c.rev && c.v == 1) {
+        if (c && c.docs && c.rev && c.v == 1 && okFull(Object.values(c.docs))) {
           CK = c;
           /* فوري: النظام ينفتح من النسخة المحفوظة بالجهاز بدون انتظار الإنترنت، والجديد يوصل بعد لحظة بالخلفية */
           setTimeout(() => { try { if (typeof gxPoll == "function") gxPoll(); } catch (e) { } }, 50);
           return { ok: 1, rev: CK.rev, docs: Object.values(CK.docs), acc: c.acc || undefined };
         }
         const f = await fill(await _gc.apply(this, arguments));
+        if (f && f.ok && !okFull(f.docs)) return { ok: 0, err: "net" };
         if (f && f.ok) { CK = { rev: 0, docs: {}, acc: f.acc }; merge(f); saveSoon(); }
         return f;
       }
       const r = await fill(await _gc.apply(this, arguments));
       try {
-        if (r && r.ok && CK && since > 0 && (+r.rev || 0) < since) { CK = { rev: 0, docs: {} }; IDB.del(key()); setTimeout(() => { try { GX.rev = 0; gxPoll(); } catch (e) { } }, 100); return r; }
+        if (r && r.ok && CK && since > 0 && (+r.rev || 0) < since) { CK = null; clearTimeout(saveT); IDB.del(key()); setTimeout(() => { try { GX.rev = 0; gxPoll(); } catch (e) { } }, 100); return r; }
         if (r && r.ok && CK && (r.docs || []).length) { merge(r); saveSoon(); } else if (r && r.ok && CK) CK.rev = Math.max(CK.rev, +r.rev || 0);
         if (r && r.acc && CK) CK.acc = r.acc;
       } catch (e) { }
