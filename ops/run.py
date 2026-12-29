@@ -54,7 +54,7 @@ if REQ.get('card310'):
     try:
         _sec = q("select v from kv where k='SECRET'")[0]['v']
         for _kk in REQ['card310']:
-            for _sd in ('f', 'b'):
+            for _sd in (REQ.get('sides310') or ('f', 'b')):
                 try:
                     _rq = urllib.request.Request(URL, data=json.dumps({'a': 'admin', 'op': 'card277', 'kind': _kk[0], 'key': _kk[2:], 'side': _sd, 'secret': _sec}).encode(), headers={'Content-Type': 'text/plain;charset=utf-8', 'User-Agent': 'sinai-ops'})
                     with urllib.request.urlopen(_rq, timeout=60) as _rr: _j = json.loads(_rr.read().decode())
